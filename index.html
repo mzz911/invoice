@@ -324,7 +324,7 @@ window.supaDoLogin = async function(){
 <div class="modal" id="settingModal"><div class="sheet"><div class="closeRow"><button id="settingBack">← Kembali</button><b>⚙️ Setting</b><button id="settingClose">✕ Tutup</button></div>
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button><button class="btn btn-light" id="supaSyncBtn" style="padding:14px;text-align:left">☁️ Sync Sekarang — Naikkan Semua Ke Supabase (Full)</button><button class="btn btn-light" id="supaRepairSyncBtn" style="padding:14px;text-align:left;background:#FEF3C7;border:1px solid #FDE68A" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaForceFullSync()}catch(e){alert('Repair: '+e)}">🔧 Repair Sync — Tarik Semua Dari Cloud (Kalau Phone Lain Tak Sama)</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button><button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
@@ -667,7 +667,7 @@ function render(){
     _batalSorted.forEach(c=>{ if(c.date!==_batalLastDay){ _batalLastDay=c.date; const _dayItems=_batalSorted.filter(x=>x.date===c.date); const _dayTotal=_dayItems.reduce((s,x)=>s+Number(x.price||0),0); const _hd=document.createElement('div'); _hd.style.cssText='background:#e8f5e9;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;margin:10px 0 4px'; _hd.textContent=fmtDate(c.date)+' • '+_dayItems.length+' PV Batal • '+fmt(_dayTotal); box.appendChild(_hd); } const d=document.createElement('div'); d.className='card'; d.innerHTML=`<div class="meta"><b>${c.pv} - BATAL</b><div>${fmtDate(c.date)} • ${c.inv||''} • ${c.name||''}</div><div style="color:#dc2626;font-weight:700">PV Batal - ${fmt(c.price)}</div></div>`; box.appendChild(d); });
     return;
   }
-  // TAB URGENT: group ikut holdId - kad ada 2 butang: Bayar Urgent Ni (jadi PV betul + Dah Bayar) + Batal Urgent (jadi Belum Bayar biasa)
+  // TAB URGENT: group ikut holdId - kad TAKDE butang, tekan kad buka Detail Urgent (ada Bayar kat situ), swipe kiri keluar Batal Urgent (jadi Belum Bayar biasa)
   if(tab==='hold'){
     const _bbH=document.getElementById('bulkBar'); if(_bbH) _bbH.remove();
     const _holds=list.filter(x=>!x.paid && x.onHold);
@@ -685,13 +685,28 @@ function render(){
       const _firstImg=g.items.find(x=>x.img)?.img||'';
       const d=document.createElement('div'); d.className='card'; if(_pinHasAny(g.items)) d.classList.add('flash-saved');
       d.innerHTML=`<div class="thumb" data-thumb>${_firstImg?supaImgTag(_firstImg):'📷'}</div><div class="meta" style="flex:1"><b>${_supTitle}</b>${_names.length>1?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_names.join(' • ')}</div>`:''}${_invList}<div style="margin-top:4px"><span class="pill hold">🚨 URGENT • ${g.holdId||''}</span></div><div style="font-size:11px;color:#666;margin-top:2px">Urgent: ${fmtDate(g.holdDate)}</div></div><div class="right"><div class="price">${fmt(gtotal)}</div><div style="font-size:11px;color:#666">${g.items.length} invoice</div></div>`;
-      const _btnRow=document.createElement('div'); _btnRow.style.cssText='display:flex;gap:8px;width:100%;margin-top:8px';
-      const _payBtn=document.createElement('button'); _payBtn.type='button'; _payBtn.className='btn btn-green'; _payBtn.style.cssText='flex:1;padding:12px;font-size:14px'; _payBtn.textContent='💰 Bayar Urgent Ni';
-      const _cancelBtn=document.createElement('button'); _cancelBtn.type='button'; _cancelBtn.className='btn btn-light'; _cancelBtn.style.cssText='flex:1;padding:12px;font-size:14px'; _cancelBtn.textContent='Batal Urgent';
-      _payBtn.onclick=(e)=>{ e.stopPropagation(); selected=new Set(g.items.map(x=>x.id)); openPay('bulk'); };
-      _cancelBtn.onclick=(e)=>{ e.stopPropagation(); cancelHoldGroup(g.holdId); };
-      const _wrap=document.createElement('div'); _wrap.style.cssText='display:flex;flex-direction:column;width:100%'; _wrap.appendChild(d); _btnRow.appendChild(_payBtn); _btnRow.appendChild(_cancelBtn); _wrap.appendChild(_btnRow); box.appendChild(_wrap);
-      d.style.cursor='pointer'; d.onclick=()=>{ openHoldDetail(g.holdId); }; const _th=d.querySelector('[data-thumb]'); if(_th) _th.onclick=(e)=>{ e.stopPropagation(); openHoldDetail(g.holdId); };
+      // V8: Kad Urgent TAKDE butang Bayar - tekan kad dah buka Detail Urgent (ada Bayar kat situ). Batal Urgent jadi swipe kiri.
+      const _wrap=document.createElement('div'); _wrap.className='swipeWrap';
+      const _delBtn=document.createElement('button'); _delBtn.type='button'; _delBtn.className='swipeDel'; _delBtn.style.width='110px'; _delBtn.style.background='#f59e0b'; _delBtn.style.fontSize='13px'; _delBtn.textContent='Batal Urgent';
+      _wrap.appendChild(_delBtn);
+      d.classList.add('swipeInner');
+      _wrap.appendChild(d); box.appendChild(_wrap);
+      d.style.cursor='pointer';
+      let _uSuppress=false, _uSx=0, _uSy=0, _uCur=0, _uSwiping=false, _uOpened=false;
+      const _uSwW=110;
+      function _uClose(){ _uCur=0; _uOpened=false; d.dataset.open=''; d.style.transition='transform .2s ease'; d.style.transform='translateX(0)'; }
+      function _uCloseOthers(){ document.querySelectorAll('.swipeInner').forEach(el=>{ if(el!==d){ el.dataset.open=''; el.style.transition='transform .2s ease'; el.style.transform='translateX(0)'; } }); }
+      _delBtn.addEventListener('click', e=>{ e.stopPropagation(); cancelHoldGroup(g.holdId); });
+      _delBtn.addEventListener('touchend', e=>{ e.preventDefault(); e.stopPropagation(); cancelHoldGroup(g.holdId); }, {passive:false});
+      d.onclick=(e)=>{ if(_uSuppress){ _uSuppress=false; return; } if(d.dataset.open==='1'){ _uClose(); return; } openHoldDetail(g.holdId); };
+      const _th=d.querySelector('[data-thumb]'); if(_th) _th.onclick=(e)=>{ e.stopPropagation(); if(d.dataset.open==='1'){ _uClose(); return; } openHoldDetail(g.holdId); };
+      d.addEventListener('touchstart', e=>{ const _tt=e.touches[0]; _uSx=_tt.clientX; _uSy=_tt.clientY; _uCur=_uOpened?-_uSwW:0; _uSwiping=false; d.style.transition='none'; }, {passive:true});
+      d.addEventListener('touchmove', e=>{ const _tt=e.touches[0]; const _dx=_tt.clientX-_uSx, _dy=_tt.clientY-_uSy; if(!_uSwiping && Math.abs(_dx)<10) return; if(!_uSwiping && Math.abs(_dy)>Math.abs(_dx)) return; _uSwiping=true; if(e.cancelable) e.preventDefault(); let _nx=_uCur+_dx; _nx=Math.max(-_uSwW, Math.min(0,_nx)); d.style.transform='translateX('+_nx+'px)'; }, {passive:false});
+      d.addEventListener('touchend', e=>{ if(!_uSwiping){ d.style.transition='transform .2s ease'; return; } _uSwiping=false; d.style.transition='transform .2s ease'; const _cur2=parseFloat((d.style.transform||'').replace(/[^0-9\-\.]/g,''))||0; if(_cur2<-40){ d.style.transform='translateX(-'+_uSwW+'px)'; _uOpened=true; d.dataset.open='1'; _uCloseOthers(); d.style.transform='translateX(-'+_uSwW+'px)'; } else { _uClose(); } });
+      let _uMDown=false, _uMx=0, _uMy=0;
+      d.addEventListener('mousedown', e=>{ _uMDown=true; _uMx=e.clientX; _uMy=e.clientY; _uCur=_uOpened?-_uSwW:0; d.style.transition='none'; });
+      d.addEventListener('mousemove', e=>{ if(!_uMDown) return; const _dx=e.clientX-_uMx, _dy=e.clientY-_uMy; if(Math.abs(_dy)>Math.abs(_dx)) return; if(Math.abs(_dx)<5) return; let _nx=_uCur+_dx; _nx=Math.max(-_uSwW, Math.min(0,_nx)); d.style.transform='translateX('+_nx+'px)'; });
+      d.addEventListener('mouseup', e=>{ if(!_uMDown) return; _uMDown=false; if(Math.abs(e.clientX-_uMx)>10) _uSuppress=true; setTimeout(()=>_uSuppress=false,80); d.style.transition='transform .2s ease'; const _cur3=parseFloat((d.style.transform||'').replace(/[^0-9\-\.]/g,''))||0; if(_cur3<-40){ d.style.transform='translateX(-'+_uSwW+'px)'; _uOpened=true; d.dataset.open='1'; _uCloseOthers(); d.style.transform='translateX(-'+_uSwW+'px)'; } else { _uClose(); } });
     });
     return;
   }
