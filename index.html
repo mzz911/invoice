@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -324,7 +324,7 @@ window.supaDoLogin = async function(){
 <div class="modal" id="settingModal"><div class="sheet"><div class="closeRow"><button id="settingBack">← Kembali</button><b>⚙️ Setting</b><button id="settingClose">✕ Tutup</button></div>
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button><button class="btn btn-light" id="supaSyncBtn" style="padding:14px;text-align:left">☁️ Sync Sekarang — Naikkan Semua Ke Supabase (Full)</button><button class="btn btn-light" id="supaRepairSyncBtn" style="padding:14px;text-align:left;background:#FEF3C7;border:1px solid #FDE68A" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaForceFullSync()}catch(e){alert('Repair: '+e)}">🔧 Repair Sync — Tarik Semua Dari Cloud (Kalau Phone Lain Tak Sama)</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button><button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
@@ -2194,24 +2194,7 @@ function _viewerDelete(){
   }
   save(); render(); if(document.getElementById('payModal')?.classList.contains('open')){ try{ renderPayInvList(); }catch(e){} } document.getElementById('imgViewModal').classList.remove('open'); showToast('Gambar dipadam');
 }
-async function _viewerShare(){
-  try{
-    const _src = _viewPdfSrc || _viewImgSrc;
-    if(!_src){ showToast('Tiada gambar / PDF untuk share'); return; }
-    const _isPdf = !!_viewPdfSrc;
-    const _title = document.getElementById('imgViewTitle')?.textContent||'invoice';
-    if(_isPdf){
-      const _b64=_viewPdfSrc.split(',')[1]||''; const _bin=atob(_b64); const _bytes=new Uint8Array(_bin.length); for(let i=0;i<_bin.length;i++) _bytes[i]=_bin.charCodeAt(i);
-      const _file=new File([_bytes], _title+'.pdf', {type:'application/pdf'});
-      if(navigator.share && navigator.canShare && navigator.canShare({files:[_file]})){ await navigator.share({files:[_file], title:_title}); return; }
-      const _a=document.createElement('a'); _a.href=_viewPdfSrc; _a.download=_title+'.pdf'; _a.click(); return;
-    }
-    const _res=await fetch(_viewImgSrc); const _blob=await _res.blob();
-    const _file=new File([_blob], _title+'.jpg', {type:'image/jpeg'});
-    if(navigator.share && navigator.canShare && navigator.canShare({files:[_file]})){ await navigator.share({files:[_file], title:_title}); return; }
-    const _url=URL.createObjectURL(_blob); const _a=document.createElement('a'); _a.href=_url; _a.download=_title+'.jpg'; _a.click(); setTimeout(()=>URL.revokeObjectURL(_url),5000);
-  }catch(e){ if(String(e).includes('Abort')) return; showToast('Share tak dapat: '+(e.message||e)); }
-}
+async function _viewerShare(){   try{     const _rawTitle = document.getElementById('imgViewTitle')?.textContent||'invoice';     let _clean = String(_rawTitle).replace(/^Gambar Invoice\s*-\s*/,'').replace(/^Resit Payment\s*-\s*/,'').replace(/^Gambar\s*-\s*/,'');     _clean = _clean.replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,60) || 'invoice';     async function _fetchShareBlob(_src){       let _u=_src;       if(!_u) return null;       if(String(_u).startsWith('SUPA:')){ try{ _u=await supaResolveForView(_u); }catch(e){} }       if(String(_u).startsWith('IDB:')){ try{ _u=await resolvePdfData(_u); }catch(e){ return null; } }       if(String(_u).startsWith('IDBIMG:')){ const _k=String(_u).slice(7); if(typeof _imgCache!=='undefined' && _imgCache[_k]) _u=_imgCache[_k]; else { try{ _u=await idbLoadPdf(_k); }catch(e){ return null; } } }       if(!_u || String(_u).startsWith('SUPA:') || String(_u).startsWith('IDB')) return null;       const _r=await fetch(_u);       if(!_r.ok) throw new Error('fetch gagal '+_r.status);       const _b=await _r.blob();       return _b;     }     async function _shareBlob(_blob,_fname,_type){       if(!_blob || !_blob.size) throw new Error('fail kosong (0KB)');       const _file=new File([_blob], _fname, {type:_type});       if(navigator.share && navigator.canShare && navigator.canShare({files:[_file]})){ await navigator.share({files:[_file], title:_fname}); return; }       const _url=URL.createObjectURL(_blob); const _a=document.createElement('a'); _a.href=_url; _a.download=_fname; _a.click(); setTimeout(()=>URL.revokeObjectURL(_url),5000);     }     if(_viewPdfSrc){       try{         const _pb=await _fetchShareBlob(_viewPdfSrc);         if(_pb && _pb.size>0){ await _shareBlob(_pb, _clean+'.pdf', 'application/pdf'); return; }         if(_viewImgSrc) showToast('PDF tak dapat load (0KB / hilang) - share gambar je');       }catch(_e){         if(!_viewImgSrc){ showToast('Share tak dapat: PDF tak dapat load - '+(_e.message||_e)); return; }         showToast('PDF tak dapat load - share gambar je');       }     }     if(!_viewImgSrc){ showToast('Tiada gambar / PDF untuk share'); return; }     try{       const _ib=await _fetchShareBlob(_viewImgSrc);       if(!_ib || !_ib.size){ showToast('Gambar tak dapat load (0KB) - cuba tutup & buka balik invoice ni'); return; }       const _ext=(_ib.type && String(_ib.type).includes('png')) ? '.png' : '.jpg';       const _itype=_ib.type||'image/jpeg';       await _shareBlob(_ib, _clean+_ext, _itype);     }catch(e){ if(String(e).includes('Abort')) return; showToast('Share tak dapat: '+(e.message||e)); }   }catch(e){ if(String(e).includes('Abort')) return; showToast('Share tak dapat: '+(e.message||e)); } }
 // imgViewDeleteTop dah buang - Delete hanya kat bottom bar
 document.getElementById('imgViewDeleteBtn').onclick=()=>_viewerDelete();
 document.getElementById('imgViewShareBtn').onclick=()=>_viewerShare();
