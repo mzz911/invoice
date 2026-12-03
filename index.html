@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -324,7 +324,7 @@ window.supaDoLogin = async function(){
 <div class="modal" id="settingModal"><div class="sheet"><div class="closeRow"><button id="settingBack">← Kembali</button><b>⚙️ Setting</b><button id="settingClose">✕ Tutup</button></div>
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button><button class="btn btn-light" id="supaSyncBtn" style="padding:14px;text-align:left">☁️ Sync Sekarang — Naikkan Semua Ke Supabase (Full)</button><button class="btn btn-light" id="supaRepairSyncBtn" style="padding:14px;text-align:left;background:#FEF3C7;border:1px solid #FDE68A" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaForceFullSync()}catch(e){alert('Repair: '+e)}">🔧 Repair Sync — Tarik Semua Dari Cloud (Kalau Phone Lain Tak Sama)</button><button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button><button class="btn btn-light" id="supaForcePushBtn" style="padding:14px;text-align:left;background:#F0FDF4;border:1px solid #BBF7D0" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaForcePushAll()}catch(e){alert('Paksa naik: '+e)}">🚀 Paksa Naik Semua — Tolak Phone Ni Ke Cloud</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button><button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
