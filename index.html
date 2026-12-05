@@ -892,10 +892,11 @@ function render(){
     const inner=document.createElement('div'); inner.className='card swipeInner'; inner.dataset.invId=x.id; inner.dataset.pv=x.pv||''; if(_pinHas(x.id)) inner.classList.add('flash-saved');
     c.appendChild(del); c.appendChild(inner);
     const cc=inner;
+    const _stokItemsTxt = (x.isStokKedai && x.selfItems && x.selfItems.length) ? x.selfItems.slice(0,3).map(s=>Number(s.qty||0)+' x '+(s.name||'')).join(' • ') + (x.selfItems.length>3 ? ' +'+(x.selfItems.length-3)+' lagi' : '') : '';
     const splitTxt = x.payMethod==='Split Payment' && x.split ? 'Split: '+Object.entries(x.split).filter(([k,v])=>v>0).map(([k,v])=>`${k.replace('Bank Transfer','Bank').replace('QR / E-Wallet','QR')} ${Number(v)}`).join(' • ') : '';
     cc.innerHTML=`${x.isStokKedai?'':`<input type="checkbox" ${selected.has(x.id)?'checked':''} style="width:22px;height:22px;margin-top:2px">`}
     ${x.isStokKedai?'':`<div class="thumb" data-thumb>${x.img?supaImgTag(x.img):'📷'}</div>`}
-    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${x.isSelfBilled?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${x.note?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${x.note}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${x.payMethod?payPillHTML(x.payMethod):''}</div>
+    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${x.isSelfBilled?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${x.note?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${x.note}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${x.payMethod?payPillHTML(x.payMethod):''}</div>
     <div class="right"><div class="price">${fmt(signedPrice(x))}</div><span class="pill ${x.paid?'paid':'unpaid'}">${x.paid?'Dah Bayar':'Belum Bayar'}</span>${(!x.paid&&x.onHold)?`<div><span class="pill hold">🚨 URGENT</span></div><div style="font-size:11px;font-weight:700;color:#92400E">${x.holdId||''}</div>`:''}${x.paid&&x.pv?`<div><span class="pill pv">${x.pv}</span></div><div style="font-size:11px;color:#666">Bayar: ${fmtDate(x.payDate)}</div>`:''}${x.paymentImg?`<div>🧾</div>`:''}</div>`;
     const _cbx=cc.querySelector('input'); if(_cbx) _cbx.onchange=e=>{ if(e.target.checked){ if(!ikCanTick(x)){ e.target.checked=false; try{ showToast('Tick supplier sama je — dah tick '+(ikSelSupplier()||'')); }catch(err){} return; } selected.add(x.id); } else selected.delete(x.id); render(); };
     const th=cc.querySelector('[data-thumb]'); if(th) th.onclick=e=>{ e.stopPropagation(); openDetail(x.id); }; // Thumb single -> Detail Invoice macam tekan card, bukan viewer - flow macam Detail PV
@@ -2575,11 +2576,13 @@ function showCropEditor(dataUrl, target, isScan){
 /* ===== AMBIL STOK KEDAI (LOYVERSE) - V25 ===== */
 let stokPicked = [];
 let loyCache = [];
-try{ const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null'); if(_c && _c.items) loyCache = _c.items; }catch(e){}
+function loyCompact(items){ return (items||[]).map(x=>[x.name||'', x.barcode||'', Number(x.cost||0)]); }
+function loyExpand(items){ if(!items || !items.length) return []; if(Array.isArray(items[0])) return items.map(a=>({name:a[0]||'', barcode:a[1]||'', sku:'', cost:Number(a[2]||0)})); return items; }
+try{ const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null'); if(_c && _c.items) loyCache = loyExpand(_c.items); }catch(e){}
 let loyStorageFull = false;
 function loyPersistCache(at){
   try{
-    localStorage.setItem('ik_loyverse_items', JSON.stringify({at:at||Date.now(), items:loyCache}));
+    localStorage.setItem('ik_loyverse_items', JSON.stringify({at:at||Date.now(), v:2, items:loyCompact(loyCache)}));
     const _v = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null');
     loyStorageFull = !(_v && _v.items && _v.items.length === loyCache.length);
     return !loyStorageFull;
