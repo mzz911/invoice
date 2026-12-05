@@ -266,8 +266,7 @@ window.supaDoLogin = async function(){
 </div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px;max-height:200px;overflow-y:auto;padding-right:4px"></div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList" style="max-height:220px;overflow-y:auto;padding-right:4px"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><select id="stokTujuan" onchange="stokTujuanChanged(this.value)" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin-top:4px;font-weight:700"><option value="kedai">🏪 Kegunaan Kedai — ais, plastik, alat tulis</option><option value="peribadi">🏠 Peribadi / Rumah — ambil balik pakai sendiri</option></select><div id="stokTujuanHint" style="font-size:11px;color:#92400E;margin-top:4px">Kegunaan Kedai = nota je, dah kira dalam invoice supplier.</div></div>
-<div id="stokNamaRow" style="display:none;background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#9D174D">👤 Siapa Ambil?</label><input id="stokNama" type="text" placeholder="Nama adik-beradik" autocomplete="off" style="width:100%;margin-top:4px"><div id="stokNamaChips" style="margin-top:6px"></div><div style="font-size:11px;color:#6B7280;margin-top:4px">Hujung bulan dia bayar balik kat kedai — baki je jadi ambilan.</div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><select id="stokTujuan" onchange="try{document.getElementById('stokSaveBtn').textContent = this.value==='peribadi' ? 'Simpan Sebagai Ambilan Peribadi' : 'Simpan Sebagai Kegunaan Kedai'}catch(e){}" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin-top:4px;font-weight:700"><option value="kedai">🏪 Kegunaan Kedai — ais, plastik, alat tulis</option><option value="peribadi">🏠 Peribadi / Rumah — ambil balik pakai sendiri</option></select><div id="stokTujuanHint" style="font-size:11px;color:#92400E;margin-top:4px">Kegunaan Kedai = nota je, dah kira dalam invoice supplier.</div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">📝 Nota (pilihan)</label><input id="stokNote" type="text" placeholder="Contoh: ais untuk kedai" style="width:100%;margin-top:4px"></div>
 <button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490;position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.15)">Simpan Sebagai Kegunaan Kedai</button>
 </div></div>
@@ -344,7 +343,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -728,7 +727,6 @@ function render(){
   
   rebuildCatList();
   const list=filtered();
-  try{ if(tab==='stok' && Date.now()-Number(window._stokBayarLastPull||0) > 5*60*1000){ window._stokBayarLastPull=Date.now(); if(typeof stokBayarPullCloud==='function') stokBayarPullCloud().then(r=>{ if(r&&r.updated) render(); }); } }catch(e){}
   const _tabLabel = tab==='paid' ? ' Dah Bayar' : tab==='unpaid' ? ' Belum Bayar' : tab==='hold' ? ' PV Urgent' : tab==='stok' ? ' Ambil Stok' : '';
   const _total=list.reduce((s,x)=>s+signedPrice(x),0);
   document.getElementById('infoBar').textContent = pvCountLabel(list)+_tabLabel+' • '+fmt(_total) + (tab==='stok' ? ' • 🏪 Kedai '+fmt(list.filter(x=>x.stokTujuan!=='peribadi').reduce((s,x)=>s+signedPrice(x),0)) + ' • 🏠 Peribadi '+fmt(list.filter(x=>x.stokTujuan==='peribadi').reduce((s,x)=>s+signedPrice(x),0)) : ''); try{ document.getElementById('infoBar').classList.remove('info-pin'); }catch(e){} // Banner BARU DISIMPAN kat atas dibuang ikut cakap user - infoBar kekal info biasa je
@@ -786,8 +784,6 @@ function render(){
     });
     return;
   }
-  // V46: Ringkasan hutang Ambil Peribadi kat atas tab Ambil Stok
-  try{ if(tab==='stok'){ const _hs=document.createElement('div'); _hs.innerHTML=stokHutangHTML(); box.appendChild(_hs); stokHutangWire(_hs); } }catch(e){}
   // Banner BARU DISIMPAN + Tunjuk Semua dibuang ikut cakap user - card yang baru simpan still naik atas + highlight kuning je, takde banner hijau dah // GROUP ikut PV, tajuk = supplier name - SWIPE KIRI UNTUK CANCEL PV (Dah Bayar je)
   if(tab==='paid'){
     const _bb2=document.getElementById('bulkBar'); if(_bb2) _bb2.remove();
@@ -942,7 +938,7 @@ function render(){
     const splitTxt = x.payMethod==='Split Payment' && x.split ? 'Split: '+Object.entries(x.split).filter(([k,v])=>v>0).map(([k,v])=>`${k.replace('Bank Transfer','Bank').replace('QR / E-Wallet','QR')} ${Number(v)}`).join(' • ') : '';
     cc.innerHTML=`${x.isStokKedai?'':`<input type="checkbox" ${selected.has(x.id)?'checked':''} style="width:22px;height:22px;margin-top:2px">`}
     ${x.isStokKedai?'':`<div class="thumb" data-thumb>${x.img?supaImgTag(x.img):'📷'}</div>`}
-    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${(x.isStokKedai&&x.stokTujuan==='peribadi'&&x.stokNama)?`<div style="font-size:11px;color:#9D174D;font-weight:700">👤 Ambil: ${String(x.stokNama).replace(/</g,'&lt;')}</div>`:''}${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${(x.isSelfBilled && !x.isStokKedai)?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${_noteTxt?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${_noteTxt}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${(x.payMethod && !x.isStokKedai)?payPillHTML(x.payMethod):''}</div>
+    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${(x.isSelfBilled && !x.isStokKedai)?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${_noteTxt?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${_noteTxt}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${(x.payMethod && !x.isStokKedai)?payPillHTML(x.payMethod):''}</div>
     <div class="right"><div class="price">${fmt(signedPrice(x))}</div>${x.isStokKedai?(x.stokTujuan==='peribadi'?'<span class="pill" style="background:#FCE7F3;color:#9D174D;border:1px solid #FBCFE8">🏠 NOTA • Ambil Peribadi</span>':'<span class="pill" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A">📝 NOTA • Ambil Stok</span>'):'<span class="pill '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'Dah Bayar':'Belum Bayar')+'</span>'}${(!x.paid&&x.onHold)?`<div><span class="pill hold">🚨 URGENT</span></div><div style="font-size:11px;font-weight:700;color:#92400E">${x.holdId||''}</div>`:''}${x.paid&&x.pv?`<div><span class="pill pv">${x.pv}</span></div><div style="font-size:11px;color:#666">Bayar: ${fmtDate(x.payDate)}</div>`:''}${x.paymentImg?`<div>🧾</div>`:''}</div>`;
     const _cbx=cc.querySelector('input'); if(_cbx) _cbx.onchange=e=>{ if(e.target.checked){ if(!ikCanTick(x)){ e.target.checked=false; try{ showToast('Tick supplier sama je — dah tick '+(ikSelSupplier()||'')); }catch(err){} return; } selected.add(x.id); } else selected.delete(x.id); render(); };
     const th=cc.querySelector('[data-thumb]'); if(th) th.onclick=e=>{ e.stopPropagation(); openDetail(x.id); }; // Thumb single -> Detail Invoice macam tekan card, bukan viewer - flow macam Detail PV
@@ -2822,7 +2818,7 @@ function stokRefreshCacheInfo(){
 }
 let _loyLastPull = 0;
 async function stokOpen(){
-  try{ const _ts=document.getElementById('stokTujuan'); if(_ts) _ts.value='kedai'; const _th=document.getElementById('stokTujuanHint'); if(_th) _th.textContent='Kegunaan Kedai = nota je, dah kira dalam invoice supplier.'; const _sb=document.getElementById('stokSaveBtn'); if(_sb) _sb.textContent='Simpan Sebagai Kegunaan Kedai'; const _nmI=document.getElementById('stokNama'); if(_nmI) _nmI.value=''; const _nmR=document.getElementById('stokNamaRow'); if(_nmR) _nmR.style.display='none'; try{ stokNamaChipsRender(); }catch(_e){} }catch(e){}
+  try{ const _ts=document.getElementById('stokTujuan'); if(_ts) _ts.value='kedai'; const _th=document.getElementById('stokTujuanHint'); if(_th) _th.textContent='Kegunaan Kedai = nota je, dah kira dalam invoice supplier.'; const _sb=document.getElementById('stokSaveBtn'); if(_sb) _sb.textContent='Simpan Sebagai Kegunaan Kedai'; }catch(e){}
   try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
   let _pullRes = null;
@@ -2843,9 +2839,7 @@ function stokSave(){
   const dateEl=document.getElementById('stokDate');
   const noteEl=document.getElementById('stokNote');
   const _tj = (document.getElementById('stokTujuan')||{}).value || 'kedai';
-  const _nm = (document.getElementById('stokNama')||{}).value || '';
-  if(_tj==='peribadi' && !_nm.trim()){ alert('Isi nama siapa ambil dulu — senang nak kira hutang hujung bulan.'); return; }
-  const inv = { id: Date.now().toString(), _editedAt: Date.now(), name:(_tj==='peribadi'?'Stok Ambil Peribadi':'Stok Kedai Sendiri'), inv: nextSK(), price: Math.round(total*100)/100, date: (dateEl && dateEl.value) || (typeof today==='function'?today():new Date().toISOString().slice(0,10)), cat:(_tj==='peribadi'?'personal':'kegunaan kedai'), note: (_tj==='peribadi'?'Ambil Stok Peribadi - Loyverse':'Ambil Stok Kedai - Loyverse') + ((noteEl && noteEl.value) ? (' - '+noteEl.value) : ''), isSelfBilled:true, isStokKedai:true, stokTujuan:_tj, stokNama:(_tj==='peribadi'?_nm.trim():''), selfItems: stokPicked.map(p=>({name:p.name, qty:Number(p.qty||0), unit:'unit', price:Number(p.price||0)})), img:'', pdf:'', pages:[], hasPdf:false, paid:true, pv:'', payDate:'', payMethod:'Stok Kedai', split:null, paymentImg:'', paymentPdf:'' };
+  const inv = { id: Date.now().toString(), _editedAt: Date.now(), name:(_tj==='peribadi'?'Stok Ambil Peribadi':'Stok Kedai Sendiri'), inv: nextSK(), price: Math.round(total*100)/100, date: (dateEl && dateEl.value) || (typeof today==='function'?today():new Date().toISOString().slice(0,10)), cat:(_tj==='peribadi'?'personal':'kegunaan kedai'), note: (_tj==='peribadi'?'Ambil Stok Peribadi - Loyverse':'Ambil Stok Kedai - Loyverse') + ((noteEl && noteEl.value) ? (' - '+noteEl.value) : ''), isSelfBilled:true, isStokKedai:true, stokTujuan:_tj, selfItems: stokPicked.map(p=>({name:p.name, qty:Number(p.qty||0), unit:'unit', price:Number(p.price||0)})), img:'', pdf:'', pages:[], hasPdf:false, paid:true, pv:'', payDate:'', payMethod:'Stok Kedai', split:null, paymentImg:'', paymentPdf:'' };
   try{ invoices.unshift(inv); }catch(e){ alert('Simpan gagal: '+(e.message||e)); return; }
   try{ save(); }catch(e){}
   try{ render(); }catch(e){}
@@ -2969,8 +2963,6 @@ function urRender(){
   const stokKedaiTotal = stokKedai.reduce((s,x)=>s+signedPrice(x),0);
   const stokPeribadiTotal = stokPeribadi.reduce((s,x)=>s+signedPrice(x),0);
   const untung = sales - keluarTotal - gaji;
-  const stokPeribadiBayar = (window.stokBayar||[]).filter(p=>p.month===m).reduce((s,p)=>s+Number(p.amount||0),0);
-  const stokPeribadiBaki = stokPeribadiTotal - stokPeribadiBayar;
   const el = document.getElementById('urSummary'); if(!el) return;
   el.innerHTML =
     '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
@@ -2981,7 +2973,7 @@ function urRender(){
     + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px"><span style="font-size:14px;font-weight:800">'+(untung>=0?'✅ Untung Bersih':'❌ Rugi Bersih')+'</span><b style="font-size:20px;color:'+(untung>=0?'#166534':'#991B1B')+'">'+urFmt(untung)+'</b></div>'
     + '</div>'
     + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🧊 Ambil Stok — Kegunaan Kedai <span style="color:#94A3B8">('+stokKedai.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokKedaiTotal)+'</b></div><div style="font-size:11px;color:#92400E;margin-top:4px">Info sahaja — barang ni dah kira dalam invoice supplier kat atas. TAK ditolak lagi.</div></div>'
-    + (stokPeribadi.length ? '<div style="background:#FCE7F3;border:1px solid #FBCFE8;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🏠 Ambil Stok — Peribadi / Rumah <span style="color:#94A3B8">('+stokPeribadi.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokPeribadiTotal)+'</b></div><div style="font-size:11px;color:#9D174D;margin-top:4px">Dah bayar balik: '+urFmt(stokPeribadiBayar)+' • Baki hutang: '+urFmt(stokPeribadiBaki)+'. Baki je yang jadi Ambilan Pemilik — akauntan tolak dari modal, bukan dari untung.</div></div>' : '');
+    + (stokPeribadi.length ? '<div style="background:#FCE7F3;border:1px solid #FBCFE8;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🏠 Ambil Stok — Peribadi / Rumah <span style="color:#94A3B8">('+stokPeribadi.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokPeribadiTotal)+'</b></div><div style="font-size:11px;color:#9D174D;margin-top:4px">Ambilan Pemilik — BUKAN belanja kedai. Akauntan tolak dari modal kau, bukan dari untung.</div></div>' : '');
 }
 function urRenderSales(){
   const el=document.getElementById('urSalesList'); if(!el) return;
@@ -3006,7 +2998,7 @@ async function urOpen(tab){
   document.getElementById('urModal').classList.add('open');
   urTab(tab||'ur');
   urSetStatus('⏳ Tarik Sales + Gaji dari database...');
-  try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); try{ await stokBayarPullCloud(); }catch(e){} urSetStatus('✅ Sales + Gaji + Bayar Balik dari database.'); }catch(e){ urSetStatus(''); }
+  try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); urSetStatus('✅ Sales + Gaji dari database.'); }catch(e){ urSetStatus(''); }
   urRender(); urRenderSales(); urRenderGaji();
 }
 try{
@@ -3036,103 +3028,6 @@ try{
     urRenderGaji(); urRender();
   });
 }catch(e){}
-
-
-// ===== HUTANG AMBIL PERIBADI (V46) =====
-// Peribadi = hutang dulu, bayar balik hujung bulan. Yang tak bayar je jadi Ambilan Pemilik.
-// Bayar balik ikut nilai kos yang direkod (sama macam ambil) — kedai jadi balik macam takde apa berlaku.
-var stokBayar = [];
-try{ stokBayar = JSON.parse(localStorage.getItem('ik_stok_bayar')||'[]'); }catch(e){ stokBayar=[]; }
-var stokBayarAt = 0;
-try{ stokBayarAt = Number(JSON.parse(localStorage.getItem('ik_stok_bayar_meta')||'{}').at||0); }catch(e){}
-function stokBayarSaveLocal(){ try{ localStorage.setItem('ik_stok_bayar', JSON.stringify(stokBayar)); localStorage.setItem('ik_stok_bayar_meta', JSON.stringify({at:stokBayarAt})); }catch(e){} }
-async function stokBayarSaveCloud(){
-  try{
-    if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
-    if(!supaUser || !supaClient) return {ok:false};
-    stokBayarAt = Date.now(); stokBayarSaveLocal();
-    const {error} = await supaClient.from('app_meta').upsert({key:'stokBayar', owner_id:supaUser.id, data:{at:stokBayarAt, items:stokBayar}, updated_at:new Date().toISOString()}, {onConflict:'key'});
-    if(error) return {ok:false};
-    return {ok:true};
-  }catch(e){ return {ok:false}; }
-}
-async function stokBayarPullCloud(){
-  try{
-    if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
-    if(!supaUser || !supaClient) return {ok:false};
-    const {data, error} = await supaClient.from('app_meta').select('data').eq('key','stokBayar').eq('owner_id', supaUser.id).limit(1);
-    if(error || !data || !data.length || !data[0].data) return {ok:false};
-    const cloud = data[0].data;
-    if(cloud.items && Number(cloud.at||0) > Number(stokBayarAt||0)){ stokBayar = cloud.items; stokBayarAt = Number(cloud.at||0); stokBayarSaveLocal(); return {ok:true, updated:true}; }
-    return {ok:true, updated:false};
-  }catch(e){ return {ok:false}; }
-}
-function stokHutangMonth(){ try{ if(typeof filters!=='undefined' && filters.month) return filters.month; }catch(e){} const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
-function stokEsc(s){ return String(s||'').replace(/</g,'&lt;').replace(/"/g,''); }
-function stokNamaChipsRender(){
-  const el=document.getElementById('stokNamaChips'); if(!el) return;
-  const names=[...new Set([...(typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai&&x.stokTujuan==='peribadi').map(x=>x.stokNama||'').filter(Boolean), ...stokBayar.map(p=>p.nama||'').filter(Boolean)])];
-  el.innerHTML = names.map(n=>'<button type="button" class="stokNamaChip" data-nama="'+encodeURIComponent(n)+'" style="padding:6px 10px;border-radius:999px;border:1px solid #E5E7EB;background:#fff;font-size:12px;font-weight:700;margin:2px">'+stokEsc(n)+'</button>').join('');
-  el.querySelectorAll('.stokNamaChip').forEach(b=>{ b.onclick=()=>{ const inp=document.getElementById('stokNama'); if(inp) inp.value=decodeURIComponent(b.getAttribute('data-nama')||''); }; });
-}
-function stokTujuanChanged(v){
-  try{
-    const hint=document.getElementById('stokTujuanHint');
-    const btn=document.getElementById('stokSaveBtn');
-    const namaRow=document.getElementById('stokNamaRow');
-    if(v==='peribadi'){
-      if(hint) hint.textContent='Peribadi = hutang. Hujung bulan dia bayar balik kat kedai — yang tak bayar je jadi Ambilan Pemilik.';
-      if(btn) btn.textContent='Simpan Sebagai Ambilan Peribadi';
-      if(namaRow) namaRow.style.display='block';
-      stokNamaChipsRender();
-    } else {
-      if(hint) hint.textContent='Kegunaan Kedai = nota je, dah kira dalam invoice supplier.';
-      if(btn) btn.textContent='Simpan Sebagai Kegunaan Kedai';
-      if(namaRow) namaRow.style.display='none';
-    }
-  }catch(e){}
-}
-function stokHutangHTML(){
-  const m = stokHutangMonth();
-  const ambil = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai && x.stokTujuan==='peribadi' && String(x.date||'').slice(0,7)===m);
-  const byNama={};
-  ambil.forEach(x=>{ const n=x.stokNama||'Tanpa Nama'; byNama[n]=(byNama[n]||0)+signedPrice(x); });
-  const bayarByNama={};
-  stokBayar.filter(p=>p.month===m).forEach(p=>{ bayarByNama[p.nama]=(bayarByNama[p.nama]||0)+Number(p.amount||0); });
-  const names=[...new Set([...Object.keys(byNama), ...Object.keys(bayarByNama)])].sort();
-  const totAmbil = ambil.reduce((s,x)=>s+signedPrice(x),0);
-  const totBayar = stokBayar.filter(p=>p.month===m).reduce((s,p)=>s+Number(p.amount||0),0);
-  const rows = names.map(n=>{
-    const a=byNama[n]||0, b=bayarByNama[n]||0, bal=a-b;
-    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F1F5F9"><div><div style="font-size:13px;font-weight:800">👤 '+stokEsc(n)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(a)+' • Bayar '+fmt(b)+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px;color:'+(bal>0?'#991B1B':'#166534')+'">'+(bal>0?('Baki '+fmt(bal)):'✅ Lunas')+'</b>'+(bal>0?'<button class="btn btn-green" data-stok-bayar="'+encodeURIComponent(n)+'" style="padding:6px 10px;font-size:12px">💰 Bayar</button>':'')+'</div></div>';
-  }).join('') || '<div style="font-size:12px;color:#6B7280;padding:6px 0">Belum ada ambil peribadi bulan ni.</div>';
-  const pays = stokBayar.filter(p=>p.month===m).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  const payRows = pays.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9"><div style="font-size:12px">'+fmtDate(p.date)+' • <b>'+stokEsc(p.nama)+'</b> bayar balik</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px">'+fmt(Number(p.amount||0))+'</b><button class="btn btn-light" data-stok-del-bayar="'+p.id+'" style="padding:4px 8px;font-size:12px">✕</button></div></div>').join('');
-  return '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:12px;margin-bottom:10px">'
-    + '<div style="font-weight:800;font-size:14px">💰 Hutang Ambil Peribadi — '+m+'</div>'
-    + '<div style="font-size:11px;color:#6B7280;margin:2px 0 8px">Ambil '+fmt(totAmbil)+' • Dah Bayar '+fmt(totBayar)+' • Baki '+fmt(totAmbil-totBayar)+' — baki je yang jadi Ambilan Pemilik.</div>'
-    + rows
-    + (payRows ? '<div style="font-size:12px;font-weight:800;margin-top:10px">Bayaran bulan ni:</div>' + payRows : '')
-    + '</div>';
-}
-function stokBayarPrompt(nama){
-  const m = stokHutangMonth();
-  const ambil = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai && x.stokTujuan==='peribadi' && (x.stokNama||'Tanpa Nama')===nama && String(x.date||'').slice(0,7)===m).reduce((s,x)=>s+signedPrice(x),0);
-  const bayar = stokBayar.filter(p=>p.month===m && p.nama===nama).reduce((s,p)=>s+Number(p.amount||0),0);
-  const baki = ambil - bayar;
-  const v = prompt(nama+' — baki hutang '+fmt(baki)+'. Berapa dia bayar balik sekarang? (RM)', baki>0?baki.toFixed(2):'');
-  if(v===null) return;
-  const amt = Number(String(v).replace(/[^0-9.\-]/g,''))||0;
-  if(!(amt>0)){ alert('Isi jumlah bayaran (RM).'); return; }
-  stokBayar.push({id:Date.now()+''+Math.floor(Math.random()*1000), nama:nama, date:(typeof today==='function'?today():new Date().toISOString().slice(0,10)), amount:amt, month:m});
-  stokBayarSaveLocal(); stokBayarSaveCloud();
-  try{ render(); }catch(e){}
-}
-function stokHutangWire(root){
-  root.querySelectorAll('[data-stok-bayar]').forEach(b=>{ b.onclick=()=>{ stokBayarPrompt(decodeURIComponent(b.getAttribute('data-stok-bayar')||'')); }; });
-  root.querySelectorAll('[data-stok-del-bayar]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam bayaran ni?')) return; stokBayar=stokBayar.filter(p=>String(p.id)!==b.getAttribute('data-stok-del-bayar')); stokBayarSaveLocal(); stokBayarSaveCloud(); try{ render(); }catch(e){} }; });
-}
-try{ if(typeof tab!=='undefined' && tab==='stok') render(); }catch(e){}
 
 });
 </script>
