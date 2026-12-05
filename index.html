@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -2691,13 +2691,45 @@ function stokPopBump(list){
     localStorage.setItem('ik_stok_popular', JSON.stringify(pop.slice(0,50)));
   }catch(e){}
 }
+let _stokBrowseList = [];
+let _stokBrowseShown = 0;
+let _stokBrowseScrollWired = false;
+function stokBrowseRow(x, i){
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+(x.barcode?' • '+String(x.barcode).replace(/</g,'&lt;'):'')+'</div></div><button class="btn btn-green" data-stok-browse="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>';
+}
+function stokBrowseMore(){
+  const box = document.getElementById('stokBrowseList'); if(!box) return;
+  const next = _stokBrowseList.slice(_stokBrowseShown, _stokBrowseShown+40);
+  if(!next.length) return;
+  const _start = _stokBrowseShown;
+  _stokBrowseShown += next.length;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = next.map((x,k)=>stokBrowseRow(x, _start+k)).join('');
+  tmp.querySelectorAll('[data-stok-browse]').forEach(b=>{ b.onclick=()=>{ const x=_stokBrowseList[Number(b.getAttribute('data-stok-browse'))]; if(x) stokAddPicked(x.name, x.cost); }; });
+  while(tmp.firstChild) box.appendChild(tmp.firstChild);
+  const foot = document.getElementById('stokBrowseFoot'); if(foot) foot.textContent = 'Tunjuk '+_stokBrowseShown+' dari '+_stokBrowseList.length+' barang — scroll untuk lagi, taip untuk cari.';
+}
 function stokRenderPopular(){
   const el=document.getElementById('stokResults'); if(!el) return;
   const pop = stokPopGet();
-  if(!pop.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Taip nama / barcode untuk cari. Barang yang kau selalu ambil akan naik kat sini lepas kau simpan Ambil Stok.</div>'; return; }
   const top = pop.slice(0,8);
-  el.innerHTML = '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:2px 0 6px">⭐ BIASA AMBIL — tekan + untuk ambil terus</div>' + top.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+' • Ambil '+Number(x.count||0)+'x</div></div><button class="btn btn-green" data-stok-pop="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>').join('');
-  el.querySelectorAll('[data-stok-pop]').forEach(b=>{ b.onclick=()=>{ const x=top[Number(b.getAttribute('data-stok-pop'))]; if(x) stokAddPicked(x.name, x.cost); }; });
+  const wirePop = ()=>{ el.querySelectorAll('[data-stok-pop]').forEach(b=>{ b.onclick=()=>{ const x=top[Number(b.getAttribute('data-stok-pop'))]; if(x) stokAddPicked(x.name, x.cost); }; }); };
+  let html = '';
+  if(top.length){
+    html += '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:2px 0 6px">⭐ BIASA AMBIL — tekan + untuk ambil terus</div>' + top.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+' • Ambil '+Number(x.count||0)+'x</div></div><button class="btn btn-green" data-stok-pop="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>').join('');
+  }
+  if(loyCache && loyCache.length){
+    html += '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:8px 0 6px">📦 SENARAI BARANG — scroll untuk tengok, taip untuk cari</div><div id="stokBrowseList"></div><div id="stokBrowseFoot" style="font-size:11px;color:#0E7490;padding:6px 0"></div>';
+    el.innerHTML = html;
+    wirePop();
+    _stokBrowseList = loyCache; _stokBrowseShown = 0;
+    stokBrowseMore();
+    if(!_stokBrowseScrollWired){ _stokBrowseScrollWired = true; el.addEventListener('scroll', ()=>{ if(!document.getElementById('stokBrowseList')) return; if(el.scrollTop + el.clientHeight > el.scrollHeight - 80) stokBrowseMore(); }); }
+    return;
+  }
+  if(!top.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>'; return; }
+  el.innerHTML = html;
+  wirePop();
 }
 function stokShowForQuery(q){
   q = String(q||'');
