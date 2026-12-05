@@ -2893,16 +2893,24 @@ document.addEventListener('DOMContentLoaded', ()=>{
           const head=splitCsv(lines[0]).map(h=>h.toLowerCase());
           const ci={ name: head.findIndex(h=>h.includes('name')||h.includes('title')||h.includes('item')), barcode: head.findIndex(h=>h.includes('barcode')), cost: head.findIndex(h=>h.includes('cost')) , cat: head.findIndex(h=>h.includes('categor')), vname: head.findIndex(h=>h.includes('variant') && h.includes('name')), vbarcode: head.findIndex(h=>h.includes('variant') && h.includes('barcode')), vcost: head.findIndex(h=>h.includes('variant') && h.includes('cost')) };
            if(ci.vname<0) ci.vname = head.findIndex(h=>h.trim()==='variant');
+           const ciOvals = head.map((h,i)=>(h.includes('option') && h.includes('value')) ? i : -1).filter(i=>i>=0);
           if(ci.name<0 || ci.cost<0){ loySetStatus('❌ CSV takde lajur Name + Cost. Export dari Loyverse Back Office > Items > Export.'); return; }
           const items=[];
+          let _lastNm='', _lastCat='';
           for(let r=1;r<lines.length;r++){
             const row=splitCsv(lines[r]);
-            const nm=row[ci.name]||''; if(!nm) continue;
-                        const vn = ci.vname>=0 ? String(row[ci.vname]||'').trim() : '';
-            const disp = vn ? nm+' - '+vn : nm;
+            const _nmRaw=String(row[ci.name]||'').trim();
+            if(_nmRaw){ _lastNm=_nmRaw; if(ci.cat>=0) _lastCat=String(row[ci.cat]||'').trim(); }
+            const nm=_nmRaw || _lastNm;
+            if(!nm) continue;
+            const vn = ci.vname>=0 ? String(row[ci.vname]||'').trim() : '';
+            const _ovals=[vn].concat(ciOvals.map(i=>String(row[i]||'').trim())).filter(Boolean);
+            const disp=_ovals.length ? nm+' - '+_ovals.join(' / ') : nm;
             const vbc = ci.vbarcode>=0 ? String(row[ci.vbarcode]||'').trim() : '';
             const vc = ci.vcost>=0 ? String(row[ci.vcost]||'').trim() : '';
-            items.push({ name:disp, title:disp, barcode: vbc || (ci.barcode>=0 ? (row[ci.barcode]||'') : ''), sku:'', cost: Number(String(vc || row[ci.cost]||'').replace(/[^0-9.\-]/g,''))||0, cat: ci.cat>=0 ? (row[ci.cat]||'') : '' });
+            const _bc = vbc || String((ci.barcode>=0 ? row[ci.barcode] : '')||'').trim();
+            if(!_bc && !String(vc || row[ci.cost]||'').trim()) continue;
+            items.push({ name:disp, title:disp, barcode:_bc, sku:'', cost: Number(String(vc || row[ci.cost]||'').replace(/[^0-9.\-]/g,''))||0, cat: ci.cat>=0 ? (String(row[ci.cat]||'').trim() || _lastCat) : _lastCat });
           }
           loyCache = items;
           window._stokCat='ALL'; try{ stokCatRefresh(); }catch(e){}
