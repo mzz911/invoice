@@ -266,6 +266,7 @@ window.supaDoLogin = async function(){
 </div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px;max-height:200px;overflow-y:auto;padding-right:4px"></div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList" style="max-height:220px;overflow-y:auto;padding-right:4px"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><select id="stokTujuan" onchange="try{document.getElementById('stokSaveBtn').textContent = this.value==='peribadi' ? 'Simpan Sebagai Ambilan Peribadi' : 'Simpan Sebagai Kegunaan Kedai'}catch(e){}" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin-top:4px;font-weight:700"><option value="kedai">🏪 Kegunaan Kedai — ais, plastik, alat tulis</option><option value="peribadi">🏠 Peribadi / Rumah — ambil balik pakai sendiri</option></select><div id="stokTujuanHint" style="font-size:11px;color:#92400E;margin-top:4px">Kegunaan Kedai = nota je, dah kira dalam invoice supplier.</div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">📝 Nota (pilihan)</label><input id="stokNote" type="text" placeholder="Contoh: ais untuk kedai" style="width:100%;margin-top:4px"></div>
 <button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490;position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.15)">Simpan Sebagai Kegunaan Kedai</button>
 </div></div>
@@ -728,7 +729,7 @@ function render(){
   const list=filtered();
   const _tabLabel = tab==='paid' ? ' Dah Bayar' : tab==='unpaid' ? ' Belum Bayar' : tab==='hold' ? ' PV Urgent' : tab==='stok' ? ' Ambil Stok' : '';
   const _total=list.reduce((s,x)=>s+signedPrice(x),0);
-  document.getElementById('infoBar').textContent = pvCountLabel(list)+_tabLabel+' • '+fmt(_total); try{ document.getElementById('infoBar').classList.remove('info-pin'); }catch(e){} // Banner BARU DISIMPAN kat atas dibuang ikut cakap user - infoBar kekal info biasa je
+  document.getElementById('infoBar').textContent = pvCountLabel(list)+_tabLabel+' • '+fmt(_total) + (tab==='stok' ? ' • 🏪 Kedai '+fmt(list.filter(x=>x.stokTujuan!=='peribadi').reduce((s,x)=>s+signedPrice(x),0)) + ' • 🏠 Peribadi '+fmt(list.filter(x=>x.stokTujuan==='peribadi').reduce((s,x)=>s+signedPrice(x),0)) : ''); try{ document.getElementById('infoBar').classList.remove('info-pin'); }catch(e){} // Banner BARU DISIMPAN kat atas dibuang ikut cakap user - infoBar kekal info biasa je
   try{ const _fc=document.getElementById('filterCount'); if(_fc){ const _n=[filters.cat,filters.status,filters.pay,filters.month,filters.from||filters.to,filters.dateBy].filter(Boolean).length; _fc.textContent=_n?('('+_n+')'):''; } }catch(e){}
   const box=document.getElementById('list'); box.innerHTML='';
   if(tab==='batal'){
@@ -938,7 +939,7 @@ function render(){
     cc.innerHTML=`${x.isStokKedai?'':`<input type="checkbox" ${selected.has(x.id)?'checked':''} style="width:22px;height:22px;margin-top:2px">`}
     ${x.isStokKedai?'':`<div class="thumb" data-thumb>${x.img?supaImgTag(x.img):'📷'}</div>`}
     <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${(x.isSelfBilled && !x.isStokKedai)?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${_noteTxt?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${_noteTxt}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${(x.payMethod && !x.isStokKedai)?payPillHTML(x.payMethod):''}</div>
-    <div class="right"><div class="price">${fmt(signedPrice(x))}</div>${x.isStokKedai?'<span class="pill" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A">📝 NOTA • Ambil Stok</span>':'<span class="pill '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'Dah Bayar':'Belum Bayar')+'</span>'}${(!x.paid&&x.onHold)?`<div><span class="pill hold">🚨 URGENT</span></div><div style="font-size:11px;font-weight:700;color:#92400E">${x.holdId||''}</div>`:''}${x.paid&&x.pv?`<div><span class="pill pv">${x.pv}</span></div><div style="font-size:11px;color:#666">Bayar: ${fmtDate(x.payDate)}</div>`:''}${x.paymentImg?`<div>🧾</div>`:''}</div>`;
+    <div class="right"><div class="price">${fmt(signedPrice(x))}</div>${x.isStokKedai?(x.stokTujuan==='peribadi'?'<span class="pill" style="background:#FCE7F3;color:#9D174D;border:1px solid #FBCFE8">🏠 NOTA • Ambil Peribadi</span>':'<span class="pill" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A">📝 NOTA • Ambil Stok</span>'):'<span class="pill '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'Dah Bayar':'Belum Bayar')+'</span>'}${(!x.paid&&x.onHold)?`<div><span class="pill hold">🚨 URGENT</span></div><div style="font-size:11px;font-weight:700;color:#92400E">${x.holdId||''}</div>`:''}${x.paid&&x.pv?`<div><span class="pill pv">${x.pv}</span></div><div style="font-size:11px;color:#666">Bayar: ${fmtDate(x.payDate)}</div>`:''}${x.paymentImg?`<div>🧾</div>`:''}</div>`;
     const _cbx=cc.querySelector('input'); if(_cbx) _cbx.onchange=e=>{ if(e.target.checked){ if(!ikCanTick(x)){ e.target.checked=false; try{ showToast('Tick supplier sama je — dah tick '+(ikSelSupplier()||'')); }catch(err){} return; } selected.add(x.id); } else selected.delete(x.id); render(); };
     const th=cc.querySelector('[data-thumb]'); if(th) th.onclick=e=>{ e.stopPropagation(); openDetail(x.id); }; // Thumb single -> Detail Invoice macam tekan card, bukan viewer - flow macam Detail PV
     let suppressClick=false; cc.onclick=e=>{ if(e.target.tagName==='INPUT')return; if(suppressClick){ suppressClick=false; return; } if(cc.dataset.open==='1'){ closeSwipe(); return; } openDetail(x.id); };
@@ -1503,12 +1504,12 @@ function csvForAccounting(list){
     const split = x.payMethod==='Split Payment' && x.split ? Object.entries(x.split).filter(([k,v])=>v>0).map(([k,v])=>`${k} ${v}`).join(' • ') : '';
     const esc=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
     const amt = Math.abs(Number(signedPrice(x))||0);
-    const jenis = isCN(x) ? 'CN' : 'Invoice';
+    const jenis = x.isStokKedai ? (x.stokTujuan==='peribadi' ? 'NOTA - Ambilan' : 'NOTA - Ambil Stok') : (isCN(x) ? 'CN' : 'Invoice');
     const debit = jenis==='Invoice' ? amt.toFixed(2) : '0.00';
     const kredit = jenis==='CN' ? amt.toFixed(2) : '0.00';
     const bulan = String(x.date||'').slice(0,7);
     const tahun = String(x.date||'').slice(0,4);
-    const akaun = akaunMap[String(x.cat||'').trim().toLowerCase()] || (x.cat||'');
+    const akaun = x.isStokKedai ? (x.stokTujuan==='peribadi' ? 'Ambilan Pemilik (Drawings)' : 'Nota - Ambil Stok (Kegunaan Kedai)') : (akaunMap[String(x.cat||'').trim().toLowerCase()] || (x.cat||''));
     return [x.date,bulan,tahun,x.inv,x.name,x.cat,akaun,jenis,x.payMethod,split,x.paid?'Dah Bayar':'Belum Bayar',x.payDate,x.pv,debit,kredit,Number(signedPrice(x)).toFixed(2),x.note].map(esc).join(',');
   });
   return head+'\n'+rows.join('\n');
@@ -2817,6 +2818,7 @@ function stokRefreshCacheInfo(){
 }
 let _loyLastPull = 0;
 async function stokOpen(){
+  try{ const _ts=document.getElementById('stokTujuan'); if(_ts) _ts.value='kedai'; const _th=document.getElementById('stokTujuanHint'); if(_th) _th.textContent='Kegunaan Kedai = nota je, dah kira dalam invoice supplier.'; const _sb=document.getElementById('stokSaveBtn'); if(_sb) _sb.textContent='Simpan Sebagai Kegunaan Kedai'; }catch(e){}
   try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
   let _pullRes = null;
@@ -2836,7 +2838,8 @@ function stokSave(){
   if(total<=0 && !confirm('Total kos RM 0.00 — harga kos barang ni kosong kat Loyverse. Teruskan simpan jugak?')) return;
   const dateEl=document.getElementById('stokDate');
   const noteEl=document.getElementById('stokNote');
-  const inv = { id: Date.now().toString(), _editedAt: Date.now(), name:'Stok Kedai Sendiri', inv: nextSK(), price: Math.round(total*100)/100, date: (dateEl && dateEl.value) || (typeof today==='function'?today():new Date().toISOString().slice(0,10)), cat:'kegunaan kedai', note: 'Ambil Stok Kedai - Loyverse' + ((noteEl && noteEl.value) ? (' - '+noteEl.value) : ''), isSelfBilled:true, isStokKedai:true, selfItems: stokPicked.map(p=>({name:p.name, qty:Number(p.qty||0), unit:'unit', price:Number(p.price||0)})), img:'', pdf:'', pages:[], hasPdf:false, paid:true, pv:'', payDate:'', payMethod:'Stok Kedai', split:null, paymentImg:'', paymentPdf:'' };
+  const _tj = (document.getElementById('stokTujuan')||{}).value || 'kedai';
+  const inv = { id: Date.now().toString(), _editedAt: Date.now(), name:(_tj==='peribadi'?'Stok Ambil Peribadi':'Stok Kedai Sendiri'), inv: nextSK(), price: Math.round(total*100)/100, date: (dateEl && dateEl.value) || (typeof today==='function'?today():new Date().toISOString().slice(0,10)), cat:(_tj==='peribadi'?'personal':'kegunaan kedai'), note: (_tj==='peribadi'?'Ambil Stok Peribadi - Loyverse':'Ambil Stok Kedai - Loyverse') + ((noteEl && noteEl.value) ? (' - '+noteEl.value) : ''), isSelfBilled:true, isStokKedai:true, stokTujuan:_tj, selfItems: stokPicked.map(p=>({name:p.name, qty:Number(p.qty||0), unit:'unit', price:Number(p.price||0)})), img:'', pdf:'', pages:[], hasPdf:false, paid:true, pv:'', payDate:'', payMethod:'Stok Kedai', split:null, paymentImg:'', paymentPdf:'' };
   try{ invoices.unshift(inv); }catch(e){ alert('Simpan gagal: '+(e.message||e)); return; }
   try{ save(); }catch(e){}
   try{ render(); }catch(e){}
@@ -2955,6 +2958,10 @@ function urRender(){
   const catLines = Object.keys(byCat).sort().map(c=>'<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0 2px 12px"><span>'+urEsc(c)+'</span><span>'+urFmt(byCat[c])+'</span></div>').join('');
   const stok = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai && urInMonth(x.date,m));
   const stokTotal = stok.reduce((s,x)=>s+signedPrice(x),0);
+  const stokKedai = stok.filter(x=>x.stokTujuan!=='peribadi');
+  const stokPeribadi = stok.filter(x=>x.stokTujuan==='peribadi');
+  const stokKedaiTotal = stokKedai.reduce((s,x)=>s+signedPrice(x),0);
+  const stokPeribadiTotal = stokPeribadi.reduce((s,x)=>s+signedPrice(x),0);
   const untung = sales - keluarTotal - gaji;
   const el = document.getElementById('urSummary'); if(!el) return;
   el.innerHTML =
@@ -2965,7 +2972,8 @@ function urRender(){
     + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">👷 Gaji Pekerja <span style="color:#94A3B8">('+gajiList.length+' rekod)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(gaji)+'</b></div>'
     + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px"><span style="font-size:14px;font-weight:800">'+(untung>=0?'✅ Untung Bersih':'❌ Rugi Bersih')+'</span><b style="font-size:20px;color:'+(untung>=0?'#166534':'#991B1B')+'">'+urFmt(untung)+'</b></div>'
     + '</div>'
-    + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🧊 Ambil Stok — kegunaan sendiri <span style="color:#94A3B8">('+stok.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokTotal)+'</b></div><div style="font-size:11px;color:#92400E;margin-top:4px">Info sahaja — barang ni dah kira dalam invoice supplier kat atas. TAK ditolak lagi.</div></div>';
+    + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🧊 Ambil Stok — Kegunaan Kedai <span style="color:#94A3B8">('+stokKedai.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokKedaiTotal)+'</b></div><div style="font-size:11px;color:#92400E;margin-top:4px">Info sahaja — barang ni dah kira dalam invoice supplier kat atas. TAK ditolak lagi.</div></div>'
+    + (stokPeribadi.length ? '<div style="background:#FCE7F3;border:1px solid #FBCFE8;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🏠 Ambil Stok — Peribadi / Rumah <span style="color:#94A3B8">('+stokPeribadi.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokPeribadiTotal)+'</b></div><div style="font-size:11px;color:#9D174D;margin-top:4px">Ambilan Pemilik — BUKAN belanja kedai. Akauntan tolak dari modal kau, bukan dari untung.</div></div>' : '');
 }
 function urRenderSales(){
   const el=document.getElementById('urSalesList'); if(!el) return;
