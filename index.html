@@ -261,6 +261,7 @@ window.supaDoLogin = async function(){
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
 <div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div>
 <div style="margin-top:8px"><label class="btn btn-green" style="display:block;text-align:center;cursor:pointer;padding:12px;background:#0E7490">📄 Import CSV Loyverse<input id="stokCsvInput" type="file" accept=".csv,text/csv" style="display:none"></label></div><div id="stokCacheInfo" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
+<button class="btn btn-light" id="stokPullBtn" style="width:100%;margin-top:6px">🔄 Tarik dari Database</button>
 <div id="stokLoyStatus" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
 
 </div>
@@ -2568,27 +2569,29 @@ function loyUseProxy(){ try{ return localStorage.getItem('ik_loyverse_proxy')===
 async function loySaveCloud(){
   try{
     if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
-    if(!supaUser || !supaClient) return false;
+    if(!supaUser || !supaClient) return {ok:false, err:'Belum login Supabase kat phone ni.'};
     const {error} = await supaClient.from('app_meta').upsert({key:'loyverseItems', owner_id:supaUser.id, data:{at:Date.now(), items:loyCache}, updated_at:new Date().toISOString()}, {onConflict:'key'});
-    return !error;
-  }catch(e){ return false; }
+    if(error) return {ok:false, err:String(error.message||error)};
+    return {ok:true, err:''};
+  }catch(e){ return {ok:false, err:String(e.message||e)}; }
 }
 async function loyPullCloud(){
   try{
     if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
-    if(!supaUser || !supaClient) return false;
+    if(!supaUser || !supaClient) return {ok:false, found:false, err:'Belum login Supabase kat phone ni — login dulu kat Setting.'};
     const {data, error} = await supaClient.from('app_meta').select('data,updated_at').eq('key','loyverseItems').eq('owner_id', supaUser.id).limit(1);
-    if(error || !data || !data.length || !data[0].data) return false;
+    if(error) return {ok:false, found:false, err:'Database tolak baca: '+String(error.message||error)};
+    if(!data || !data.length || !data[0].data || !(data[0].data.items||[]).length) return {ok:true, found:false, err:'Database kosong — belum pernah simpan senarai.'};
     const cloud = data[0].data;
     const cloudAt = Number(cloud.at||0);
     let localAt = 0; try{ const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null'); localAt = Number(_c && _c.at || 0); }catch(e){}
     if(cloud.items && cloud.items.length && cloudAt > localAt){
       loyCache = cloud.items;
       try{ localStorage.setItem('ik_loyverse_items', JSON.stringify({at:cloudAt, items:cloud.items})); }catch(e){}
-      return true;
+      return {ok:true, found:true, err:''};
     }
-    return false;
-  }catch(e){ return false; }
+    return {ok:true, found:false, err:'Database ada senarai lama — pakai yang dalam phone ni (lagi baru).'};
+  }catch(e){ return {ok:false, found:false, err:String(e.message||e)}; }
 }
 async function loyFetchAll(){
   const tok = loyGetToken();
@@ -2682,10 +2685,13 @@ let _loyLastPull = 0;
 async function stokOpen(){
   try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
-  let _pulled = false;
-  try{ if(!loyCache.length || (Date.now()-_loyLastPull > 5*60*1000)){ _pulled = await loyPullCloud(); _loyLastPull = Date.now(); } }catch(e){}
+  let _pullRes = null;
+  try{ if(!loyCache.length || (Date.now()-_loyLastPull > 5*60*1000)){ _pullRes = await loyPullCloud(); _loyLastPull = Date.now(); } }catch(e){}
   stokRefreshCacheInfo();
-  loySetStatus(_pulled ? '✅ Senarai barang dikemaskini dari database.' : '');
+  if(_pullRes && _pullRes.found) loySetStatus('✅ Senarai barang dikemaskini dari database.');
+  else if(!loyCache.length && _pullRes && !_pullRes.ok) loySetStatus('❌ Senarai tak jumpa dalam phone ni. ' + _pullRes.err + ' Tekan "Tarik dari Database" lepas login, atau Import CSV semula.');
+  else if(!loyCache.length && _pullRes && _pullRes.ok) loySetStatus('❌ Senarai tak jumpa dalam phone ni, database pun kosong. Import CSV semula.');
+  else loySetStatus('');
   document.getElementById('stokModal').classList.add('open');
 }
 function stokClose(){ document.getElementById('stokModal').classList.remove('open'); }
@@ -2716,6 +2722,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const si=document.getElementById('stokSearch'); if(si) si.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); stokRenderResults(loySearch(si.value)); } });
     const px=document.getElementById('stokProxyBtn'); if(px) px.onclick=async()=>{ try{ localStorage.setItem('ik_loyverse_proxy','1'); }catch(e){} const _chk=document.getElementById('loyProxyChk'); if(_chk) _chk.checked=true; await loyFetchAll(); stokRenderResults(loySearch(document.getElementById('stokSearch').value)); };
     const lb=document.getElementById('stokLoadBtn'); if(lb) lb.onclick=async()=>{ await loyFetchAll(); stokRenderResults(loySearch(document.getElementById('stokSearch').value)); };
+    const pb3=document.getElementById('stokPullBtn'); if(pb3) pb3.onclick=async()=>{ loySetStatus('⏳ Tarik senarai dari database...'); const r=await loyPullCloud(); _loyLastPull = Date.now(); stokRefreshCacheInfo(); if(r.found) loySetStatus('✅ Senarai barang dikemaskini dari database.'); else if(!r.ok) loySetStatus('❌ ' + r.err); else loySetStatus('ℹ️ ' + r.err); };
     const sv=document.getElementById('stokSaveBtn'); if(sv) sv.onclick=()=>stokSave();
     const ts=document.getElementById('loyTokenSaveBtn'); if(ts) ts.onclick=()=>{ try{ const v=(document.getElementById('loyTokenInput').value||'').trim(); localStorage.setItem('ik_loyverse_token', v); document.getElementById('loyTokenStatus').textContent = v ? '✅ Token disimpan.' : 'Token dipadam.'; }catch(e){ alert('Simpan token gagal: '+(e.message||e)); } };
     const pc=document.getElementById('loyProxyChk'); if(pc) pc.addEventListener('change', ()=>{ try{ localStorage.setItem('ik_loyverse_proxy', pc.checked?'1':'0'); }catch(e){} });
@@ -2742,8 +2749,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
           try{ localStorage.setItem('ik_loyverse_items', JSON.stringify({at:Date.now(), items})); }catch(e){}
           loySetStatus('⏳ Simpan senarai kat database...');
           stokRefreshCacheInfo();
-          loySaveCloud().then(ok=>{
-            loySetStatus(ok ? ('✅ '+items.length+' barang dari CSV dimuat + simpan kat database — semua phone dapat.') : ('✅ '+items.length+' barang dari CSV dimuat, simpan dalam phone ni je — login Supabase untuk simpan kat database kongsi.'));
+          loySaveCloud().then(res=>{
+            loySetStatus(res.ok ? ('✅ '+items.length+' barang dari CSV dimuat + simpan kat database — semua phone dapat.') : ('⚠️ '+items.length+' barang dimuat dalam phone ni je — database tolak simpan: ' + res.err));
           });
           stokRenderResults(loySearch(document.getElementById('stokSearch').value));
         }catch(e){ loySetStatus('❌ CSV gagal dibaca: '+(e.message||e)); }
