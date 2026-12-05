@@ -264,10 +264,10 @@ window.supaDoLogin = async function(){
 <div id="stokLoyStatus" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
 
 </div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px"></div></div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px;max-height:200px;overflow-y:auto;padding-right:4px"></div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList" style="max-height:220px;overflow-y:auto;padding-right:4px"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">📝 Nota (pilihan)</label><input id="stokNote" type="text" placeholder="Contoh: ais untuk kedai" style="width:100%;margin-top:4px"></div>
-<button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490">Simpan Sebagai Kegunaan Kedai</button>
+<button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490;position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.15)">Simpan Sebagai Kegunaan Kedai</button>
 </div></div>
 
 <!-- ADD / EDIT -->
@@ -2631,16 +2631,19 @@ function loyFlatten(){
   });
   return out;
 }
+let loySearchTotal = 0;
 function loySearch(q){
   q = String(q||'').trim().toLowerCase();
   const flat = loyFlatten();
-  if(!q) return flat.slice(0,30);
-  return flat.filter(x => (x.name||'').toLowerCase().includes(q) || String(x.barcode||'').toLowerCase()===q || String(x.barcode||'').toLowerCase().includes(q) || String(x.sku||'').toLowerCase().includes(q)).slice(0,50);
+  if(!q){ loySearchTotal = flat.length; return flat.slice(0,12); }
+  const _f = flat.filter(x => (x.name||'').toLowerCase().includes(q) || String(x.barcode||'').toLowerCase()===q || String(x.barcode||'').toLowerCase().includes(q) || String(x.sku||'').toLowerCase().includes(q));
+  loySearchTotal = _f.length;
+  return _f.slice(0,12);
 }
 function stokRenderResults(list){
   const el=document.getElementById('stokResults'); if(!el) return;
   if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Tiada barang. Tekan "Muat Barang Loyverse" dulu, lepas tu cari.</div>'; return; }
-  el.innerHTML = list.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+(x.barcode?' • '+String(x.barcode).replace(/</g,'&lt;'):'')+'</div></div><button class="btn btn-green" data-stok-add="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>').join('');
+  el.innerHTML = list.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+(x.barcode?' • '+String(x.barcode).replace(/</g,'&lt;'):'')+'</div></div><button class="btn btn-green" data-stok-add="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>').join('') + (loySearchTotal > list.length ? '<div style="font-size:11px;color:#0E7490;padding:6px 0">Tunjuk '+list.length+' dari '+loySearchTotal+' barang — taip nama / barcode lebih spesifik untuk sempitkan.</div>' : '');
   el.querySelectorAll('[data-stok-add]').forEach(b=>{ b.onclick=()=>{ const x=list[Number(b.getAttribute('data-stok-add'))]; if(x) stokAddPicked(x.name, x.cost); }; });
 }
 function stokAddPicked(name, cost){
