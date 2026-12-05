@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -260,7 +260,7 @@ window.supaDoLogin = async function(){
 <div class="closeRow"><button id="stokBack">← Kembali</button><b>🧊 Ambil Stok Kedai</b><button id="stokClose">✕ Tutup</button></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
-<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div><div style="display:flex;gap:6px;margin-top:8px;align-items:center"><label style="font-size:12px;font-weight:800;color:#0E7490;flex:none">📂 Kategori</label><select id="stokCat" onchange="stokCatChanged(this.value)" style="flex:1;padding:9px 8px;border:1px solid #E5E7EB;border-radius:10px;font-weight:700;font-size:13px;background:#fff"><option value="ALL">✓ Semua Item</option></select></div>
 
 
 </div>
@@ -2627,8 +2627,8 @@ function showCropEditor(dataUrl, target, isScan){
 /* ===== AMBIL STOK KEDAI (LOYVERSE) - V25 ===== */
 let stokPicked = [];
 let loyCache = [];
-function loyCompact(items){ return (items||[]).map(x=>[x.name||'', x.barcode||'', Number(x.cost||0)]); }
-function loyExpand(items){ if(!items || !items.length) return []; if(Array.isArray(items[0])) return items.map(a=>({name:a[0]||'', barcode:a[1]||'', sku:'', cost:Number(a[2]||0)})); return items; }
+function loyCompact(items){ return (items||[]).map(x=>[x.name||'', x.barcode||'', Number(x.cost||0), x.cat||'']); }
+function loyExpand(items){ if(!items || !items.length) return []; if(Array.isArray(items[0])) return items.map(a=>({name:a[0]||'', barcode:a[1]||'', sku:'', cost:Number(a[2]||0), cat:a[3]||''})); return items; }
 try{ const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null'); if(_c && _c.items) loyCache = loyExpand(_c.items); }catch(e){}
 let loyStorageFull = false;
 function loyPersistCache(at){
@@ -2698,6 +2698,7 @@ async function loyFetchAll(){
     if(!cursor) break;
   }
   loyCache = items;
+  window._stokCat='ALL'; try{ stokCatRefresh(); }catch(e){}
   loyPersistCache(Date.now());
   loySetStatus('✅ '+items.length+' barang Loyverse dimuat. Cari kat atas.');
   return items;
@@ -2705,11 +2706,11 @@ async function loyFetchAll(){
 function loyFlatten(){
   const out=[];
   (loyCache||[]).forEach(it=>{
-    if(Array.isArray(it)){ out.push({name:it[0]||'', title:it[0]||'', barcode:it[1]||'', sku:'', cost:Number(it[2]||0)}); return; }
-    if(it && typeof it.name === 'string' && !it.variants){ out.push({name:it.name||'', title:it.title||it.name||'', barcode:it.barcode||'', sku:it.sku||'', cost:Number(it.cost||0)}); return; }
+    if(Array.isArray(it)){ out.push({name:it[0]||'', title:it[0]||'', barcode:it[1]||'', sku:'', cost:Number(it[2]||0), cat:it[3]||''}); return; }
+    if(it && typeof it.name === 'string' && !it.variants){ out.push({name:it.name||'', title:it.title||it.name||'', barcode:it.barcode||'', sku:it.sku||'', cost:Number(it.cost||0), cat:it.cat||''}); return; }
     const vars = (it.variants && it.variants.length) ? it.variants : [null];
     vars.forEach(v=>{
-      out.push({ name: (it.title||'') + (v && v.title ? ' - '+v.title : ''), title: it.title||'', barcode: (v && v.barcode) || it.barcode || '', sku: (v && v.sku) || it.sku || '', cost: Number((v && v.cost!=null ? v.cost : it.cost) || 0) });
+      out.push({ name: (it.title||'') + (v && v.title ? ' - '+v.title : ''), title: it.title||'', barcode: (v && v.barcode) || it.barcode || '', sku: (v && v.sku) || it.sku || '', cost: Number((v && v.cost!=null ? v.cost : it.cost) || 0), cat: it.cat||'' });
     });
   });
   return out;
@@ -2717,7 +2718,7 @@ function loyFlatten(){
 let loySearchTotal = 0;
 function loySearch(q){
   q = String(q||'').trim().toLowerCase();
-  const flat = loyFlatten();
+  const flat = loyFlatten().filter(stokCatMatch);
   if(!q){ loySearchTotal = flat.length; return flat.slice(0,12); }
   const _f = flat.filter(x => (x.name||'').toLowerCase().includes(q) || String(x.barcode||'').toLowerCase()===q || String(x.barcode||'').toLowerCase().includes(q) || String(x.sku||'').toLowerCase().includes(q));
   loySearchTotal = _f.length;
@@ -2764,25 +2765,15 @@ function stokBrowseMore(){
 }
 function stokRenderPopular(){
   const el=document.getElementById('stokResults'); if(!el) return;
-  const pop = stokPopGet();
-  const top = pop.slice(0,8);
-  const wirePop = ()=>{ el.querySelectorAll('[data-stok-pop]').forEach(b=>{ b.onclick=()=>{ const x=top[Number(b.getAttribute('data-stok-pop'))]; if(x) stokRowTap(b, ()=>stokAddPicked(x.name, x.cost)); }; }); };
-  let html = '';
-  if(top.length){
-    html += '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:2px 0 6px">⭐ BIASA AMBIL — tekan barang untuk ambil terus</div>' + top.map((x,i)=>stokRowHtml(x, i, 'stok-pop')).join('');
-  }
+  try{ stokCatRefresh(); }catch(e){}
   if(loyCache && loyCache.length){
-    html += '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:8px 0 6px">📦 SENARAI BARANG — tekan barang untuk ambil, scroll untuk lagi, taip untuk cari</div><div id="stokBrowseList"></div><div id="stokBrowseFoot" style="font-size:11px;color:#0E7490;padding:6px 0"></div>';
-    el.innerHTML = html;
-    wirePop();
-    _stokBrowseList = loyFlatten(); _stokBrowseShown = 0;
+    el.innerHTML = '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:8px 0 6px">📦 SENARAI BARANG — tekan barang untuk ambil, scroll untuk lagi, taip untuk cari</div><div id="stokBrowseList"></div><div id="stokBrowseFoot" style="font-size:11px;color:#0E7490;padding:6px 0"></div>';
+    _stokBrowseList = loyFlatten().filter(stokCatMatch); _stokBrowseShown = 0;
     stokBrowseMore();
     if(!_stokBrowseScrollWired){ _stokBrowseScrollWired = true; el.addEventListener('scroll', ()=>{ if(!document.getElementById('stokBrowseList')) return; if(el.scrollTop + el.clientHeight > el.scrollHeight - 80) stokBrowseMore(); }); }
     return;
   }
-  if(!top.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>'; return; }
-  el.innerHTML = html;
-  wirePop();
+  el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>';
 }
 function stokShowForQuery(q){
   q = String(q||'');
@@ -2888,15 +2879,16 @@ document.addEventListener('DOMContentLoaded', ()=>{
           if(lines.length<2){ loySetStatus('❌ CSV kosong.'); return; }
           const splitCsv=(l)=>{ const out=[]; let cur='', inQ=false; for(let c=0;c<l.length;c++){ const ch=l[c]; if(ch==='"'){ inQ=!inQ; } else if(ch===',' && !inQ){ out.push(cur); cur=''; } else { cur+=ch; } } out.push(cur); return out.map(s=>s.trim().replace(/^"|"$/g,'')); };
           const head=splitCsv(lines[0]).map(h=>h.toLowerCase());
-          const ci={ name: head.findIndex(h=>h.includes('name')||h.includes('title')||h.includes('item')), barcode: head.findIndex(h=>h.includes('barcode')), cost: head.findIndex(h=>h.includes('cost')) };
+          const ci={ name: head.findIndex(h=>h.includes('name')||h.includes('title')||h.includes('item')), barcode: head.findIndex(h=>h.includes('barcode')), cost: head.findIndex(h=>h.includes('cost')) , cat: head.findIndex(h=>h.includes('categor')) };
           if(ci.name<0 || ci.cost<0){ loySetStatus('❌ CSV takde lajur Name + Cost. Export dari Loyverse Back Office > Items > Export.'); return; }
           const items=[];
           for(let r=1;r<lines.length;r++){
             const row=splitCsv(lines[r]);
             const nm=row[ci.name]||''; if(!nm) continue;
-            items.push({ name:nm, title:nm, barcode: ci.barcode>=0 ? (row[ci.barcode]||'') : '', sku:'', cost: Number(String(row[ci.cost]||'').replace(/[^0-9.\-]/g,''))||0 });
+            items.push({ name:nm, title:nm, barcode: ci.barcode>=0 ? (row[ci.barcode]||'') : '', sku:'', cost: Number(String(row[ci.cost]||'').replace(/[^0-9.\-]/g,''))||0, cat: ci.cat>=0 ? (row[ci.cat]||'') : '' });
           }
           loyCache = items;
+          window._stokCat='ALL'; try{ stokCatRefresh(); }catch(e){}
           loyPersistCache(Date.now());
           const _pokLocal = loyPersistCache(Date.now()); loySetStatus(_pokLocal ? '⏳ Simpan senarai kat database...' : '⚠️ Storan phone penuh — simpan dalam phone tak jadi, cuba simpan kat database...');
           stokRefreshCacheInfo();
@@ -3107,6 +3099,11 @@ function stokTujuanChanged(v){
     }
   }catch(e){}
 }
+function stokCatMatch(x){ const c=window._stokCat||'ALL'; if(c==='ALL') return true; return (String(x.cat||'').trim()||'Tanpa Kategori')===c; }
+function stokCatList(){ const m={}; loyFlatten().forEach(x=>{ const c=String(x.cat||'').trim()||'Tanpa Kategori'; m[c]=(m[c]||0)+1; }); return Object.keys(m).sort((a,b)=>a.localeCompare(b)).map(c=>({cat:c, n:m[c]})); }
+function stokCatEsc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function stokCatRefresh(){ const sel=document.getElementById('stokCat'); if(!sel) return; const list=stokCatList(); const total=loyFlatten().length; sel.innerHTML='<option value="ALL">✓ Semua Item ('+total+')</option>' + list.map(o=>'<option value="'+stokCatEsc(o.cat)+'">'+stokCatEsc(o.cat)+' ('+o.n+')</option>').join(''); if(!list.some(o=>o.cat===(window._stokCat||'ALL')) && (window._stokCat||'ALL')!=='ALL') window._stokCat='ALL'; sel.value=window._stokCat||'ALL'; }
+function stokCatChanged(v){ window._stokCat=v||'ALL'; try{ stokShowForQuery((document.getElementById('stokSearch')||{}).value||''); }catch(e){} }
 function stokTujuanSet(v){
   try{
     const hid=document.getElementById('stokTujuan'); if(hid) hid.value=v;
