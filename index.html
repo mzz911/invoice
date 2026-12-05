@@ -2891,13 +2891,18 @@ document.addEventListener('DOMContentLoaded', ()=>{
           if(lines.length<2){ loySetStatus('❌ CSV kosong.'); return; }
           const splitCsv=(l)=>{ const out=[]; let cur='', inQ=false; for(let c=0;c<l.length;c++){ const ch=l[c]; if(ch==='"'){ inQ=!inQ; } else if(ch===',' && !inQ){ out.push(cur); cur=''; } else { cur+=ch; } } out.push(cur); return out.map(s=>s.trim().replace(/^"|"$/g,'')); };
           const head=splitCsv(lines[0]).map(h=>h.toLowerCase());
-          const ci={ name: head.findIndex(h=>h.includes('name')||h.includes('title')||h.includes('item')), barcode: head.findIndex(h=>h.includes('barcode')), cost: head.findIndex(h=>h.includes('cost')) , cat: head.findIndex(h=>h.includes('categor')) };
+          const ci={ name: head.findIndex(h=>h.includes('name')||h.includes('title')||h.includes('item')), barcode: head.findIndex(h=>h.includes('barcode')), cost: head.findIndex(h=>h.includes('cost')) , cat: head.findIndex(h=>h.includes('categor')), vname: head.findIndex(h=>h.includes('variant') && h.includes('name')), vbarcode: head.findIndex(h=>h.includes('variant') && h.includes('barcode')), vcost: head.findIndex(h=>h.includes('variant') && h.includes('cost')) };
+           if(ci.vname<0) ci.vname = head.findIndex(h=>h.trim()==='variant');
           if(ci.name<0 || ci.cost<0){ loySetStatus('❌ CSV takde lajur Name + Cost. Export dari Loyverse Back Office > Items > Export.'); return; }
           const items=[];
           for(let r=1;r<lines.length;r++){
             const row=splitCsv(lines[r]);
             const nm=row[ci.name]||''; if(!nm) continue;
-            items.push({ name:nm, title:nm, barcode: ci.barcode>=0 ? (row[ci.barcode]||'') : '', sku:'', cost: Number(String(row[ci.cost]||'').replace(/[^0-9.\-]/g,''))||0, cat: ci.cat>=0 ? (row[ci.cat]||'') : '' });
+                        const vn = ci.vname>=0 ? String(row[ci.vname]||'').trim() : '';
+            const disp = vn ? nm+' - '+vn : nm;
+            const vbc = ci.vbarcode>=0 ? String(row[ci.vbarcode]||'').trim() : '';
+            const vc = ci.vcost>=0 ? String(row[ci.vcost]||'').trim() : '';
+            items.push({ name:disp, title:disp, barcode: vbc || (ci.barcode>=0 ? (row[ci.barcode]||'') : ''), sku:'', cost: Number(String(vc || row[ci.cost]||'').replace(/[^0-9.\-]/g,''))||0, cat: ci.cat>=0 ? (row[ci.cat]||'') : '' });
           }
           loyCache = items;
           window._stokCat='ALL'; try{ stokCatRefresh(); }catch(e){}
