@@ -248,11 +248,26 @@ window.supaDoLogin = async function(){
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
 <div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📊 Report</button><button class="btn btn-light" id="settingBtn" style="flex:1" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️ Setting</button></div>
 <div class="tabs"><button class="tab active" data-tab="all">Semua</button><button class="tab" data-tab="paid">Dah Bayar</button><button class="tab" data-tab="unpaid">Belum Bayar</button><button class="tab" data-tab="hold">🚨 Urgent</button><button class="tab" data-tab="batal">PV Batal</button></div>
-<div style="display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30"><button class="btn btn-green" id="addBtnTop" style="flex:2;padding:14px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah Invoice</button><button class="btn" id="sbBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#D97706;color:#fff;box-shadow:0 2px 8px rgba(217,119,6,.35)">🧾 Self Billed</button></div>
+<div style="display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30"><button class="btn btn-green" id="addBtnTop" style="flex:2;padding:14px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah Invoice</button><button class="btn" id="sbBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#D97706;color:#fff;box-shadow:0 2px 8px rgba(217,119,6,.35)">🧾 Self Billed</button><button class="btn" id="stokBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35)">🧊 Ambil Stok</button></div>
 
 <div id="list"><p style="text-align:center;color:#666">Tiada invoice</p></div>
 </div>
 
+
+<!-- AMBIL STOK KEDAI (LOYVERSE) -->
+<div class="modal" id="stokModal"><div class="sheet" style="background:#F1F2F6;padding:0 14px 14px;max-height:92vh;overflow:auto">
+<div class="closeRow"><button id="stokBack">← Kembali</button><b>🧊 Ambil Stok Kedai</b><button id="stokClose">✕ Tutup</button></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div>
+<div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-light" id="stokLoadBtn" style="flex:1">⬇️ Muat Barang Loyverse</button><label class="btn btn-light" style="flex:1;text-align:center;cursor:pointer">📄 Import CSV Loyverse<input id="stokCsvInput" type="file" accept=".csv,text/csv" style="display:none"></label></div>
+<div id="stokLoyStatus" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
+</div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px"></div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">📝 Nota (pilihan)</label><input id="stokNote" type="text" placeholder="Contoh: ais untuk kedai" style="width:100%;margin-top:4px"></div>
+<button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490">Simpan Sebagai Kegunaan Kedai</button>
+</div></div>
 
 <!-- ADD / EDIT -->
 <div class="modal add-v2" id="addModal"><div class="sheet" style="background:#F1F2F6">
@@ -324,7 +339,8 @@ window.supaDoLogin = async function(){
 <div class="modal" id="settingModal"><div class="sheet"><div class="closeRow"><button id="settingBack">← Kembali</button><b>⚙️ Setting</b><button id="settingClose">✕ Tutup</button></div>
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px;margin-top:8px"><div style="font-size:12px;font-weight:700;color:#1E40AF">🔗 Loyverse API Token — untuk Ambil Stok Kedai</div><div style="display:flex;gap:6px;margin-top:6px"><input id="loyTokenInput" type="password" placeholder="Paste token Loyverse kat sini" style="flex:1"><button class="btn btn-green" id="loyTokenSaveBtn" style="padding:8px 12px">Simpan</button></div><div id="loyTokenStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div></div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button><!-- V23: Butang Sync Sekarang DIBUANG - tolak semua naik, sama bahaya macam Paksa Naik --><!-- V23: Butang Repair Sync DIBUANG - lepas tarik dia tolak yang pending naik jugak --><button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button><!-- V24: Butang Clear Senarai Padam + Repair DIBUANG - lepas tarik dia tolak yang pending naik jugak --><!-- V22: Butang Paksa Naik Semua DIBUANG - bahaya, sekali salah tekan invoice lebih merebak ke semua phone -->
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button><button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
@@ -2536,4 +2552,143 @@ function showCropEditor(dataUrl, target, isScan){
 </script>
 
 <script>try{ window._ikRealSupaDoLogin = (typeof supaDoLogin==='function' ? supaDoLogin : null); window._ikMainJsReady = true; }catch(e){ window._ikMainJsReady = true; }</script>
+
+
+<script>
+/* ===== AMBIL STOK KEDAI (LOYVERSE) - V25 ===== */
+let stokPicked = [];
+let loyCache = [];
+try{ const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null'); if(_c && _c.items) loyCache = _c.items; }catch(e){}
+function loyGetToken(){ try{ return (localStorage.getItem('ik_loyverse_token')||'').trim(); }catch(e){ return ''; } }
+function loySetStatus(t){ const el=document.getElementById('stokLoyStatus'); if(el) el.textContent=t; }
+function loySetTokenStatus(){ const el=document.getElementById('loyTokenStatus'); const inp=document.getElementById('loyTokenInput'); if(inp) inp.value = loyGetToken(); if(el) el.textContent = loyGetToken() ? '✅ Token dah ada.' : 'Belum ada token — paste token Loyverse (yang sama macam app barcode) kat atas.'; }
+async function loyFetchAll(){
+  const tok = loyGetToken();
+  if(!tok){ alert('Masukkan Loyverse API Token kat Setting dulu.'); return []; }
+  loySetStatus('⏳ Tarik barang dari Loyverse...');
+  let items=[], cursor='';
+  for(let p=0;p<30;p++){
+    const url='https://api.loyverse.com/v1.0/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):'');
+    let r;
+    try{ r = await fetch(url,{headers:{'Authorization':'Bearer '+tok,'Accept':'application/json'}}); }
+    catch(e){ loySetStatus('❌ Tak dapat capai Loyverse dari browser ni (CORS / internet). Cuba Import CSV Loyverse — export dari Loyverse Back Office > Items > Export.'); return loyCache; }
+    if(!r.ok){ loySetStatus('❌ Loyverse tolak ('+r.status+') — check token kat Setting, pastikan token ada akses Items.'); return loyCache; }
+    const j = await r.json();
+    items = items.concat(j.items||[]);
+    cursor = j.cursor||'';
+    if(!cursor) break;
+  }
+  loyCache = items;
+  try{ localStorage.setItem('ik_loyverse_items', JSON.stringify({at:Date.now(), items})); }catch(e){}
+  loySetStatus('✅ '+items.length+' barang Loyverse dimuat. Cari kat atas.');
+  return items;
+}
+function loyFlatten(){
+  const out=[];
+  (loyCache||[]).forEach(it=>{
+    const vars = (it.variants && it.variants.length) ? it.variants : [null];
+    vars.forEach(v=>{
+      out.push({ name: it.title + (v && v.title ? ' - '+v.title : ''), title: it.title||'', barcode: (v && v.barcode) || it.barcode || '', sku: (v && v.sku) || it.sku || '', cost: Number((v && v.cost!=null ? v.cost : it.cost) || 0) });
+    });
+  });
+  return out;
+}
+function loySearch(q){
+  q = String(q||'').trim().toLowerCase();
+  const flat = loyFlatten();
+  if(!q) return flat.slice(0,30);
+  return flat.filter(x => (x.name||'').toLowerCase().includes(q) || String(x.barcode||'').toLowerCase()===q || String(x.barcode||'').toLowerCase().includes(q) || String(x.sku||'').toLowerCase().includes(q)).slice(0,50);
+}
+function stokRenderResults(list){
+  const el=document.getElementById('stokResults'); if(!el) return;
+  if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Tiada barang. Tekan "Muat Barang Loyverse" dulu, lepas tu cari.</div>'; return; }
+  el.innerHTML = list.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+(x.barcode?' • '+String(x.barcode).replace(/</g,'&lt;'):'')+'</div></div><button class="btn btn-green" data-stok-add="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>').join('');
+  el.querySelectorAll('[data-stok-add]').forEach(b=>{ b.onclick=()=>{ const x=list[Number(b.getAttribute('data-stok-add'))]; if(x) stokAddPicked(x.name, x.cost); }; });
+}
+function stokAddPicked(name, cost){
+  const found = stokPicked.find(p=>p.name===name && Number(p.price)===Number(cost));
+  if(found){ found.qty = Number(found.qty||0)+1; } else { stokPicked.push({name, qty:1, unit:'unit', price:Number(cost||0)}); }
+  stokRenderPicked();
+}
+function stokCalcTotal(){ return stokPicked.reduce((s,p)=>s+Number(p.qty||0)*Number(p.price||0),0); }
+function stokRenderPicked(){
+  const el=document.getElementById('stokPickList'); if(!el) return;
+  const cl=document.getElementById('stokCountLabel'); if(cl) cl.textContent = stokPicked.length+' barang';
+  const tv=document.getElementById('stokTotalVal'); if(tv) tv.textContent = 'RM '+stokCalcTotal().toFixed(2);
+  if(!stokPicked.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada barang diambil.</div>'; return; }
+  el.innerHTML = stokPicked.map((p,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div style="flex:1"><div style="font-size:13px;font-weight:700">'+String(p.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos RM <input data-stok-cost="'+i+'" type="number" step="0.01" min="0" value="'+Number(p.price||0).toFixed(2)+'" style="width:80px;padding:2px 4px"> / unit</div></div><div style="display:flex;align-items:center;gap:4px"><button class="btn btn-light" data-stok-dec="'+i+'" style="padding:4px 10px">−</button><input data-stok-qty="'+i+'" type="number" step="any" min="0.01" value="'+Number(p.qty||0)+'" style="width:64px;text-align:center;padding:4px"><button class="btn btn-light" data-stok-inc="'+i+'" style="padding:4px 10px">+</button></div><div style="font-weight:800;font-size:13px;min-width:80px;text-align:right">RM '+(Number(p.qty||0)*Number(p.price||0)).toFixed(2)+'</div><button class="btn btn-light" data-stok-del="'+i+'" style="padding:4px 8px">✕</button></div>').join('');
+  el.querySelectorAll('[data-stok-inc]').forEach(b=>{ b.onclick=()=>{ const _i=Number(b.getAttribute('data-stok-inc')); stokPicked[_i].qty = Number(stokPicked[_i].qty||0)+1; stokRenderPicked(); }; });
+  el.querySelectorAll('[data-stok-dec]').forEach(b=>{ b.onclick=()=>{ const i=Number(b.getAttribute('data-stok-dec')); stokPicked[i].qty = Math.max(0, Number(stokPicked[i].qty||0)-1); if(stokPicked[i].qty<=0) stokPicked.splice(i,1); stokRenderPicked(); }; });
+  el.querySelectorAll('[data-stok-del]').forEach(b=>{ b.onclick=()=>{ stokPicked.splice(Number(b.getAttribute('data-stok-del')),1); stokRenderPicked(); }; });
+  el.querySelectorAll('[data-stok-qty]').forEach(inp=>{ inp.onchange=()=>{ const i=Number(inp.getAttribute('data-stok-qty')); stokPicked[i].qty = Number(inp.value||0); if(stokPicked[i].qty<=0) stokPicked.splice(i,1); stokRenderPicked(); }; });
+  el.querySelectorAll('[data-stok-cost]').forEach(inp=>{ inp.onchange=()=>{ const i=Number(inp.getAttribute('data-stok-cost')); stokPicked[i].price = Number(inp.value||0); stokRenderPicked(); }; });
+}
+function nextSK(){ let mx=0; try{ (invoices||[]).forEach(x=>{ const v=String(x.inv||''); if(v.toUpperCase().startsWith('SK-')){ const n=parseInt(v.split('-')[1]||'0',10); if(!isNaN(n)&&n>mx) mx=n; } }); }catch(e){} return 'SK-'+String(mx+1).padStart(3,'0'); }
+function stokOpen(){
+  try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
+  try{ stokRenderPicked(); }catch(e){}
+  if(!loyCache.length){ loySetStatus('Tekan "Muat Barang Loyverse" untuk tarik senarai barang + harga kos.'); }
+  else { loySetStatus('✅ '+loyCache.length+' barang Loyverse dah ada (cache). Tekan Muat lagi untuk refresh.'); }
+  document.getElementById('stokModal').classList.add('open');
+}
+function stokClose(){ document.getElementById('stokModal').classList.remove('open'); }
+function stokSave(){
+  if(!stokPicked.length){ alert('Belum ada barang diambil.'); return; }
+  const total = stokCalcTotal();
+  if(total<=0 && !confirm('Total kos RM 0.00 — harga kos barang ni kosong kat Loyverse. Teruskan simpan jugak?')) return;
+  const dateEl=document.getElementById('stokDate');
+  const noteEl=document.getElementById('stokNote');
+  const inv = { id: Date.now().toString(), _editedAt: Date.now(), name:'Stok Kedai Sendiri', inv: nextSK(), price: Math.round(total*100)/100, date: (dateEl && dateEl.value) || (typeof today==='function'?today():new Date().toISOString().slice(0,10)), cat:'kegunaan kedai', note: 'Ambil Stok Kedai - Loyverse' + ((noteEl && noteEl.value) ? (' - '+noteEl.value) : ''), isSelfBilled:true, isStokKedai:true, selfItems: stokPicked.map(p=>({name:p.name, qty:Number(p.qty||0), unit:'unit', price:Number(p.price||0)})), img:'', pdf:'', pages:[], hasPdf:false, paid:true, pv:'', payDate:'', payMethod:'Stok Kedai', split:null, paymentImg:'', paymentPdf:'' };
+  try{ invoices.unshift(inv); }catch(e){ alert('Simpan gagal: '+(e.message||e)); return; }
+  try{ save(); }catch(e){}
+  try{ render(); }catch(e){}
+  try{ ikSetSyncPending(1); }catch(e){}
+  try{ clearTimeout(_supaSaveTimer); _supaSaveTimer=setTimeout(()=>{ try{ if(supaUser) supaSyncChangedOnly(false); }catch(e){} }, 800); }catch(e){}
+  stokPicked = [];
+  try{ if(noteEl) noteEl.value=''; }catch(e){}
+  try{ stokRenderPicked(); }catch(e){}
+  stokClose();
+  try{ showToast('Simpan — RM '+total.toFixed(2)+' sebagai Kegunaan Kedai'); }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  try{
+    const b=document.getElementById('stokBtnTop'); if(b) b.onclick=()=>stokOpen();
+    const bk=document.getElementById('stokBack'); if(bk) bk.onclick=()=>stokClose();
+    const cl=document.getElementById('stokClose'); if(cl) cl.onclick=()=>stokClose();
+    const sb=document.getElementById('stokSearchBtn'); if(sb) sb.onclick=()=>{ stokRenderResults(loySearch(document.getElementById('stokSearch').value)); };
+    const si=document.getElementById('stokSearch'); if(si) si.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); stokRenderResults(loySearch(si.value)); } });
+    const lb=document.getElementById('stokLoadBtn'); if(lb) lb.onclick=async()=>{ await loyFetchAll(); stokRenderResults(loySearch(document.getElementById('stokSearch').value)); };
+    const sv=document.getElementById('stokSaveBtn'); if(sv) sv.onclick=()=>stokSave();
+    const ts=document.getElementById('loyTokenSaveBtn'); if(ts) ts.onclick=()=>{ try{ const v=(document.getElementById('loyTokenInput').value||'').trim(); localStorage.setItem('ik_loyverse_token', v); document.getElementById('loyTokenStatus').textContent = v ? '✅ Token disimpan.' : 'Token dipadam.'; }catch(e){ alert('Simpan token gagal: '+(e.message||e)); } };
+    const setBtn=document.getElementById('settingBtn'); if(setBtn) setBtn.addEventListener('click', ()=>{ setTimeout(()=>loySetTokenStatus(), 100); });
+    const csv=document.getElementById('stokCsvInput');
+    if(csv) csv.addEventListener('change', ()=>{
+      const f=csv.files && csv.files[0]; if(!f) return;
+      const rd=new FileReader();
+      rd.onload=()=>{
+        try{
+          const lines=String(rd.result||'').split(/\r?\n/).filter(l=>l.trim());
+          if(lines.length<2){ loySetStatus('❌ CSV kosong.'); return; }
+          const splitCsv=(l)=>{ const out=[]; let cur='', inQ=false; for(let c=0;c<l.length;c++){ const ch=l[c]; if(ch==='"'){ inQ=!inQ; } else if(ch===',' && !inQ){ out.push(cur); cur=''; } else { cur+=ch; } } out.push(cur); return out.map(s=>s.trim().replace(/^"|"$/g,'')); };
+          const head=splitCsv(lines[0]).map(h=>h.toLowerCase());
+          const ci={ name: head.findIndex(h=>h.includes('name')||h.includes('title')||h.includes('item')), barcode: head.findIndex(h=>h.includes('barcode')), cost: head.findIndex(h=>h.includes('cost')) };
+          if(ci.name<0 || ci.cost<0){ loySetStatus('❌ CSV takde lajur Name + Cost. Export dari Loyverse Back Office > Items > Export.'); return; }
+          const items=[];
+          for(let r=1;r<lines.length;r++){
+            const row=splitCsv(lines[r]);
+            const nm=row[ci.name]||''; if(!nm) continue;
+            items.push({ title:nm, barcode: ci.barcode>=0 ? (row[ci.barcode]||'') : '', variants:[{ title:'', barcode: ci.barcode>=0 ? (row[ci.barcode]||'') : '', sku:'', cost: Number(String(row[ci.cost]||'').replace(/[^0-9.\-]/g,''))||0 }] });
+          }
+          loyCache = items;
+          try{ localStorage.setItem('ik_loyverse_items', JSON.stringify({at:Date.now(), items})); }catch(e){}
+          loySetStatus('✅ '+items.length+' barang dari CSV dimuat. Cari kat atas.');
+          stokRenderResults(loySearch(document.getElementById('stokSearch').value));
+        }catch(e){ loySetStatus('❌ CSV gagal dibaca: '+(e.message||e)); }
+      };
+      rd.readAsText(f);
+      csv.value='';
+    });
+  }catch(e){}
+});
+</script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
