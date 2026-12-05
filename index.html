@@ -341,7 +341,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -892,11 +892,12 @@ function render(){
     const inner=document.createElement('div'); inner.className='card swipeInner'; inner.dataset.invId=x.id; inner.dataset.pv=x.pv||''; if(_pinHas(x.id)) inner.classList.add('flash-saved');
     c.appendChild(del); c.appendChild(inner);
     const cc=inner;
+    const _noteTxt = x.isStokKedai ? String(x.note||'').replace(/^Ambil Stok Kedai - Loyverse\s*-?\s*/,'').trim() : (x.note||'');
     const _stokItemsTxt = (x.isStokKedai && x.selfItems && x.selfItems.length) ? x.selfItems.slice(0,3).map(s=>Number(s.qty||0)+' x '+(s.name||'')).join(' • ') + (x.selfItems.length>3 ? ' +'+(x.selfItems.length-3)+' lagi' : '') : '';
     const splitTxt = x.payMethod==='Split Payment' && x.split ? 'Split: '+Object.entries(x.split).filter(([k,v])=>v>0).map(([k,v])=>`${k.replace('Bank Transfer','Bank').replace('QR / E-Wallet','QR')} ${Number(v)}`).join(' • ') : '';
     cc.innerHTML=`${x.isStokKedai?'':`<input type="checkbox" ${selected.has(x.id)?'checked':''} style="width:22px;height:22px;margin-top:2px">`}
     ${x.isStokKedai?'':`<div class="thumb" data-thumb>${x.img?supaImgTag(x.img):'📷'}</div>`}
-    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${x.isSelfBilled?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${x.note?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${x.note}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${x.payMethod?payPillHTML(x.payMethod):''}</div>
+    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${(x.isSelfBilled && !x.isStokKedai)?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${_noteTxt?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${_noteTxt}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${(x.payMethod && !x.isStokKedai)?payPillHTML(x.payMethod):''}</div>
     <div class="right"><div class="price">${fmt(signedPrice(x))}</div><span class="pill ${x.paid?'paid':'unpaid'}">${x.paid?'Dah Bayar':'Belum Bayar'}</span>${(!x.paid&&x.onHold)?`<div><span class="pill hold">🚨 URGENT</span></div><div style="font-size:11px;font-weight:700;color:#92400E">${x.holdId||''}</div>`:''}${x.paid&&x.pv?`<div><span class="pill pv">${x.pv}</span></div><div style="font-size:11px;color:#666">Bayar: ${fmtDate(x.payDate)}</div>`:''}${x.paymentImg?`<div>🧾</div>`:''}</div>`;
     const _cbx=cc.querySelector('input'); if(_cbx) _cbx.onchange=e=>{ if(e.target.checked){ if(!ikCanTick(x)){ e.target.checked=false; try{ showToast('Tick supplier sama je — dah tick '+(ikSelSupplier()||'')); }catch(err){} return; } selected.add(x.id); } else selected.delete(x.id); render(); };
     const th=cc.querySelector('[data-thumb]'); if(th) th.onclick=e=>{ e.stopPropagation(); openDetail(x.id); }; // Thumb single -> Detail Invoice macam tekan card, bukan viewer - flow macam Detail PV
@@ -2693,7 +2694,15 @@ function stokPopBump(list){
 function stokRenderPopular(){
   const el=document.getElementById('stokResults'); if(!el) return;
   const pop = stokPopGet();
-  if(!pop.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Taip nama / barcode untuk cari. Barang yang kau selalu ambil akan naik kat sini lepas kau simpan Ambil Stok.</div>'; return; }
+  if(!pop.length){
+    if(loyCache && loyCache.length){
+      const _list = loyCache.slice(0,12);
+      el.innerHTML = '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:2px 0 6px">📦 SENARAI BARANG — taip nama / barcode untuk cari</div>' + _list.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+(x.barcode?' • '+String(x.barcode).replace(/</g,'&lt;'):'')+'</div></div><button class="btn btn-green" data-stok-browse="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>').join('') + '<div style="font-size:11px;color:#0E7490;padding:6px 0">Tunjuk 12 dari '+loyCache.length+' barang — taip nama / barcode untuk sempitkan.</div>';
+      el.querySelectorAll('[data-stok-browse]').forEach(b=>{ b.onclick=()=>{ const x=_list[Number(b.getAttribute('data-stok-browse'))]; if(x) stokAddPicked(x.name, x.cost); }; });
+      return;
+    }
+    el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>'; return;
+  }
   const top = pop.slice(0,8);
   el.innerHTML = '<div style="font-size:11px;font-weight:800;color:#0E7490;padding:2px 0 6px">⭐ BIASA AMBIL — tekan + untuk ambil terus</div>' + top.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div><div style="font-size:13px;font-weight:700">'+String(x.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos: RM '+Number(x.cost||0).toFixed(2)+' • Ambil '+Number(x.count||0)+'x</div></div><button class="btn btn-green" data-stok-pop="'+i+'" style="padding:6px 12px;flex:none">+ Ambil</button></div>').join('');
   el.querySelectorAll('[data-stok-pop]').forEach(b=>{ b.onclick=()=>{ const x=top[Number(b.getAttribute('data-stok-pop'))]; if(x) stokAddPicked(x.name, x.cost); }; });
