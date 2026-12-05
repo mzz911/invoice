@@ -242,7 +242,7 @@ window.supaDoLogin = async function(){
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
 
-<div id="syncBar" class="sync-pending" onclick="try{window.__ikForceSync&amp;&amp;window.__ikForceSync()}catch(e){alert('Sync: '+e)}" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
+<div id="syncBar" class="sync-pending" onclick="try{window.__ikForceSync&amp;&amp;window.__ikForceSync()}catch(e){alert('Sync: '+e)}"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — tekan untuk sync</span><span class="syncTime" id="syncTime"></span></div>
 <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
@@ -260,9 +260,7 @@ window.supaDoLogin = async function(){
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
 <div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div>
-<div style="margin-top:8px"><label class="btn btn-green" style="display:block;text-align:center;cursor:pointer;padding:12px;background:#0E7490">📄 Import CSV Loyverse<input id="stokCsvInput" type="file" accept=".csv,text/csv" style="display:none"></label></div><div id="stokCacheInfo" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
-<button class="btn btn-light" id="stokPullBtn" style="width:100%;margin-top:6px">🔄 Tarik dari Database</button>
-<div id="stokLoyStatus" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
+
 
 </div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px;max-height:200px;overflow-y:auto;padding-right:4px"></div></div>
@@ -341,12 +339,29 @@ window.supaDoLogin = async function(){
 <div class="modal" id="settingModal"><div class="sheet"><div class="closeRow"><button id="settingBack">← Kembali</button><b>⚙️ Setting</b><button id="settingClose">✕ Tutup</button></div>
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
+
+<div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
 <div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
-<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px;margin-top:8px"><div style="font-size:12px;font-weight:700;color:#1E40AF">🔗 Loyverse API Token — tak perlu, pakai Import CSV je sekarang</div><div style="display:flex;gap:6px;margin-top:6px"><input id="loyTokenInput" type="password" placeholder="Paste token Loyverse kat sini" style="flex:1"><button class="btn btn-green" id="loyTokenSaveBtn" style="padding:8px 12px">Simpan</button></div><div id="loyTokenStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div></div>
-<button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button><!-- V23: Butang Sync Sekarang DIBUANG - tolak semua naik, sama bahaya macam Paksa Naik --><!-- V23: Butang Repair Sync DIBUANG - lepas tarik dia tolak yang pending naik jugak --><button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button><!-- V24: Butang Clear Senarai Padam + Repair DIBUANG - lepas tarik dia tolak yang pending naik jugak --><!-- V22: Butang Paksa Naik Semua DIBUANG - bahaya, sekali salah tekan invoice lebih merebak ke semua phone -->
+<button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
-<button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button><button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
-<div style="font-size:12px;font-weight:700;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;text-align:center;margin-top:4px">💾 Backup / Restore DB<br><span style="font-weight:400;color:#64748B">Download DB simpan semua invoice + PV Batal + kategori dalam 1 fail JSON. Upload DB untuk pulihkan balik.</span></div>
+<button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
+
+<div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">🧊 SENARAI BARANG LOYVERSE</div>
+<div style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:12px;padding:10px">
+<label class="btn btn-green" style="display:block;text-align:center;cursor:pointer;padding:12px;background:#0E7490">📄 Import CSV Loyverse<input id="stokCsvInput" type="file" accept=".csv,text/csv" style="display:none"></label>
+<div id="stokCacheInfo" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
+<button class="btn btn-light" id="stokPullBtn" style="width:100%;margin-top:6px">🔄 Tarik dari Database</button>
+<div id="stokLoyStatus" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
+<div style="font-size:11px;color:#64748B;margin-top:6px">Import sekali je — semua phone tarik dari database. Import semula hanya kalau ada barang baru / harga kos berubah kat Loyverse.</div>
+</div>
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px"><div style="font-size:12px;font-weight:700;color:#1E40AF">🔗 Loyverse API Token — tak perlu, pakai Import CSV je sekarang</div><div style="display:flex;gap:6px;margin-top:6px"><input id="loyTokenInput" type="password" placeholder="Paste token Loyverse kat sini" style="flex:1"><button class="btn btn-green" id="loyTokenSaveBtn" style="padding:8px 12px">Simpan</button></div><div id="loyTokenStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div></div>
+
+<div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">📂 KATEGORI &amp; SUPPLIER</div>
+<button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button>
+<button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
+
+<div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">💾 BACKUP / RESTORE DB</div>
+<div style="font-size:12px;font-weight:700;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;text-align:center">💾 Backup / Restore DB<br><span style="font-weight:400;color:#64748B">Download DB simpan semua invoice + PV Batal + kategori dalam 1 fail JSON. Upload DB untuk pulihkan balik.</span></div>
 <button class="btn btn-light" id="dbDownloadBtn" style="padding:14px;text-align:left">⬇️ Download DB (Backup JSON)</button>
 <button class="btn btn-light" id="dbUploadBtn" style="padding:14px;text-align:left">⬆️ Upload DB (Restore JSON)</button>
 <input id="dbUploadFile" type="file" accept=".json,application/json" style="display:none">
