@@ -2564,6 +2564,32 @@ function loyGetToken(){ try{ return (localStorage.getItem('ik_loyverse_token')||
 function loySetStatus(t){ const el=document.getElementById('stokLoyStatus'); if(el) el.textContent=t; }
 function loySetTokenStatus(){ const _chk=document.getElementById('loyProxyChk'); if(_chk) _chk.checked = loyUseProxy(); const el=document.getElementById('loyTokenStatus'); const inp=document.getElementById('loyTokenInput'); if(inp) inp.value = loyGetToken(); if(el) el.textContent = loyGetToken() ? '✅ Token dah ada.' : 'Belum ada token — paste token Loyverse (yang sama macam app barcode) kat atas.'; }
 function loyUseProxy(){ try{ return localStorage.getItem('ik_loyverse_proxy')==='1'; }catch(e){ return false; } }
+/* Senarai barang Loyverse simpan kat database (app_meta / loyverseItems) - import sekali, semua phone dapat */
+async function loySaveCloud(){
+  try{
+    if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
+    if(!supaUser || !supaClient) return false;
+    const {error} = await supaClient.from('app_meta').upsert({key:'loyverseItems', owner_id:supaUser.id, data:{at:Date.now(), items:loyCache}, updated_at:new Date().toISOString()}, {onConflict:'key'});
+    return !error;
+  }catch(e){ return false; }
+}
+async function loyPullCloud(){
+  try{
+    if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
+    if(!supaUser || !supaClient) return false;
+    const {data, error} = await supaClient.from('app_meta').select('data,updated_at').eq('key','loyverseItems').eq('owner_id', supaUser.id).limit(1);
+    if(error || !data || !data.length || !data[0].data) return false;
+    const cloud = data[0].data;
+    const cloudAt = Number(cloud.at||0);
+    let localAt = 0; try{ const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null'); localAt = Number(_c && _c.at || 0); }catch(e){}
+    if(cloud.items && cloud.items.length && cloudAt > localAt){
+      loyCache = cloud.items;
+      try{ localStorage.setItem('ik_loyverse_items', JSON.stringify({at:cloudAt, items:cloud.items})); }catch(e){}
+      return true;
+    }
+    return false;
+  }catch(e){ return false; }
+}
 async function loyFetchAll(){
   const tok = loyGetToken();
   if(!tok){ alert('Masukkan Loyverse API Token kat Setting dulu.'); return []; }
@@ -2643,17 +2669,20 @@ function stokRefreshCacheInfo(){
     if(!_info) return;
     if(_c && _c.items && _c.items.length){
       const _d = _c.at ? new Date(_c.at).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}) : '';
-      _info.textContent = '✅ '+_c.items.length+' barang dah simpan dalam phone ni (import '+_d+'). Tak payah import lagi — import semula hanya kalau ada barang baru / harga kos berubah kat Loyverse.';
+      _info.textContent = '✅ '+_c.items.length+' barang dah simpan kat database (import '+_d+') — semua phone dapat. Tak payah import lagi — import semula hanya kalau ada barang baru / harga kos berubah kat Loyverse.';
     } else {
-      _info.textContent = 'Belum ada senarai barang. Import CSV Loyverse sekali — lepas tu dia simpan dalam phone ni.';
+      _info.textContent = 'Belum ada senarai barang. Import CSV Loyverse sekali — lepas tu semua phone dapat.';
     }
   }catch(e){}
 }
-function stokOpen(){
+let _loyLastPull = 0;
+async function stokOpen(){
   try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
+  let _pulled = false;
+  try{ if(!loyCache.length || (Date.now()-_loyLastPull > 5*60*1000)){ _pulled = await loyPullCloud(); _loyLastPull = Date.now(); } }catch(e){}
   stokRefreshCacheInfo();
-  loySetStatus('');
+  loySetStatus(_pulled ? '✅ Senarai barang dikemaskini dari database.' : '');
   document.getElementById('stokModal').classList.add('open');
 }
 function stokClose(){ document.getElementById('stokModal').classList.remove('open'); }
@@ -2708,7 +2737,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
           }
           loyCache = items;
           try{ localStorage.setItem('ik_loyverse_items', JSON.stringify({at:Date.now(), items})); }catch(e){}
-          loySetStatus('✅ '+items.length+' barang dari CSV dimuat. Cari kat atas.'); stokRefreshCacheInfo();
+          loySetStatus('⏳ Simpan senarai kat database...');
+          stokRefreshCacheInfo();
+          loySaveCloud().then(ok=>{
+            loySetStatus(ok ? ('✅ '+items.length+' barang dari CSV dimuat + simpan kat database — semua phone dapat.') : ('✅ '+items.length+' barang dari CSV dimuat, simpan dalam phone ni je — login Supabase untuk simpan kat database kongsi.'));
+          });
           stokRenderResults(loySearch(document.getElementById('stokSearch').value));
         }catch(e){ loySetStatus('❌ CSV gagal dibaca: '+(e.message||e)); }
       };
