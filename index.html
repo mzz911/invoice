@@ -1,4 +1,4 @@
-<html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><style>
+<html lang="ms"><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -423,6 +423,13 @@ window.supaDoLogin = async function(){
 </div>
 
 <div id="urPanel-sales" style="display:none">
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="font-size:13px;font-weight:800">🔄 Tarik Sale Loyverse</div>
+<div style="font-size:11px;color:#475569;margin:4px 0 8px">Tarik resit bulan ni dari Loyverse → simpan Supabase. Rekod manual yang nota "Loyverse" bulan sama akan dibuang (elak kira 2x).</div>
+<button class="btn btn-green" id="urLoyPullBtn" onclick="urLoyPull()" style="width:100%;padding:10px">🔄 Tarik Sale Loyverse (bulan ni)</button>
+<div id="urLoyStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div>
+</div>
+<div id="urLoyList"></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Sales Harian (dari Loyverse)</div>
 <div style="display:flex;gap:6px;margin-bottom:6px"><input type="date" id="urSalesDate" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input type="number" id="urSalesAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
@@ -2981,10 +2988,58 @@ function urTab(t){
     const p=document.getElementById('urPanel-'+k); if(p) p.style.display = (k===t?'block':'none');
   });
 }
+// ===== SALES LOYVERSE (V55) - tarik via Edge Function, simpan table loyverse_sales =====
+let urLoySales = [], urLoyMonth = '';
+try{ const _c=JSON.parse(localStorage.getItem('ik_ur_loysales')||'null'); if(_c){ urLoySales=_c.items||[]; urLoyMonth=_c.month||''; } }catch(e){}
+function urLoySaveCache(m){ try{ localStorage.setItem('ik_ur_loysales', JSON.stringify({month:m, items:urLoySales})); }catch(e){} }
+function urLoyRender(){
+  const el=document.getElementById('urLoyList'); if(!el) return;
+  const m = urMonthVal();
+  const list = (urLoyMonth===m) ? urLoySales : [];
+  if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:8px">Belum tarik sale Loyverse bulan ni — tekan butang atas.</div>'; return; }
+  el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.date||'')+'</div><div style="font-size:11px;color:#1E40AF">Loyverse • '+x.count+' resit</div></div><b style="font-size:13px">'+urFmt(x.amount)+'</b></div>').join('');
+}
+async function urLoyPull(){
+  const m = urMonthVal();
+  const _ls=document.getElementById('urLoyStatus'); if(_ls) _ls.textContent='⏳ Tarik sale Loyverse bulan '+m+'...';
+  try{ urSetStatus('⏳ Tarik sale Loyverse bulan '+m+'...'); }catch(e){}
+  try{
+    if(!supaClient) throw new Error('Kena login dulu.');
+    const _y=Number(m.slice(0,4)), _mo=Number(m.slice(5,7));
+    const from = m+'-01T00:00:00+08:00';
+    const to = new Date(_y,_mo,1).toISOString().slice(0,10)+'T00:00:00+08:00';
+    let token = (typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
+    try{ const _s=await supaClient.auth.getSession(); if(_s && _s.data && _s.data.session && _s.data.session.access_token) token=_s.data.session.access_token; }catch(e){}
+    const res = await fetch(SUPABASE_URL + '/functions/v1/pull-loyverse-sales', {method:'POST', headers:{'Content-Type':'application/json', apikey: SUPABASE_KEY, Authorization:'Bearer '+token}, body: JSON.stringify({from, to})});
+    const j = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error((j && (j.error||j.msg)) || ('Edge Function HTTP '+res.status));
+    const _q = await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', from).lt('receipt_date', to).order('receipt_date');
+    if(_q.error) throw _q.error;
+    const byDay={};
+    (_q.data||[]).forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(!dd) return; byDay[dd]=byDay[dd]||{date:dd, amount:0, count:0}; byDay[dd].amount += Number(r.total||0); byDay[dd].count++; });
+    urLoySales = Object.values(byDay).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    urLoyMonth = m; urLoySaveCache(m);
+    const before = urSales.length;
+    urSales = urSales.filter(x=>!(urInMonth(x.date,m) && /loyverse/i.test(String(x.note||''))));
+    const removed = before - urSales.length;
+    if(removed){ urSaveLocal(); try{ urCloudSave('urSales', urSales, 'sales'); }catch(e){} }
+    const tot = urLoySales.reduce((s,x)=>s+Number(x.amount||0),0);
+    const msg = '✅ Loyverse: '+(j.saved!=null?j.saved:(_q.data||[]).length)+' resit, '+urLoySales.length+' hari, RM '+tot.toFixed(2)+(removed ? ' — '+removed+' rekod manual Loyverse dibuang (elak kira 2x).' : '');
+    if(_ls) _ls.textContent=msg;
+    try{ urSetStatus(msg); }catch(e){}
+    urRender(); urRenderSales(); urLoyRender();
+  }catch(e){
+    const msg='❌ Tarik sale gagal: '+(e.message||e);
+    if(_ls) _ls.textContent=msg;
+    try{ urSetStatus(msg); }catch(e2){}
+  }
+}
 function urRender(){
   const m = urMonthVal();
   const salesList = urSales.filter(x=>urInMonth(x.date,m));
-  const sales = salesList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const loyList = (urLoyMonth===m) ? urLoySales : [];
+  const loyTotal = loyList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const sales = salesList.reduce((s,x)=>s+Number(x.amount||0),0) + loyTotal;
   const gajiList = urGaji.filter(x=>urInMonth(x.date,m));
   const gaji = gajiList.reduce((s,x)=>s+Number(x.amount||0),0);
   const keluar = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.paid && urInMonth(x.date,m) && !x.isStokKedai && x.cat!=='personal');
@@ -3004,7 +3059,7 @@ function urRender(){
   const el = document.getElementById('urSummary'); if(!el) return;
   el.innerHTML =
     '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
-    + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Sales Harian <span style="color:#94A3B8">('+salesList.length+' rekod)</span></span><b style="font-size:13px">'+urFmt(sales)+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Sales Harian <span style="color:#94A3B8">('+salesList.length+' manual'+(loyList.length?' + '+loyList.length+' hari Loyverse':'')+')</span></span><b style="font-size:13px">'+urFmt(sales)+'</b></div>'
     + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Belian + Belanja <span style="color:#94A3B8">('+keluar.length+' invoice dah bayar)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(keluarTotal)+'</b></div>'
     + (catLines || '')
     + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">👷 Gaji Pekerja <span style="color:#94A3B8">('+gajiList.length+' rekod)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(gaji)+'</b></div>'
@@ -3013,7 +3068,7 @@ function urRender(){
     + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🧊 Ambil Stok — Kegunaan Kedai <span style="color:#94A3B8">('+stokKedai.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokKedaiTotal)+'</b></div><div style="font-size:11px;color:#92400E;margin-top:4px">Info sahaja — barang ni dah kira dalam invoice supplier kat atas. TAK ditolak lagi.</div></div>'
     + (stokPeribadi.length ? '<div style="background:#FCE7F3;border:1px solid #FBCFE8;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🏠 Ambil Stok — Peribadi / Rumah <span style="color:#94A3B8">('+stokPeribadi.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokPeribadiTotal)+'</b></div><div style="font-size:11px;color:#9D174D;margin-top:4px">Dah bayar balik: '+urFmt(stokPeribadiBayar)+' • Baki hutang: '+urFmt(stokPeribadiBaki)+'. Baki je yang jadi Ambilan Pemilik — akauntan tolak dari modal, bukan dari untung.</div></div>' : '');
 }
-function urRenderSales(){
+function urRenderSales(){ try{ urLoyRender(); }catch(e){}
   const el=document.getElementById('urSalesList'); if(!el) return;
   const m = urMonthVal();
   const list = urSales.filter(x=>urInMonth(x.date,m)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
