@@ -260,8 +260,9 @@ window.supaDoLogin = async function(){
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
 <div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div>
-<div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-light" id="stokLoadBtn" style="flex:1">⬇️ Muat Barang Loyverse</button><label class="btn btn-light" style="flex:1;text-align:center;cursor:pointer">📄 Import CSV Loyverse<input id="stokCsvInput" type="file" accept=".csv,text/csv" style="display:none"></label></div>
+<div style="margin-top:8px"><label class="btn btn-green" style="display:block;text-align:center;cursor:pointer;padding:12px;background:#0E7490">📄 Import CSV Loyverse<input id="stokCsvInput" type="file" accept=".csv,text/csv" style="display:none"></label></div><div id="stokCacheInfo" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
 <div id="stokLoyStatus" style="font-size:11px;color:#0E7490;margin-top:6px"></div>
+
 </div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px"></div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
@@ -340,7 +341,7 @@ window.supaDoLogin = async function(){
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 <div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
-<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px;margin-top:8px"><div style="font-size:12px;font-weight:700;color:#1E40AF">🔗 Loyverse API Token — untuk Ambil Stok Kedai</div><div style="display:flex;gap:6px;margin-top:6px"><input id="loyTokenInput" type="password" placeholder="Paste token Loyverse kat sini" style="flex:1"><button class="btn btn-green" id="loyTokenSaveBtn" style="padding:8px 12px">Simpan</button></div><div id="loyTokenStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div></div>
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px;margin-top:8px"><div style="font-size:12px;font-weight:700;color:#1E40AF">🔗 Loyverse API Token — tak perlu, pakai Import CSV je sekarang</div><div style="display:flex;gap:6px;margin-top:6px"><input id="loyTokenInput" type="password" placeholder="Paste token Loyverse kat sini" style="flex:1"><button class="btn btn-green" id="loyTokenSaveBtn" style="padding:8px 12px">Simpan</button></div><div id="loyTokenStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div></div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button><!-- V23: Butang Sync Sekarang DIBUANG - tolak semua naik, sama bahaya macam Paksa Naik --><!-- V23: Butang Repair Sync DIBUANG - lepas tarik dia tolak yang pending naik jugak --><button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button><!-- V24: Butang Clear Senarai Padam + Repair DIBUANG - lepas tarik dia tolak yang pending naik jugak --><!-- V22: Butang Paksa Naik Semua DIBUANG - bahaya, sekali salah tekan invoice lebih merebak ke semua phone -->
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button><button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
@@ -2561,17 +2562,28 @@ let loyCache = [];
 try{ const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null'); if(_c && _c.items) loyCache = _c.items; }catch(e){}
 function loyGetToken(){ try{ return (localStorage.getItem('ik_loyverse_token')||'').trim(); }catch(e){ return ''; } }
 function loySetStatus(t){ const el=document.getElementById('stokLoyStatus'); if(el) el.textContent=t; }
-function loySetTokenStatus(){ const el=document.getElementById('loyTokenStatus'); const inp=document.getElementById('loyTokenInput'); if(inp) inp.value = loyGetToken(); if(el) el.textContent = loyGetToken() ? '✅ Token dah ada.' : 'Belum ada token — paste token Loyverse (yang sama macam app barcode) kat atas.'; }
+function loySetTokenStatus(){ const _chk=document.getElementById('loyProxyChk'); if(_chk) _chk.checked = loyUseProxy(); const el=document.getElementById('loyTokenStatus'); const inp=document.getElementById('loyTokenInput'); if(inp) inp.value = loyGetToken(); if(el) el.textContent = loyGetToken() ? '✅ Token dah ada.' : 'Belum ada token — paste token Loyverse (yang sama macam app barcode) kat atas.'; }
+function loyUseProxy(){ try{ return localStorage.getItem('ik_loyverse_proxy')==='1'; }catch(e){ return false; } }
 async function loyFetchAll(){
   const tok = loyGetToken();
   if(!tok){ alert('Masukkan Loyverse API Token kat Setting dulu.'); return []; }
-  loySetStatus('⏳ Tarik barang dari Loyverse...');
+  const useProxy = loyUseProxy();
+  loySetStatus(useProxy ? '⏳ Tarik barang dari Loyverse (lalu proxy)...' : '⏳ Tarik barang dari Loyverse...');
+  const pb=document.getElementById('stokProxyBtn'); if(pb) pb.style.display='none';
   let items=[], cursor='';
   for(let p=0;p<30;p++){
-    const url='https://api.loyverse.com/v1.0/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):'');
+    const apiUrl='https://api.loyverse.com/v1.0/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):'');
+    const url = useProxy ? ('https://corsproxy.io/?url='+encodeURIComponent(apiUrl)) : apiUrl;
     let r;
     try{ r = await fetch(url,{headers:{'Authorization':'Bearer '+tok,'Accept':'application/json'}}); }
-    catch(e){ loySetStatus('❌ Tak dapat capai Loyverse dari browser ni (CORS / internet). Cuba Import CSV Loyverse — export dari Loyverse Back Office > Items > Export.'); return loyCache; }
+    catch(e){
+      if(!useProxy){
+        loySetStatus('❌ Loyverse block panggilan terus dari browser (CORS). Tekan "Cuba Guna Proxy" kat bawah — token akan lalu server proxy. Kalau tak nak, guna Import CSV Loyverse — export dari Loyverse Back Office > Items > Export.');
+        const pb2=document.getElementById('stokProxyBtn'); if(pb2) pb2.style.display='block';
+      } else {
+        loySetStatus('❌ Proxy pun gagal (internet / proxy sibuk). Cuba lagi sikit, atau guna Import CSV Loyverse — export dari Loyverse Back Office > Items > Export.');
+      }
+      return loyCache; }
     if(!r.ok){ loySetStatus('❌ Loyverse tolak ('+r.status+') — check token kat Setting, pastikan token ada akses Items.'); return loyCache; }
     const j = await r.json();
     items = items.concat(j.items||[]);
@@ -2624,11 +2636,24 @@ function stokRenderPicked(){
   el.querySelectorAll('[data-stok-cost]').forEach(inp=>{ inp.onchange=()=>{ const i=Number(inp.getAttribute('data-stok-cost')); stokPicked[i].price = Number(inp.value||0); stokRenderPicked(); }; });
 }
 function nextSK(){ let mx=0; try{ (invoices||[]).forEach(x=>{ const v=String(x.inv||''); if(v.toUpperCase().startsWith('SK-')){ const n=parseInt(v.split('-')[1]||'0',10); if(!isNaN(n)&&n>mx) mx=n; } }); }catch(e){} return 'SK-'+String(mx+1).padStart(3,'0'); }
+function stokRefreshCacheInfo(){
+  try{
+    const _c = JSON.parse(localStorage.getItem('ik_loyverse_items')||'null');
+    const _info = document.getElementById('stokCacheInfo');
+    if(!_info) return;
+    if(_c && _c.items && _c.items.length){
+      const _d = _c.at ? new Date(_c.at).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}) : '';
+      _info.textContent = '✅ '+_c.items.length+' barang dah simpan dalam phone ni (import '+_d+'). Tak payah import lagi — import semula hanya kalau ada barang baru / harga kos berubah kat Loyverse.';
+    } else {
+      _info.textContent = 'Belum ada senarai barang. Import CSV Loyverse sekali — lepas tu dia simpan dalam phone ni.';
+    }
+  }catch(e){}
+}
 function stokOpen(){
   try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
-  if(!loyCache.length){ loySetStatus('Tekan "Muat Barang Loyverse" untuk tarik senarai barang + harga kos.'); }
-  else { loySetStatus('✅ '+loyCache.length+' barang Loyverse dah ada (cache). Tekan Muat lagi untuk refresh.'); }
+  stokRefreshCacheInfo();
+  loySetStatus('');
   document.getElementById('stokModal').classList.add('open');
 }
 function stokClose(){ document.getElementById('stokModal').classList.remove('open'); }
@@ -2657,9 +2682,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const cl=document.getElementById('stokClose'); if(cl) cl.onclick=()=>stokClose();
     const sb=document.getElementById('stokSearchBtn'); if(sb) sb.onclick=()=>{ stokRenderResults(loySearch(document.getElementById('stokSearch').value)); };
     const si=document.getElementById('stokSearch'); if(si) si.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); stokRenderResults(loySearch(si.value)); } });
+    const px=document.getElementById('stokProxyBtn'); if(px) px.onclick=async()=>{ try{ localStorage.setItem('ik_loyverse_proxy','1'); }catch(e){} const _chk=document.getElementById('loyProxyChk'); if(_chk) _chk.checked=true; await loyFetchAll(); stokRenderResults(loySearch(document.getElementById('stokSearch').value)); };
     const lb=document.getElementById('stokLoadBtn'); if(lb) lb.onclick=async()=>{ await loyFetchAll(); stokRenderResults(loySearch(document.getElementById('stokSearch').value)); };
     const sv=document.getElementById('stokSaveBtn'); if(sv) sv.onclick=()=>stokSave();
     const ts=document.getElementById('loyTokenSaveBtn'); if(ts) ts.onclick=()=>{ try{ const v=(document.getElementById('loyTokenInput').value||'').trim(); localStorage.setItem('ik_loyverse_token', v); document.getElementById('loyTokenStatus').textContent = v ? '✅ Token disimpan.' : 'Token dipadam.'; }catch(e){ alert('Simpan token gagal: '+(e.message||e)); } };
+    const pc=document.getElementById('loyProxyChk'); if(pc) pc.addEventListener('change', ()=>{ try{ localStorage.setItem('ik_loyverse_proxy', pc.checked?'1':'0'); }catch(e){} });
     const setBtn=document.getElementById('settingBtn'); if(setBtn) setBtn.addEventListener('click', ()=>{ setTimeout(()=>loySetTokenStatus(), 100); });
     const csv=document.getElementById('stokCsvInput');
     if(csv) csv.addEventListener('change', ()=>{
@@ -2681,7 +2708,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
           }
           loyCache = items;
           try{ localStorage.setItem('ik_loyverse_items', JSON.stringify({at:Date.now(), items})); }catch(e){}
-          loySetStatus('✅ '+items.length+' barang dari CSV dimuat. Cari kat atas.');
+          loySetStatus('✅ '+items.length+' barang dari CSV dimuat. Cari kat atas.'); stokRefreshCacheInfo();
           stokRenderResults(loySearch(document.getElementById('stokSearch').value));
         }catch(e){ loySetStatus('❌ CSV gagal dibaca: '+(e.message||e)); }
       };
