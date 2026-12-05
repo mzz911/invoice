@@ -247,6 +247,7 @@ window.supaDoLogin = async function(){
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
 <div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📊 Report</button><button class="btn btn-light" id="settingBtn" style="flex:1" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️ Setting</button></div>
+<div class="row"><button class="btn btn-light" id="urBtn" style="flex:1">📊 Untung Rugi</button><button class="btn btn-light" id="gajiBtn" style="flex:1">👷 Gaji Pekerja</button></div>
 <div class="tabs"><button class="tab active" data-tab="all">Semua</button><button class="tab" data-tab="paid">Dah Bayar</button><button class="tab" data-tab="unpaid">Belum Bayar</button><button class="tab" data-tab="hold">🚨 Urgent</button><button class="tab" data-tab="stok">🧊 Ambil Stok</button></div>
 <div style="display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30"><button class="btn btn-green" id="addBtnTop" style="flex:2;padding:14px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah Invoice</button><button class="btn" id="sbBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#D97706;color:#fff;box-shadow:0 2px 8px rgba(217,119,6,.35)">🧾 Self Billed</button><button class="btn" id="stokBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35)">🧊 Ambil Stok</button></div>
 
@@ -400,6 +401,43 @@ window.supaDoLogin = async function(){
 <div class="modal" id="driveModal"><div class="sheet"><div class="closeRow"><button id="driveBack">← Kembali</button><b>Google Drive</b><button id="driveClose">✕ Tutup</button></div>
 
 <button class="btn btn-green" id="openDrive" style="width:100%">Buka Google Drive</button><button class="btn btn-light" id="driveDone" style="width:100%;margin-top:8px">Tutup</button></div></div>
+
+
+<!-- UNTUNG RUGI + GAJI (V43) : Ambil Stok = info sahaja, TAK ditolak. Invoice SK dah kira dalam invoice supplier. -->
+<div class="modal" id="urModal"><div class="sheet" style="background:#F1F2F6;padding:0 14px 14px;max-height:92vh;overflow:auto">
+<div class="closeRow"><button id="urBack">← Kembali</button><b>📊 Untung Rugi Kedai</b><button id="urClose">✕ Tutup</button></div>
+<style>.ur-tab{padding:8px 6px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;font-size:13px;font-weight:700;flex:1;cursor:pointer}.ur-on{background:#0F172A!important;color:#fff!important}</style>
+<div style="display:flex;gap:6px;margin-bottom:10px"><button class="ur-tab ur-on" id="urTabBtn-ur">📊 Untung Rugi</button><button class="ur-tab" id="urTabBtn-sales">🧾 Sales Harian</button><button class="ur-tab" id="urTabBtn-gaji">👷 Gaji</button></div>
+<div id="urStatus" style="font-size:11px;color:#6B7280;text-align:center;margin-bottom:8px"></div>
+
+<div id="urPanel-ur">
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:800">Bulan:</span><input type="month" id="urMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
+<div id="urSummary"></div>
+<div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Sales − Invoice supplier dah bayar − Gaji</b>. Invoice Ambil Stok (SK-) <b>tak ditolak</b> sebab barang dia dah kira dalam invoice supplier — kalau tolak, kos kira dua kali. Rekod Personal pun tak masuk.</div>
+</div>
+
+<div id="urPanel-sales" style="display:none">
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Sales Harian (dari Loyverse)</div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><input type="date" id="urSalesDate" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input type="number" id="urSalesAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
+<input id="urSalesNote" placeholder="Nota (cth: Loyverse)" style="width:100%;padding:8px;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:8px">
+<button class="btn btn-green" id="urSalesAdd" style="width:100%;padding:10px">+ Tambah Sales</button>
+</div>
+<div id="urSalesList"></div>
+</div>
+
+<div id="urPanel-gaji" style="display:none">
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Gaji Pekerja</div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><input type="date" id="urGajiDate" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input id="urGajiName" placeholder="Nama pekerja" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
+<div style="display:flex;gap:6px;margin-bottom:8px"><input type="number" id="urGajiAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><select id="urGajiType" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div>
+<button class="btn btn-green" id="urGajiAdd" style="width:100%;padding:10px">+ Tambah Gaji</button>
+<div style="font-size:11px;color:#6B7280;margin-top:6px">Rekod ringkas untuk untung rugi je. Kira KWSP / SOCSO / EIS / payslip buat kat app payroll.</div>
+</div>
+<div id="urGajiList"></div>
+</div>
+
+</div></div>
 
 <div class="toast" id="toast"></div>
 <script>
@@ -2856,6 +2894,131 @@ document.addEventListener('DOMContentLoaded', ()=>{
       csv.value='';
     });
   }catch(e){}
+
+// ===== UNTUNG RUGI + GAJI (V43) =====
+// CARA BETUL: Ambil Stok (SK-) = rekod kegunaan sendiri, barang dia dah kira dalam invoice supplier dah bayar.
+// Jadi SK ditunjuk sebagai INFO sahaja, TAK ditolak dalam untung rugi. Kalau tolak = kos kira dua kali.
+let urSales = [], urGaji = [];
+try{ urSales = JSON.parse(localStorage.getItem('ik_ur_sales')||'[]'); }catch(e){ urSales=[]; }
+try{ urGaji = JSON.parse(localStorage.getItem('ik_ur_gaji')||'[]'); }catch(e){ urGaji=[]; }
+let urLocalAt = {sales:0, gaji:0};
+try{ const _m = JSON.parse(localStorage.getItem('ik_ur_meta')||'{}'); urLocalAt = {sales:Number(_m.sales||0), gaji:Number(_m.gaji||0)}; }catch(e){}
+function urSaveLocal(){ try{ localStorage.setItem('ik_ur_sales', JSON.stringify(urSales)); localStorage.setItem('ik_ur_gaji', JSON.stringify(urGaji)); localStorage.setItem('ik_ur_meta', JSON.stringify(urLocalAt)); }catch(e){} }
+function urEsc(s){ return String(s||'').replace(/</g,'&lt;'); }
+function urFmt(n){ return 'RM ' + Number(n||0).toFixed(2); }
+function urMonthVal(){ const el=document.getElementById('urMonth'); if(el && el.value) return el.value; const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
+function urInMonth(ds, m){ return String(ds||'').slice(0,7)===m; }
+function urSetStatus(t){ const el=document.getElementById('urStatus'); if(el) el.textContent=t||''; }
+async function urCloudSave(key, items, which){
+  try{
+    if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
+    if(!supaUser || !supaClient) return {ok:false, err:'Belum login'};
+    const at = Date.now(); urLocalAt[which] = at; urSaveLocal();
+    const {error} = await supaClient.from('app_meta').upsert({key:key, owner_id:supaUser.id, data:{at:at, items:items}, updated_at:new Date().toISOString()}, {onConflict:'key'});
+    if(error) return {ok:false, err:String(error.message||error)};
+    return {ok:true};
+  }catch(e){ return {ok:false, err:String(e.message||e)}; }
+}
+async function urCloudPull(key, which){
+  try{
+    if(typeof supaUser==='undefined' || !supaUser){ try{ const u = await supaCheckSession(); if(u) supaUser = u; }catch(e){} }
+    if(!supaUser || !supaClient) return {ok:false};
+    const {data, error} = await supaClient.from('app_meta').select('data').eq('key',key).eq('owner_id', supaUser.id).limit(1);
+    if(error || !data || !data.length || !data[0].data) return {ok:false};
+    const cloud = data[0].data;
+    if(cloud.items && Number(cloud.at||0) > Number(urLocalAt[which]||0)){
+      if(which==='sales') urSales = cloud.items; else urGaji = cloud.items;
+      urLocalAt[which] = Number(cloud.at||0); urSaveLocal();
+      return {ok:true, updated:true};
+    }
+    return {ok:true, updated:false};
+  }catch(e){ return {ok:false}; }
+}
+function urTab(t){
+  ['ur','sales','gaji'].forEach(k=>{
+    const b=document.getElementById('urTabBtn-'+k); if(b) b.classList.toggle('ur-on', k===t);
+    const p=document.getElementById('urPanel-'+k); if(p) p.style.display = (k===t?'block':'none');
+  });
+}
+function urRender(){
+  const m = urMonthVal();
+  const salesList = urSales.filter(x=>urInMonth(x.date,m));
+  const sales = salesList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const gajiList = urGaji.filter(x=>urInMonth(x.date,m));
+  const gaji = gajiList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const keluar = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.paid && urInMonth(x.date,m) && !x.isStokKedai && x.cat!=='personal');
+  const keluarTotal = keluar.reduce((s,x)=>s+signedPrice(x),0);
+  const byCat = {};
+  keluar.forEach(x=>{ const c=x.cat||'Lain'; byCat[c]=(byCat[c]||0)+signedPrice(x); });
+  const catLines = Object.keys(byCat).sort().map(c=>'<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0 2px 12px"><span>'+urEsc(c)+'</span><span>'+urFmt(byCat[c])+'</span></div>').join('');
+  const stok = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai && urInMonth(x.date,m));
+  const stokTotal = stok.reduce((s,x)=>s+signedPrice(x),0);
+  const untung = sales - keluarTotal - gaji;
+  const el = document.getElementById('urSummary'); if(!el) return;
+  el.innerHTML =
+    '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
+    + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Sales Harian <span style="color:#94A3B8">('+salesList.length+' rekod)</span></span><b style="font-size:13px">'+urFmt(sales)+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Belian + Belanja <span style="color:#94A3B8">('+keluar.length+' invoice dah bayar)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(keluarTotal)+'</b></div>'
+    + (catLines || '')
+    + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">👷 Gaji Pekerja <span style="color:#94A3B8">('+gajiList.length+' rekod)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(gaji)+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px"><span style="font-size:14px;font-weight:800">'+(untung>=0?'✅ Untung Bersih':'❌ Rugi Bersih')+'</span><b style="font-size:20px;color:'+(untung>=0?'#166534':'#991B1B')+'">'+urFmt(untung)+'</b></div>'
+    + '</div>'
+    + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🧊 Ambil Stok — kegunaan sendiri <span style="color:#94A3B8">('+stok.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokTotal)+'</b></div><div style="font-size:11px;color:#92400E;margin-top:4px">Info sahaja — barang ni dah kira dalam invoice supplier kat atas. TAK ditolak lagi.</div></div>';
+}
+function urRenderSales(){
+  const el=document.getElementById('urSalesList'); if(!el) return;
+  const m = urMonthVal();
+  const list = urSales.filter(x=>urInMonth(x.date,m)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">Belum ada sales bulan ni.</div>'; return; }
+  el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.date||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(x.note||'Loyverse')+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-sales="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
+  el.querySelectorAll('[data-ur-del-sales]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam rekod sales ni?')) return; urSales = urSales.filter(x=>String(x.id)!==b.getAttribute('data-ur-del-sales')); urSaveLocal(); urCloudSave('urSales', urSales, 'sales'); urRenderSales(); urRender(); }; });
+}
+function urRenderGaji(){
+  const el=document.getElementById('urGajiList'); if(!el) return;
+  const m = urMonthVal();
+  const list = urGaji.filter(x=>urInMonth(x.date,m)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">Belum ada gaji bulan ni.</div>'; return; }
+  el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(x.date||'')+' • '+urEsc(x.type||'Gaji Tetap')+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-gaji="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
+  el.querySelectorAll('[data-ur-del-gaji]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam rekod gaji ni?')) return; urGaji = urGaji.filter(x=>String(x.id)!==b.getAttribute('data-ur-del-gaji')); urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji'); urRenderGaji(); urRender(); }; });
+}
+async function urOpen(tab){
+  const mo=document.getElementById('urMonth'); if(mo && !mo.value){ const n=new Date(); mo.value = n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
+  const sd=document.getElementById('urSalesDate'); if(sd && !sd.value) sd.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10));
+  const gd=document.getElementById('urGajiDate'); if(gd && !gd.value) gd.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10));
+  document.getElementById('urModal').classList.add('open');
+  urTab(tab||'ur');
+  urSetStatus('⏳ Tarik Sales + Gaji dari database...');
+  try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); urSetStatus('✅ Sales + Gaji dari database.'); }catch(e){ urSetStatus(''); }
+  urRender(); urRenderSales(); urRenderGaji();
+}
+try{
+  const _ub=document.getElementById('urBtn'); if(_ub) _ub.addEventListener('click', ()=>urOpen('ur'));
+  const _gb=document.getElementById('gajiBtn'); if(_gb) _gb.addEventListener('click', ()=>urOpen('gaji'));
+  const _uBack=document.getElementById('urBack'); if(_uBack) _uBack.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
+  const _uClose=document.getElementById('urClose'); if(_uClose) _uClose.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
+  ['ur','sales','gaji'].forEach(k=>{ const b=document.getElementById('urTabBtn-'+k); if(b) b.addEventListener('click', ()=>urTab(k)); });
+  const _mo=document.getElementById('urMonth'); if(_mo) _mo.addEventListener('change', ()=>{ urRender(); urRenderSales(); urRenderGaji(); });
+  const _sa=document.getElementById('urSalesAdd'); if(_sa) _sa.addEventListener('click', ()=>{
+    const dt=document.getElementById('urSalesDate').value; const am=Number(document.getElementById('urSalesAmt').value||0); const nt=document.getElementById('urSalesNote').value||'Loyverse';
+    if(!dt){ alert('Pilih tarikh dulu.'); return; }
+    if(!(am>0)){ alert('Isi jumlah sales (RM).'); return; }
+    urSales.push({id:Date.now()+''+Math.floor(Math.random()*1000), date:dt, amount:am, note:nt});
+    urSaveLocal(); urCloudSave('urSales', urSales, 'sales').then(r=>{ urSetStatus(r.ok?'✅ Sales disimpan + sync database.':'⚠️ Sales simpan dalam phone ni je — database: '+r.err); });
+    document.getElementById('urSalesAmt').value=''; document.getElementById('urSalesNote').value='';
+    urRenderSales(); urRender();
+  });
+  const _ga=document.getElementById('urGajiAdd'); if(_ga) _ga.addEventListener('click', ()=>{
+    const dt=document.getElementById('urGajiDate').value; const nm=document.getElementById('urGajiName').value.trim(); const am=Number(document.getElementById('urGajiAmt').value||0); const tp=document.getElementById('urGajiType').value||'Gaji Tetap';
+    if(!dt){ alert('Pilih tarikh dulu.'); return; }
+    if(!nm){ alert('Isi nama pekerja dulu.'); return; }
+    if(!(am>0)){ alert('Isi jumlah gaji (RM).'); return; }
+    urGaji.push({id:Date.now()+''+Math.floor(Math.random()*1000), date:dt, name:nm, amount:am, type:tp});
+    urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji').then(r=>{ urSetStatus(r.ok?'✅ Gaji disimpan + sync database.':'⚠️ Gaji simpan dalam phone ni je — database: '+r.err); });
+    document.getElementById('urGajiName').value=''; document.getElementById('urGajiAmt').value='';
+    urRenderGaji(); urRender();
+  });
+}catch(e){}
+
 });
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
