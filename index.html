@@ -266,7 +266,11 @@ window.supaDoLogin = async function(){
 </div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px;max-height:200px;overflow-y:auto;padding-right:4px"></div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList" style="max-height:220px;overflow-y:auto;padding-right:4px"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><select id="stokTujuan" onchange="stokTujuanChanged(this.value)" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin-top:4px;font-weight:700"><option value="kedai">🏪 Kegunaan Kedai — ais, plastik, alat tulis</option><option value="peribadi">🏠 Peribadi / Rumah — ambil balik pakai sendiri</option></select><div id="stokTujuanHint" style="font-size:11px;color:#92400E;margin-top:4px">Kegunaan Kedai = nota je, dah kira dalam invoice supplier.</div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><input type="hidden" id="stokTujuan" value="kedai">
+<div style="display:flex;gap:8px;margin-top:4px">
+  <button type="button" id="stokTujuanKedai" onclick="stokTujuanSet('kedai')" style="flex:1;padding:12px 8px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#0E7490;color:#fff;border:2px solid #0E7490">🏪 Kedai</button>
+  <button type="button" id="stokTujuanPeribadi" onclick="stokTujuanSet('peribadi')" style="flex:1;padding:12px 8px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#fff;color:#1F2937;border:2px solid #E5E7EB">🏠 Personal</button>
+</div><div id="stokTujuanHint" style="font-size:11px;color:#92400E;margin-top:4px">Kegunaan Kedai = nota je, dah kira dalam invoice supplier.</div></div>
 <div id="stokNamaRow" style="display:none;background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#9D174D">👤 Siapa Ambil?</label><input id="stokNama" type="text" placeholder="Nama adik-beradik" autocomplete="off" style="width:100%;margin-top:4px"><div id="stokNamaChips" style="margin-top:6px"></div><div style="font-size:11px;color:#6B7280;margin-top:4px">Hujung bulan dia bayar balik kat kedai — baki je jadi ambilan.</div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">📝 Nota (pilihan)</label><input id="stokNote" type="text" placeholder="Contoh: ais untuk kedai" style="width:100%;margin-top:4px"></div>
 <button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490;position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.15)">Simpan Sebagai Kegunaan Kedai</button>
@@ -2822,7 +2826,7 @@ function stokRefreshCacheInfo(){
 }
 let _loyLastPull = 0;
 async function stokOpen(){
-  try{ const _ts=document.getElementById('stokTujuan'); if(_ts) _ts.value='kedai'; const _th=document.getElementById('stokTujuanHint'); if(_th) _th.textContent='Kegunaan Kedai = nota je, dah kira dalam invoice supplier.'; const _sb=document.getElementById('stokSaveBtn'); if(_sb) _sb.textContent='Simpan Sebagai Kegunaan Kedai'; const _nmI=document.getElementById('stokNama'); if(_nmI) _nmI.value=''; const _nmR=document.getElementById('stokNamaRow'); if(_nmR) _nmR.style.display='none'; try{ stokNamaChipsRender(); }catch(_e){} }catch(e){}
+  try{ const _ts=document.getElementById('stokTujuan'); if(_ts) _ts.value='kedai'; const _th=document.getElementById('stokTujuanHint'); if(_th) _th.textContent='Kegunaan Kedai = nota je, dah kira dalam invoice supplier.'; const _sb=document.getElementById('stokSaveBtn'); if(_sb) _sb.textContent='Simpan Sebagai Kegunaan Kedai'; const _nmI=document.getElementById('stokNama'); if(_nmI) _nmI.value=''; const _nmR=document.getElementById('stokNamaRow'); if(_nmR) _nmR.style.display='none'; try{ stokNamaChipsRender(); }catch(_e){} try{ stokTujuanSet('kedai'); }catch(_e){} }catch(e){}
   try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
   let _pullRes = null;
@@ -3091,8 +3095,8 @@ function stokTujuanChanged(v){
     const btn=document.getElementById('stokSaveBtn');
     const namaRow=document.getElementById('stokNamaRow');
     if(v==='peribadi'){
-      if(hint) hint.textContent='Peribadi = hutang. Hujung bulan dia bayar balik kat kedai — yang tak bayar je jadi Ambilan Pemilik.';
-      if(btn) btn.textContent='Simpan Sebagai Ambilan Peribadi';
+      if(hint) hint.textContent='Personal = hutang. Hujung bulan dia bayar balik kat kedai — yang tak bayar je jadi Ambilan Pemilik.';
+      if(btn) btn.textContent='Simpan Sebagai Personal';
       if(namaRow) namaRow.style.display='block';
       stokNamaChipsRender();
     } else {
@@ -3100,6 +3104,17 @@ function stokTujuanChanged(v){
       if(btn) btn.textContent='Simpan Sebagai Kegunaan Kedai';
       if(namaRow) namaRow.style.display='none';
     }
+  }catch(e){}
+}
+function stokTujuanSet(v){
+  try{
+    const hid=document.getElementById('stokTujuan'); if(hid) hid.value=v;
+    const bk=document.getElementById('stokTujuanKedai'), bp=document.getElementById('stokTujuanPeribadi');
+    const on=(el,bg)=>{ if(!el) return; el.style.background=bg; el.style.color='#fff'; el.style.border='2px solid '+bg; };
+    const off=(el)=>{ if(!el) return; el.style.background='#fff'; el.style.color='#1F2937'; el.style.border='2px solid #E5E7EB'; };
+    if(v==='peribadi'){ on(bp,'#9D174D'); off(bk); }
+    else { on(bk,'#0E7490'); off(bp); }
+    stokTujuanChanged(v);
   }catch(e){}
 }
 function stokHutangHTML(){
