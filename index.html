@@ -1,4 +1,4 @@
-<html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><style>
+<html lang="ms"><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -222,10 +222,13 @@ window.supaDoLogin = async function(){
     var errEl = document.getElementById('supaLoginErr');
     function showErr(t){ try{ if(errEl){ errEl.style.display='block'; errEl.textContent=t; } }catch(e){} }
     for(var i=0;i<20;i++){
-      if(window._ikMainJsReady && typeof window._ikRealSupaDoLogin==='function'){
-        if(window._ikRealSupaDoLogin===window.supaDoLogin){ showErr('App tak habis load (main JS rosak) - cuba refresh.'); window._ikEarlyLoginRunning=false; return; }
+      if(window._ikMainJsReady){
+        if(typeof window._ikRealSupaDoLogin==='function'){
+          window._ikEarlyLoginRunning = false;
+          return await window._ikRealSupaDoLogin();
+        }
         window._ikEarlyLoginRunning = false;
-        return await window._ikRealSupaDoLogin();
+        showErr('App tak habis load (main JS rosak) - cuba refresh page ni.'); return;
       }
       if(i===0) showErr('⏳ App tengah load... tunggu sikit, auto login lepas siap.');
       await new Promise(function(r){ setTimeout(r, 500); });
@@ -238,12 +241,12 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
 
-<div id="syncBar" class="sync-pending" onclick="try{window.__ikForceSync&amp;&amp;window.__ikForceSync()}catch(e){alert('Sync: '+e)}" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
+<div id="syncBar" class="sync-pending" onclick="try{window.__ikForceSync&amp;&amp;window.__ikForceSync()}catch(e){alert('Sync: '+e)}"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — tekan untuk sync</span><span class="syncTime" id="syncTime"></span></div>
 <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
@@ -349,7 +352,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -523,7 +526,8 @@ function supaSetStatus(t){ try{ const el=document.getElementById('supaStatusLabe
 async function supaCheckSession(){ for(let attempt=0; attempt<3; attempt++){ try{ if(!supaClient){ try{ if(window.supabase && window.supabase.createClient){ supaClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storage: window.localStorage, storageKey:'ik-supabase-auth' } }); } }catch(e){} if(!supaClient){ await new Promise(r=>setTimeout(r,400)); continue; } } const {data} = await supaClient.auth.getSession(); supaUser = data && data.session ? data.session.user : null; if(supaUser) break; /* kalau ada token tersimpan tapi session belum naik, tunggu sikit & cuba lagi - jangan terus logout */ try{ const _hasStored = !!localStorage.getItem('ik-supabase-auth') || Object.keys(localStorage).some(k=>k.startsWith('sb-') && k.includes('auth-token')); if(_hasStored && attempt<2){ await new Promise(r=>setTimeout(r,600)); continue; } }catch(e){} break; }catch(e){ if(attempt<2){ await new Promise(r=>setTimeout(r,500)); continue; } return null; } } try{ if(supaUser){ supaSetStatus('☁️ Supabase: login sebagai '+(supaUser.email||'user')+' • sedia sync'); } else { supaSetStatus('☁️ Supabase: belum login — tekan Sync / buka app untuk login'); } return supaUser; }catch(e){ return null; } }
 function supaShowLogin(msg){ try{ const mm=document.getElementById('supaLoginMsg'); if(mm && msg) mm.textContent=msg; const m=document.getElementById('supaLoginModal'); if(m){ m.classList.add('open'); m.style.display='flex'; } }catch(e){} }
 function supaHideLogin(){ try{ if(window._ikRecoveryMode) return; const m=document.getElementById('supaLoginModal'); if(m){ m.classList.remove('open'); m.style.display='none'; } }catch(e){} }
-async function supaDoLogin(){ try{ const em=(document.getElementById('supaEmail')||{}).value||''; const pw=(document.getElementById('supaPass')||{}).value||''; const errEl=document.getElementById('supaLoginErr'); if(!em||!pw){ if(errEl){ errEl.style.display='block'; errEl.textContent='Isi email + password dulu.'; } return; } if(errEl) errEl.style.display='none'; const btn=document.getElementById('supaLoginBtn'); if(btn) btn.textContent='⏳ Login...'; const {data, error} = await supaClient.auth.signInWithPassword({email:em.trim(), password:pw}); if(error) throw error; supaUser = data.user; supaSetStatus('☁️ Login ok — tarik data dari cloud...'); supaHideLogin(); try{ await supaLoadFromCloud(); }catch(e){} try{ await supaSyncChangedOnly(false); }catch(e){} if(btn) btn.textContent='Login & Sync'; }catch(e){ const errEl=document.getElementById('supaLoginErr'); if(errEl){ errEl.style.display='block'; errEl.textContent='Login gagal: '+(e.message||e); } const btn=document.getElementById('supaLoginBtn'); if(btn) btn.textContent='Login & Sync'; } }
+async function supaDoLogin(){ try{ const em=(document.getElementById('supaEmail')||{}).value||''; const pw=(document.getElementById('supaPass')||{}).value||''; const errEl=document.getElementById('supaLoginErr'); if(!em||!pw){ if(errEl){ errEl.style.display='block'; errEl.textContent='Isi email + password dulu.'; } return; } if(errEl) errEl.style.display='none'; const btn=document.getElementById('supaLoginBtn'); if(btn) btn.textContent='⏳ Login...'; const {data, error} = await supaClient.auth.signInWithPassword({email:em.trim(), password:pw}); if(error) throw error; supaUser = data.user; supaSetStatus('☁️ Login ok — tarik data dari cloud...'); supaHideLogin(); try{ await supaLoadFromCloud(); }catch(e){} try{ await supaSyncChangedOnly(false); }catch(e){} if(btn) btn.textContent='Login & Sync'; }catch(e){ const errEl=document.getElementById('supaLoginErr'); if(errEl){ errEl.style.display='block'; errEl.textContent='Login gagal: '+(e.message||e)+' | '+String((e&&e.stack)||'').slice(0,300); } const btn=document.getElementById('supaLoginBtn'); if(btn) btn.textContent='Login & Sync'; } }
+try{ supaDoLogin._ikReal = true; }catch(e){}
 // LUPA PASSWORD — hantar email reset, lepas tekan link dalam email baru set password baru dalam app
 async function supaForgotPassword(){
   try{
@@ -2699,7 +2703,7 @@ function showCropEditor(dataUrl, target, isScan){
 })();
 </script>
 
-<script>try{ window._ikRealSupaDoLogin = (typeof supaDoLogin==='function' ? supaDoLogin : null); window._ikMainJsReady = true; }catch(e){ window._ikMainJsReady = true; }</script>
+<script>try{ window._ikRealSupaDoLogin = (typeof supaDoLogin==='function' && supaDoLogin._ikReal ? supaDoLogin : null); window._ikMainJsReady = true; }catch(e){ window._ikMainJsReady = true; }</script>
 
 
 <script>
