@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -3547,7 +3547,7 @@ function stokHutangHTML(){
   const _f = stokAmbilFig(_nf, m);
   const dropHTML = '<select data-stok-nama-dropdown style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:14px;font-weight:700;background:#fff;margin:8px 0 6px">'
     + dropNames.map(n=>'<option value="'+encodeURIComponent(n)+'"'+(n===_nf?' selected':'')+'>'+stokEsc(n)+'</option>').join('') + '</select>';
-  const selRow = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800">'+stokEsc(_nf)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(_f.tot)+' • Bayar '+fmt(_f.bayar)+' • Total '+fmt(_f.baki)+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px;color:'+(_f.baki>0?'#991B1B':'#166534')+'">Total '+fmt(_f.baki)+'</b>'+(_f.baki>0?'<button class="btn btn-green" data-stok-bayar-filter="'+encodeURIComponent(_nf)+'" style="padding:6px 10px;font-size:12px">💰 Bayar</button>':'')+'</div></div>';
+  const selRow = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800">'+stokEsc(_nf)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(_f.tot)+' • Bayar '+fmt(_f.bayar)+' • Total '+fmt(_f.baki)+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px;color:'+(_f.baki>0?'#991B1B':'#166534')+'">Total '+fmt(_f.baki)+'</b>'+(_nf!=='kedai' && _f.baki>0?'<button class="btn btn-green" data-stok-bayar-filter="'+encodeURIComponent(_nf)+'" style="padding:6px 10px;font-size:12px">💰 Bayar</button>':'')+'</div></div>';
   const pays = stokBayar.filter(p=>p.month===m).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const payRows = pays.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9"><div style="font-size:12px">'+fmtDate(p.date)+' • <b>'+stokEsc(p.nama)+'</b> bayar balik</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px">'+fmt(Number(p.amount||0))+'</b><button class="btn btn-light" data-stok-del-bayar="'+p.id+'" style="padding:4px 8px;font-size:12px">✕</button></div></div>').join('');
   return '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:12px;margin-bottom:10px">'
