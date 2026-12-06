@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -348,7 +348,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -413,7 +413,7 @@ window.supaDoLogin = async function(){
 <div class="modal" id="urModal"><div class="sheet" style="background:#F1F2F6;padding:0 14px 14px;max-height:92vh;overflow:auto">
 <div class="closeRow"><button id="urBack">← Kembali</button><b>📊 Untung Rugi Kedai</b><button id="urClose">✕ Tutup</button></div>
 <style>.ur-tab{padding:8px 6px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;font-size:13px;font-weight:700;flex:1;cursor:pointer}.ur-on{background:#0F172A!important;color:#fff!important}</style>
-<div style="display:flex;gap:6px;margin-bottom:10px"><button class="ur-tab ur-on" id="urTabBtn-ur">📊 Untung Rugi</button><button class="ur-tab" id="urTabBtn-sales">🧾 Sales Harian</button><button class="ur-tab" id="urTabBtn-gaji">👷 Gaji</button></div>
+<div style="display:flex;gap:6px;margin-bottom:10px"><button class="ur-tab ur-on" id="urTabBtn-ur">📊 Untung Rugi</button><button class="ur-tab" id="urTabBtn-sales">🧾 Sales Harian</button><button class="ur-tab" id="urTabBtn-gaji">👷 Gaji</button><button class="ur-tab" id="urTabBtn-penyata">📄 Penyata</button></div>
 <div id="urStatus" style="font-size:11px;color:#6B7280;text-align:center;margin-bottom:8px"></div>
 
 <div id="urPanel-ur">
@@ -422,6 +422,20 @@ window.supaDoLogin = async function(){
 <div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Sales − Invoice supplier dah bayar − Gaji</b>. Invoice Ambil Stok (SK-) <b>tak ditolak</b> sebab barang dia dah kira dalam invoice supplier — kalau tolak, kos kira dua kali. Rekod Personal pun tak masuk.</div>
 </div>
 
+<div id="urPanel-penyata" style="display:none">
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="font-size:13px;font-weight:800;margin-bottom:2px">📄 Penyata — <span id="penyataMonthLabel"></span></div>
+<div style="font-size:11px;color:#6B7280">Bulan ikut tab Untung Rugi. Tukar bulan kat tab Untung Rugi, Penyata ikut sekali.</div>
+</div>
+<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="font-size:13px;font-weight:800;margin-bottom:8px">💰 Baki Awal Bulan (Bank + Tunai)</div>
+<div style="display:flex;gap:6px"><input type="number" id="penyataBakiInput" inputmode="decimal" step="0.01" placeholder="RM 0.00" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><button class="btn btn-green" onclick="penyataSaveBaki()" style="padding:8px 12px">Simpan</button></div>
+<button class="btn btn-light" onclick="penyataUsePrev()" style="width:100%;margin-top:6px">↩ Guna baki akhir bulan lepas</button>
+</div>
+<div id="penyataContent"></div>
+<button class="btn btn-green" onclick="penyataCopy()" style="width:100%;padding:10px;margin-top:10px">📋 Salin Penyata (teks)</button>
+<div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Untung Rugi ikut duit</b> — Jualan − Belian/Belanja dah bayar − Gaji. <b>Tak kira stok</b> (barang beli kira habis bulan tu walaupun belum jual). Ambilan Peribadi <b>tak ditolak</b>. Hutang Supplier = semua invoice belum bayar (semua bulan).</div>
+</div>
 <div id="urPanel-sales" style="display:none">
 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800">🔄 Tarik Sale Loyverse</div>
@@ -2949,6 +2963,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 // Jadi SK ditunjuk sebagai INFO sahaja, TAK ditolak dalam untung rugi. Kalau tolak = kos kira dua kali.
 let urSales = [], urGaji = [];
 try{ urSales = JSON.parse(localStorage.getItem('ik_ur_sales')||'[]'); }catch(e){ urSales=[]; }
+  let penyataBaki = {}; try{ penyataBaki = JSON.parse(localStorage.getItem('ik_penyata_baki')||'{}')||{}; }catch(e){ penyataBaki={}; }
 try{ urGaji = JSON.parse(localStorage.getItem('ik_ur_gaji')||'[]'); }catch(e){ urGaji=[]; }
 let urLocalAt = {sales:0, gaji:0};
 try{ const _m = JSON.parse(localStorage.getItem('ik_ur_meta')||'{}'); urLocalAt = {sales:Number(_m.sales||0), gaji:Number(_m.gaji||0)}; }catch(e){}
@@ -2976,7 +2991,7 @@ async function urCloudPull(key, which){
     if(error || !data || !data.length || !data[0].data) return {ok:false};
     const cloud = data[0].data;
     if(cloud.items && Number(cloud.at||0) > Number(urLocalAt[which]||0)){
-      if(which==='sales') urSales = cloud.items; else urGaji = cloud.items;
+      if(which==='sales') urSales = cloud.items; else if(which==='baki') penyataBaki = cloud.items; else urGaji = cloud.items;
       urLocalAt[which] = Number(cloud.at||0); urSaveLocal();
       return {ok:true, updated:true};
     }
@@ -2984,11 +2999,88 @@ async function urCloudPull(key, which){
   }catch(e){ return {ok:false}; }
 }
 function urTab(t){
-  ['ur','sales','gaji'].forEach(k=>{
+  ['ur','sales','gaji','penyata'].forEach(k=>{
     const b=document.getElementById('urTabBtn-'+k); if(b) b.classList.toggle('ur-on', k===t);
     const p=document.getElementById('urPanel-'+k); if(p) p.style.display = (k===t?'block':'none');
   });
+  if(t==='penyata'){ try{ penyataRender(); }catch(e){} }
 }
+
+// ===== PENYATA (V60): Untung Rugi + Aliran Tunai + Kunci Kira-Kira ringkas, tanpa kira stok =====
+function penyataBakiSave(){ try{ localStorage.setItem('ik_penyata_baki', JSON.stringify(penyataBaki)); }catch(e){} try{ urCloudSave('penyataBaki', penyataBaki, 'baki'); }catch(e){} }
+function penyataPrevMonth(m){ const y=Number(String(m).slice(0,4)), mo=Number(String(m).slice(5,7)); const d2=new Date(y, mo-2, 1); return d2.getFullYear()+'-'+String(d2.getMonth()+1).padStart(2,'0'); }
+function penyataCalc(m){
+  const salesList = urSales.filter(x=>urInMonth(x.date,m));
+  const loyList = (urLoyMonth===m) ? urLoySales : [];
+  const loyTotal = loyList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const sales = salesList.reduce((s,x)=>s+Number(x.amount||0),0) + loyTotal;
+  const gajiList = urGaji.filter(x=>urInMonth(x.date,m));
+  const gaji = gajiList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const invs = (typeof invoices!=='undefined'?invoices:[]);
+  const keluar = invs.filter(x=>x.paid && urInMonth(x.date,m) && !x.isStokKedai && x.cat!=='personal');
+  const keluarTotal = keluar.reduce((s,x)=>s+signedPrice(x),0);
+  const byCat = {}; keluar.forEach(x=>{ const c=x.cat||'Lain'; byCat[c]=(byCat[c]||0)+signedPrice(x); });
+  const personal = invs.filter(x=>x.paid && urInMonth(x.date,m) && x.cat==='personal');
+  const personalTotal = personal.reduce((s,x)=>s+signedPrice(x),0);
+  const hutangList = invs.filter(x=>!x.paid && !x.isStokKedai && x.cat!=='personal');
+  const hutang = hutangList.reduce((s,x)=>s+signedPrice(x),0);
+  const untung = sales - keluarTotal - gaji;
+  const bakiAwal = Number(penyataBaki[m]||0);
+  const bakiAkhir = bakiAwal + sales - keluarTotal - gaji;
+  const duitSebenar = bakiAkhir - hutang;
+  return {m:m, sales:sales, salesN:salesList.length+loyList.length, gaji:gaji, gajiN:gajiList.length, keluarTotal:keluarTotal, keluarN:keluar.length, byCat:byCat, personalTotal:personalTotal, hutang:hutang, hutangN:hutangList.length, untung:untung, bakiAwal:bakiAwal, bakiAkhir:bakiAkhir, duitSebenar:duitSebenar};
+}
+function penyataCatLabel(c){ if(c==='stock') return 'Belian (stok masuk)'; if(c==='gaji') return 'Gaji (invoice)'; if(c==='kwsp / socso') return 'KWSP / SOCSO'; return c; }
+function penyataRender(){
+  const m = urMonthVal(); const c = penyataCalc(m);
+  const ml = document.getElementById('penyataMonthLabel'); if(ml) ml.textContent = m;
+  const inp = document.getElementById('penyataBakiInput'); if(inp && document.activeElement!==inp) inp.value = c.bakiAwal ? c.bakiAwal.toFixed(2) : '';
+  const order = ['stock','gaji','kwsp / socso','sewa','utilities','transport','baiki','lesen'];
+  const cats = Object.keys(c.byCat).sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); if(ia>=0&&ib>=0) return ia-ib; if(ia>=0) return -1; if(ib>=0) return 1; return a.localeCompare(b); });
+  const catLines = cats.map(k=>'<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0 2px 12px"><span>'+urEsc(penyataCatLabel(k))+'</span><span>'+urFmt(c.byCat[k])+'</span></div>').join('');
+  const el = document.getElementById('penyataContent'); if(!el) return;
+  const noBaki = !c.bakiAwal;
+  el.innerHTML =
+  '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
+  + '<div style="font-size:13px;font-weight:800;margin-bottom:6px">📊 A. Untung Rugi ('+m+')</div>'
+  + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Jualan</span><b style="font-size:13px">'+urFmt(c.sales)+'</b></div>'
+  + '<div style="font-size:12px;font-weight:800;color:#475569;padding:6px 0 2px">Belanja (dah bayar, '+c.keluarN+' invoice)</div>'
+  + (catLines || '<div style="font-size:12px;color:#94A3B8;padding:2px 0 2px 12px">Tiada belanja bulan ni</div>')
+  + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">👷 Gaji Pekerja <span style="color:#94A3B8">('+c.gajiN+' rekod)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(c.gaji)+'</b></div>'
+  + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px"><span style="font-size:14px;font-weight:800">'+(c.untung>=0?'✅ Untung Bersih':'❌ Rugi Bersih')+'</span><b style="font-size:15px;color:'+(c.untung>=0?'#15803D':'#DC2626')+'">'+urFmt(c.untung)+'</b></div>'
+  + '<div style="font-size:11px;color:#6B7280;margin-top:6px">Nota: Ambilan Peribadi '+urFmt(c.personalTotal)+' — tak ditolak dalam untung.</div></div>'
+  + '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
+  + '<div style="font-size:13px;font-weight:800;margin-bottom:6px">💵 B. Aliran Tunai</div>'
+  + '<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0"><span>Baki awal bulan (Bank + Tunai)</span><span>'+urFmt(c.bakiAwal)+'</span></div>'
+  + '<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0"><span>+ Duit masuk (jualan)</span><span style="color:#15803D">'+urFmt(c.sales)+'</span></div>'
+  + '<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0"><span>− Duit keluar (belanja + gaji)</span><span style="color:#991B1B">− '+urFmt(c.keluarTotal + c.gaji)+'</span></div>'
+  + '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 2px;border-top:1px solid #F1F5F9"><span style="font-size:13px;font-weight:800">Baki akhir bulan</span><b style="font-size:14px">'+urFmt(c.bakiAkhir)+'</b></div>'
+  + (noBaki ? '<div style="font-size:11px;color:#B45309;margin-top:4px">⚠️ Baki awal belum key-in — Aliran Tunai & Kunci Kira-Kira tak lengkap. Key-in kat kotak atas, tekan Simpan.</div>' : '') + '</div>'
+  + '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
+  + '<div style="font-size:13px;font-weight:800;margin-bottom:6px">⚖️ C. Kunci Kira-Kira (ringkas)</div>'
+  + '<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0"><span>Duit kedai (Bank + Tunai, akhir bulan)</span><span>'+urFmt(c.bakiAkhir)+'</span></div>'
+  + '<div style="display:flex;justify-content:space-between;font-size:12px;color:#475569;padding:2px 0"><span>− Hutang supplier <span style="color:#94A3B8">('+c.hutangN+' invoice belum bayar)</span></span><span style="color:#991B1B">− '+urFmt(c.hutang)+'</span></div>'
+  + '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 2px;border-top:1px solid #F1F5F9"><span style="font-size:13px;font-weight:800">Duit kedai sebenar</span><b style="font-size:14px;color:'+(c.duitSebenar>=0?'#15803D':'#DC2626')+'">'+urFmt(c.duitSebenar)+'</b></div></div>';
+}
+function penyataSaveBaki(){ const m = urMonthVal(); const inp = document.getElementById('penyataBakiInput'); const v = Number(inp ? inp.value : 0) || 0; penyataBaki[m] = v; penyataBakiSave(); try{ showToast('Baki awal '+m+' disimpan — '+urFmt(v)); }catch(e){} penyataRender(); }
+function penyataUsePrev(){ const m = urMonthVal(); const pm = penyataPrevMonth(m); const c = penyataCalc(pm); const inp = document.getElementById('penyataBakiInput'); if(inp) inp.value = c.bakiAkhir.toFixed(2); try{ showToast('Baki akhir '+pm+' ('+urFmt(c.bakiAkhir)+') dimasukkan — tekan Simpan'); }catch(e){} }
+function penyataText(){
+  const m = urMonthVal(); const c = penyataCalc(m);
+  const order = ['stock','gaji','kwsp / socso','sewa','utilities','transport','baiki','lesen'];
+  const cats = Object.keys(c.byCat).sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); if(ia>=0&&ib>=0) return ia-ib; if(ia>=0) return -1; if(ib>=0) return 1; return a.localeCompare(b); });
+  let t = 'PENYATA KEDAI — '+m+'\n\nA. UNTUNG RUGI\nJualan: '+urFmt(c.sales)+'\nBelanja (dah bayar):\n';
+  cats.forEach(k=>{ t += '  '+penyataCatLabel(k)+': '+urFmt(c.byCat[k])+'\n'; });
+  t += 'Gaji pekerja: '+urFmt(c.gaji)+'\n'+(c.untung>=0?'Untung':'Rugi')+' Bersih: '+urFmt(c.untung)+'\nNota: Ambilan Peribadi '+urFmt(c.personalTotal)+' (tak ditolak)\n';
+  t += '\nB. ALIRAN TUNAI\nBaki awal: '+urFmt(c.bakiAwal)+'\n+ Masuk (jualan): '+urFmt(c.sales)+'\n- Keluar (belanja + gaji): '+urFmt(c.keluarTotal + c.gaji)+'\nBaki akhir: '+urFmt(c.bakiAkhir)+'\n';
+  t += '\nC. KUNCI KIRA-KIRA (ringkas)\nDuit kedai (Bank + Tunai): '+urFmt(c.bakiAkhir)+'\n- Hutang supplier ('+c.hutangN+' invoice belum bayar): '+urFmt(c.hutang)+'\nDuit kedai sebenar: '+urFmt(c.duitSebenar)+'\n';
+  return t;
+}
+async function penyataCopy(){
+  const t = penyataText();
+  try{ await navigator.clipboard.writeText(t); showToast('Penyata disalin — paste kat WhatsApp / nota'); return; }catch(e){}
+  try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('Penyata disalin — paste kat WhatsApp / nota'); }catch(e2){ alert(t); }
+}
+
 // ===== SALES LOYVERSE (V55) - tarik via Edge Function, simpan table loyverse_sales =====
 let urLoySales = [], urLoyMonth = '';
 try{ const _c=JSON.parse(localStorage.getItem('ik_ur_loysales')||'null'); if(_c){ urLoySales=_c.items||[]; urLoyMonth=_c.month||''; } }catch(e){}
@@ -3098,7 +3190,7 @@ async function urOpen(tab){
   document.getElementById('urModal').classList.add('open');
   urTab(tab||'ur');
   urSetStatus('⏳ Tarik Sales + Gaji dari database...');
-  try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); try{ await stokBayarPullCloud(); }catch(e){} urSetStatus('✅ Sales + Gaji + Bayar Balik dari database.'); }catch(e){ urSetStatus(''); }
+  try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); await urCloudPull('penyataBaki','baki'); try{ await stokBayarPullCloud(); }catch(e){} urSetStatus('✅ Sales + Gaji + Bayar Balik dari database.'); }catch(e){ urSetStatus(''); }
   urRender(); urRenderSales(); urRenderGaji();
 }
 try{
@@ -3106,8 +3198,8 @@ try{
   const _gb=document.getElementById('gajiBtn'); if(_gb) _gb.addEventListener('click', ()=>urOpen('gaji'));
   const _uBack=document.getElementById('urBack'); if(_uBack) _uBack.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
   const _uClose=document.getElementById('urClose'); if(_uClose) _uClose.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
-  ['ur','sales','gaji'].forEach(k=>{ const b=document.getElementById('urTabBtn-'+k); if(b) b.addEventListener('click', ()=>urTab(k)); });
-  const _mo=document.getElementById('urMonth'); if(_mo) _mo.addEventListener('change', ()=>{ urRender(); urRenderSales(); urRenderGaji(); });
+  ['ur','sales','gaji','penyata'].forEach(k=>{ const b=document.getElementById('urTabBtn-'+k); if(b) b.addEventListener('click', ()=>urTab(k)); });
+  const _mo=document.getElementById('urMonth'); if(_mo) _mo.addEventListener('change', ()=>{ urRender(); urRenderSales(); urRenderGaji(); try{ var _pp=document.getElementById('urPanel-penyata'); if(_pp && _pp.style.display!=='none') penyataRender(); }catch(e){} });
   const _sa=document.getElementById('urSalesAdd'); if(_sa) _sa.addEventListener('click', ()=>{
     const dt=document.getElementById('urSalesDate').value; const am=Number(document.getElementById('urSalesAmt').value||0); const nt=document.getElementById('urSalesNote').value||'Loyverse';
     if(!dt){ alert('Pilih tarikh dulu.'); return; }
