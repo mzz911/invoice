@@ -3314,7 +3314,7 @@ function urGajiEdit(id){
   document.getElementById('urGajiName').value=x.name||''; document.getElementById('urGajiNameNewRow').style.display='none';
   document.getElementById('urGajiType').value=x.type||'Gaji Tetap';
   if(/hari/i.test(x.type||'')||/jam/i.test(x.type||'')) document.getElementById('urGajiQty').value=(x.qty!=null?x.qty:'');
-  else document.getElementById('urGajiQty').value=(x.gross!=null?x.gross:x.amount);
+  else { var _br=urGajiBreak(x, String(x.date||'').slice(0,7)); document.getElementById('urGajiQty').value=(_br?_br.gross:(x.gross!=null?x.gross:x.amount)); }
   if(/jam/i.test(x.type||'')) document.getElementById('urGajiJamRate').value=(x.rate!=null?x.rate:'');
   urGajiOnType();
   document.getElementById('urGajiAdd').textContent='✓ Simpan Edit';
