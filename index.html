@@ -87,7 +87,7 @@ h1{margin:4px 0 2px;font-size:26px;color:#fff}.sub{color:rgba(255,255,255,.85);f
 .swipeWrap{position:relative;overflow:hidden;border-radius:16px;margin:8px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .swipeDel{position:absolute;top:0;right:0;bottom:0;width:84px;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;cursor:pointer;z-index:1;border:0;padding:0;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .swipeInner{position:relative;z-index:2;margin:0 !important;transition:transform .2s ease;touch-action:pan-y;background:#fff;will-change:transform}
-.thumb{width:48px;height:48px;border-radius:12px;background:#EEF0F5;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:default;font-size:18px}
+.thumb{width:48px;height:48px;border-radius:12px;background:#EEF0F5;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:default;font-size:18px} .tickzone{width:48px;height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:-8px;cursor:pointer}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .meta{flex:1;min-width:0;font-size:12px;line-height:1.35}.meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:1.3}
 .right{text-align:right;flex-shrink:0;font-size:12px;line-height:1.35}.price{font-weight:800;font-size:15px;line-height:1.3}
@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -1024,13 +1024,13 @@ function render(){
     const _noteTxt = x.isStokKedai ? String(x.note||'').replace(/^Ambil Stok Kedai - Loyverse\s*-?\s*/,'').trim() : (x.note||'');
     const _stokItemsTxt = (x.isStokKedai && x.selfItems && x.selfItems.length) ? x.selfItems.slice(0,3).map(s=>Number(s.qty||0)+' x '+(s.name||'')).join(' • ') + (x.selfItems.length>3 ? ' +'+(x.selfItems.length-3)+' lagi' : '') : '';
     const splitTxt = x.payMethod==='Split Payment' && x.split ? 'Split: '+Object.entries(x.split).filter(([k,v])=>v>0).map(([k,v])=>`${k.replace('Bank Transfer','Bank').replace('QR / E-Wallet','QR')} ${Number(v)}`).join(' • ') : '';
-    cc.innerHTML=`${x.isStokKedai?'':`<input type="checkbox" ${selected.has(x.id)?'checked':''} style="width:22px;height:22px;margin-top:2px">`}
+    cc.innerHTML=`${x.isStokKedai?'':`<label class="tickzone"><input type="checkbox" ${selected.has(x.id)?'checked':''} style="width:30px;height:30px;margin:0;accent-color:#7C3AED"></label>`}
     ${x.isStokKedai?'':`<div class="thumb" data-thumb>${x.img?supaImgTag(x.img):'📷'}</div>`}
     <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${(x.isStokKedai&&x.stokTujuan==='peribadi'&&x.stokNama)?`<div style="font-size:11px;color:#9D174D;font-weight:700">👤 Ambil: ${String(x.stokNama).replace(/</g,'&lt;')}</div>`:''}${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${(x.isSelfBilled && !x.isStokKedai)?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${_noteTxt?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${_noteTxt}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${(x.payMethod && !x.isStokKedai)?payPillHTML(x.payMethod):''}</div>
     <div class="right"><div class="price">${fmt(signedPrice(x))}</div>${x.isStokKedai?(x.stokTujuan==='peribadi'?'<span class="pill" style="background:#FCE7F3;color:#9D174D;border:1px solid #FBCFE8">🏠 NOTA • Ambil Peribadi</span>':'<span class="pill" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A">📝 NOTA • Ambil Stok</span>'):'<span class="pill '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'Dah Bayar':'Belum Bayar')+'</span>'}${(!x.paid&&x.onHold)?`<div><span class="pill hold">🚨 URGENT</span></div><div style="font-size:11px;font-weight:700;color:#92400E">${x.holdId||''}</div>`:''}${x.paid&&x.pv?`<div><span class="pill pv">${x.pv}</span></div><div style="font-size:11px;color:#666">Bayar: ${fmtDate(x.payDate)}</div>`:''}${x.paymentImg?`<div>🧾</div>`:''}</div>`;
+    const _tz=cc.querySelector('.tickzone'); if(_tz) _tz.onclick=e=>{ e.stopPropagation(); };
     const _cbx=cc.querySelector('input'); if(_cbx) _cbx.onchange=e=>{ if(e.target.checked){ if(!ikCanTick(x)){ e.target.checked=false; try{ showToast('Tick supplier sama je — dah tick '+(ikSelSupplier()||'')); }catch(err){} return; } selected.add(x.id); } else selected.delete(x.id); render(); };
-     // Thumb single -> Detail Invoice macam tekan card, bukan viewer - flow macam Detail PV
-    let suppressClick=false; cc.onclick=e=>{ if(e.target.tagName==='INPUT')return; if(suppressClick){ suppressClick=false; return; } if(cc.dataset.open==='1'){ closeSwipe(); return; } openDetail(x.id); };
+    let suppressClick=false; cc.onclick=e=>{ if(e.target.tagName==='INPUT'||e.target.closest('.tickzone'))return; if(suppressClick){ suppressClick=false; return; } if(cc.dataset.open==='1'){ closeSwipe(); return; } openDetail(x.id); };
     // Swipe kiri - Belum Bayar: Delete. Dah Bayar tanpa PV: Batal Bayar (sama macam tab Dah Bayar)
     let delDone=false; function _untickThis(){ if(!selected.has(x.id)) return false; selected.delete(x.id); const _y=window.scrollY||0; try{ showToast('Tick dibuang \u2014 '+(x.name||'')+' \u2022 '+(x.inv||'')); }catch(e){} try{ render(); }catch(e){} try{ window.scrollTo(0,_y); }catch(e){} return true; } function doDel(){ if(selected.has(x.id)){ _untickThis(); return; } if(delDone) return; if(_isPaidSingle){ if(!confirm('Batal bayar '+x.name+' - '+x.inv+'?\n\nInvoice ni akan jadi Belum Bayar.')) return; delDone=true; x.paid=false; x.pv=''; x.payDate=''; x.payMethod=''; x.paymentImg=''; x.paymentPdf=''; x.split=null; save(); render(); showToast('Bayar dibatalkan - '+x.inv+' jadi Belum Bayar'); return; } if(!confirm('Padam invoice ni?\n\n'+x.name+' - '+(x.inv||'')+' - '+fmt(signedPrice(x))+'\n\nInvoice ni akan DIPADAM TERUS dan tak boleh undo.')) return; delDone=true; try{ deleteInvoiceMedia(x); }catch(e){} try{ supaMarkDeleted(x.id); supaDeleteInvoice(x.id); }catch(e){} invoices=invoices.filter(y=>y.id!==x.id); selected.delete(x.id); save(); render(); showToast('Invoice dipadam'); }
     del.addEventListener('click', e=>{ e.stopPropagation(); doDel(); });
