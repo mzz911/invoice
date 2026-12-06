@@ -456,11 +456,14 @@ window.supaDoLogin = async function(){
 <div id="urPanel-gaji" style="display:none">
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Gaji Pekerja</div>
-<div style="display:flex;gap:6px;margin-bottom:6px"><input type="date" id="urGajiDate" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input id="urGajiName" placeholder="Nama pekerja" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><input type="month" id="urGajiMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input id="urGajiName" list="urGajiNameList" placeholder="Nama pekerja" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
 <div style="display:flex;gap:6px;margin-bottom:8px"><input type="number" id="urGajiAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><select id="urGajiType" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div>
 <button class="btn btn-green" id="urGajiAdd" style="width:100%;padding:10px">+ Tambah Gaji</button>
 <div style="font-size:11px;color:#6B7280;margin-top:6px">Rekod ringkas untuk untung rugi je. Kira KWSP / SOCSO / EIS / payslip buat kat app payroll.</div>
 </div>
+<div style="display:flex;gap:6px;margin-bottom:8px"><select id="urGajiFilter" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="">Semua pekerja</option></select></div>
+<div id="urGajiTotal" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px"></div>
+<datalist id="urGajiNameList"></datalist>
 <div id="urGajiList"></div>
 </div>
 
@@ -2966,6 +2969,7 @@ let urSales = [], urGaji = [];
 try{ urSales = JSON.parse(localStorage.getItem('ik_ur_sales')||'[]'); }catch(e){ urSales=[]; }
   let penyataBaki = {}; try{ penyataBaki = JSON.parse(localStorage.getItem('ik_penyata_baki')||'{}')||{}; }catch(e){ penyataBaki={}; }
 try{ urGaji = JSON.parse(localStorage.getItem('ik_ur_gaji')||'[]'); }catch(e){ urGaji=[]; }
+  let urGajiFilter = '';
 let urLocalAt = {sales:0, gaji:0};
 try{ const _m = JSON.parse(localStorage.getItem('ik_ur_meta')||'{}'); urLocalAt = {sales:Number(_m.sales||0), gaji:Number(_m.gaji||0)}; }catch(e){}
 function urSaveLocal(){ try{ localStorage.setItem('ik_ur_sales', JSON.stringify(urSales)); localStorage.setItem('ik_ur_gaji', JSON.stringify(urGaji)); localStorage.setItem('ik_ur_meta', JSON.stringify(urLocalAt)); }catch(e){} }
@@ -3179,9 +3183,14 @@ function urRenderSales(){ try{ urLoyRender(); }catch(e){}
 function urRenderGaji(){
   const el=document.getElementById('urGajiList'); if(!el) return;
   const m = urMonthVal();
-  const list = urGaji.filter(x=>urInMonth(x.date,m)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">Belum ada gaji bulan ni.</div>'; return; }
-  el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(x.date||'')+' • '+urEsc(x.type||'Gaji Tetap')+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-gaji="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
+  const _names=[...new Set(urGaji.map(x=>(x.name||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  const _dl=document.getElementById('urGajiNameList'); if(_dl) _dl.innerHTML=_names.map(n=>'<option value="'+urEsc(n)+'">').join('');
+  const _fs=document.getElementById('urGajiFilter'); if(_fs){ const _cur=urGajiFilter; _fs.innerHTML='<option value="">Semua pekerja</option>'+_names.map(n=>'<option value="'+urEsc(n)+'">'+urEsc(n)+'</option>').join(''); _fs.value=_cur; _fs.onchange=()=>{ urGajiFilter=_fs.value; urRenderGaji(); }; }
+  const _gm=document.getElementById('urGajiMonth'); if(_gm && !_gm.value) _gm.value=m;
+  const list = urGaji.filter(x=>urInMonth(x.date,m) && (!urGajiFilter || (x.name||'')===urGajiFilter)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || String(a.name||'').localeCompare(String(b.name||'')));
+  const _tot=document.getElementById('urGajiTotal'); if(_tot) _tot.innerHTML='<b>Total '+(urGajiFilter?urEsc(urGajiFilter)+' • ':'')+m+':</b> '+urFmt(list.reduce((s,x)=>s+Number(x.amount||0),0))+' <span style="color:#6B7280">('+list.length+' rekod)</span>';
+  if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">'+(urGajiFilter?'Tiada rekod untuk '+urEsc(urGajiFilter)+' bulan ni.':'Belum ada gaji bulan ni.')+'</div>'; return; }
+  el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(String(x.date||'').slice(0,7))+' • '+urEsc(x.type||'Gaji Tetap')+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-gaji="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
   el.querySelectorAll('[data-ur-del-gaji]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam rekod gaji ni?')) return; urGaji = urGaji.filter(x=>String(x.id)!==b.getAttribute('data-ur-del-gaji')); urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji'); urRenderGaji(); urRender(); }; });
 }
 async function urOpen(tab){
@@ -3211,8 +3220,8 @@ try{
     urRenderSales(); urRender();
   });
   const _ga=document.getElementById('urGajiAdd'); if(_ga) _ga.addEventListener('click', ()=>{
-    const dt=document.getElementById('urGajiDate').value; const nm=document.getElementById('urGajiName').value.trim(); const am=Number(document.getElementById('urGajiAmt').value||0); const tp=document.getElementById('urGajiType').value||'Gaji Tetap';
-    if(!dt){ alert('Pilih tarikh dulu.'); return; }
+    const _gmV=document.getElementById('urGajiMonth').value; const dt=_gmV?_gmV+'-01':''; const nm=document.getElementById('urGajiName').value.trim(); const am=Number(document.getElementById('urGajiAmt').value||0); const tp=document.getElementById('urGajiType').value||'Gaji Tetap';
+    if(!dt){ alert('Pilih bulan dulu.'); return; }
     if(!nm){ alert('Isi nama pekerja dulu.'); return; }
     if(!(am>0)){ alert('Isi jumlah gaji (RM).'); return; }
     urGaji.push({id:Date.now()+''+Math.floor(Math.random()*1000), date:dt, name:nm, amount:am, type:tp});
