@@ -1,4 +1,4 @@
-<html lang="ms"><head><style>
+<html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -237,12 +237,12 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
 
-<div id="syncBar" class="sync-pending" onclick="try{window.__ikForceSync&amp;&amp;window.__ikForceSync()}catch(e){alert('Sync: '+e)}"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — tekan untuk sync</span><span class="syncTime" id="syncTime"></span></div>
+<div id="syncBar" class="sync-pending" onclick="try{window.__ikForceSync&amp;&amp;window.__ikForceSync()}catch(e){alert('Sync: '+e)}" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
 <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
@@ -3546,14 +3546,19 @@ function stokHutangHTML(){
   const dropNames = [...new Set(['semua','kedai', ...names])];
   const dropHTML = '<select data-stok-nama-dropdown style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:14px;font-weight:700;background:#fff;margin:8px 0 6px">'
     + dropNames.map(n=>'<option value="'+encodeURIComponent(n)+'"'+(n===_nf?' selected':'')+'>'+stokEsc(n)+'</option>').join('') + '</select>';
-  const selRow = (_nf==='semua' ? dropNames.filter(function(n){return n!=='semua';}) : [_nf]).map(function(n){ var _f=stokAmbilFig(n,m); if(_nf==='semua' && !(_f.tot>0 || _f.bayar>0)) return ''; return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800">'+stokEsc(n)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(_f.tot)+' • Bayar '+fmt(_f.bayar)+' • Total '+fmt(_f.baki)+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px;color:'+(_f.baki>0?'#991B1B':'#166534')+'">Total '+fmt(_f.baki)+'</b>'+(n!=='kedai' && _f.baki>0?'<button class="btn btn-green" data-stok-bayar-filter="'+encodeURIComponent(n)+'" style="padding:6px 10px;font-size:12px">💰 Bayar</button>':'')+'</div></div>'; }).join('');
-  const pays = stokBayar.filter(p=>p.month===m).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  // V78 flow baru: semua = 2 kad ringkasan je, takde senarai nama. Pilih nama = 1 kad orang tu je + senarai bawah auto tapis.
+  const kedaiF = stokAmbilFig('kedai', m);
+  const selRow = (_nf==='semua' ? '' : (function(){ var _f=stokAmbilFig(_nf,m); return '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;margin-top:2px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:15px;font-weight:800">'+(_nf==='kedai'?'🏪 kedai':'👤 '+stokEsc(_nf))+'</div>'+(_nf!=='kedai' && _f.baki>0?'<button class="btn btn-green" data-stok-bayar-filter="'+encodeURIComponent(_nf)+'" style="padding:7px 12px;font-size:12px">💰 Bayar</button>':'')+'</div><div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1;background:#fff;border-radius:10px;padding:8px;text-align:center"><div style="font-size:10px;color:#6B7280">AMBIL</div><div style="font-size:14px;font-weight:800">'+fmt(_f.tot)+'</div></div><div style="flex:1;background:#fff;border-radius:10px;padding:8px;text-align:center"><div style="font-size:10px;color:#6B7280">DAH BAYAR</div><div style="font-size:14px;font-weight:800;color:#166534">'+fmt(_f.bayar)+'</div></div><div style="flex:1;background:#fff;border-radius:10px;padding:8px;text-align:center"><div style="font-size:10px;color:#6B7280">BAKI</div><div style="font-size:14px;font-weight:800;color:'+(_f.baki>0?'#991B1B':'#166534')+'">'+fmt(_f.baki)+'</div></div></div><div style="font-size:11px;color:#6B7280;margin-top:8px">Senarai bawah dah tapis untuk '+stokEsc(_nf)+' je.</div></div>'; })());
+  const pays = stokBayar.filter(p=>p.month===m && (_nf==='semua' ? false : p.nama===_nf)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))); // V78: bayaran tunjuk bila pilih nama je
   const payRows = pays.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9"><div style="font-size:12px">'+fmtDate(p.date)+' • <b>'+stokEsc(p.nama)+'</b> bayar balik</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px">'+fmt(Number(p.amount||0))+'</b><button class="btn btn-light" data-stok-del-bayar="'+p.id+'" style="padding:4px 8px;font-size:12px">✕</button></div></div>').join('');
   return '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:12px;margin-bottom:10px">'
     + '<div style="font-weight:800;font-size:14px">💰 Ambil Stok — '+m+'</div>'
-    + '<div style="font-size:11px;color:#6B7280;margin:2px 0 8px">Peribadi: Ambil '+fmt(totAmbil)+' • Dah Bayar '+fmt(totBayar)+' • Total '+fmt(totAmbil-totBayar)+' — baki je yang jadi Ambilan Pemilik.</div>'
+    + '<div style="display:flex;gap:8px;margin:10px 0 4px"><div style="flex:1;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;color:#92400E">🏪 KEDAI • INFO SAHAJA</div><div style="font-size:17px;font-weight:800;margin-top:2px">'+fmt(kedaiF.tot)+'</div><div style="font-size:10px;color:#92400E">Dah kira dalam invoice supplier</div></div><div style="flex:1;background:#FCE7F3;border:1px solid #FBCFE8;border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;color:#9D174D">👤 PERIBADI • BAKI HUTANG</div><div style="font-size:17px;font-weight:800;margin-top:2px;color:'+((totAmbil-totBayar)>0?'#991B1B':'#166534')+'">'+fmt(totAmbil-totBayar)+'</div><div style="font-size:10px;color:#9D174D">Ambil '+fmt(totAmbil)+' • Dah bayar '+fmt(totBayar)+'</div></div></div>'
+    + '<div style="font-size:11px;color:#6B7280;margin:2px 0 6px">Baki peribadi je yang jadi Ambilan Pemilik.</div>'
+    + '<div style="font-size:12px;font-weight:800;margin-top:6px">Tengok siapa:</div>'
     + dropHTML + selRow
-    + (payRows ? '<div style="font-size:12px;font-weight:800;margin-top:10px">Bayaran bulan ni:</div>' + payRows : '')
+    + (_nf==='semua' ? '<div style="font-size:11px;color:#6B7280;margin-top:2px">Pilih nama kat atas untuk tengok baki dia. Senarai bawah tunjuk semua.</div>' : '')
+    + (payRows ? '<div style="font-size:12px;font-weight:800;margin-top:10px">Bayaran '+stokEsc(_nf)+' bulan ni:</div>' + payRows : '')
     + '</div>';
 }
 function stokAmbilFig(nama, m){
