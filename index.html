@@ -348,7 +348,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -458,7 +458,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Gaji Pekerja</div>
 <div style="display:flex;gap:6px;margin-bottom:6px"><input type="month" id="urGajiMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input id="urGajiName" list="urGajiNameList" placeholder="Nama pekerja" oninput="urGajiPreview()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
 <div style="display:flex;gap:6px;margin-bottom:6px"><select id="urGajiType" onchange="urGajiOnType()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select><input type="number" id="urGajiQty" inputmode="decimal" step="0.01" min="0" placeholder="Gaji Kasar (RM)" oninput="urGajiPreview()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div><div id="urGajiJamRow" style="display:none;margin-bottom:6px"><input type="number" id="urGajiJamRate" inputmode="decimal" step="0.01" min="0" placeholder="Kadar RM / jam" oninput="urGajiPreview()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div><div id="urGajiPreview" style="margin-bottom:6px"></div><div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn btn-green" id="urGajiAdd" style="flex:1;padding:10px">+ Tambah Gaji</button><button class="btn btn-light" id="urGajiCancel" onclick="urGajiCancelEdit()" style="display:none;padding:10px">Batal</button></div>
-<div style="font-size:11px;color:#6B7280;margin-top:6px">Gaji Tetap: masuk Gaji Kasar. Ikut Hari: masuk Hari je (RM 68 sehari). Ikut Jam: masuk Jam je — freelance, tiada KWSP / SOCSO / EIS. Tap rekod kat bawah untuk edit, swipe kiri untuk padam.</div>
+<div style="font-size:11px;color:#6B7280;margin-top:6px">Gaji Tetap: masuk Gaji Kasar. Ikut Hari: masuk Hari je (RM 68 sehari). Ikut Jam: masuk Jam je — freelance, tiada KWSP / SOCSO / EIS. Tap rekod kat bawah untuk tengok slip gaji, swipe kiri untuk padam.</div>
 </div>
 <div style="display:flex;gap:6px;margin-bottom:8px"><select id="urGajiFilter" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="">Semua pekerja</option></select></div>
 <div id="urGajiTotal" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px"></div>
@@ -468,6 +468,7 @@ window.supaDoLogin = async function(){
 
 </div></div>
 
+<div id="urGajiSlipModal" onclick="if(event.target===this) urGajiSlipClose()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto"><div style="background:#fff;border-radius:14px;width:100%;max-width:420px;padding:16px;margin-top:20px"><div id="urGajiSlipBody"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-green" id="urGajiSlipEditBtn" style="flex:1;padding:11px">✏️ Edit</button><button class="btn btn-light" onclick="urGajiSlipClose()" style="flex:1;padding:11px">Tutup</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 let invoices = JSON.parse(localStorage.getItem('ik_invoices')||'[]');
@@ -3305,7 +3306,53 @@ function urGajiSwipeClose(id){ var el=document.querySelector('[data-ur-gaji-row=
 function urGajiSwipeStart(e,id){ var x=e.touches?e.touches[0].clientX:e.clientX; urGajiSwipe.id=id; urGajiSwipe.startX=x; urGajiSwipe.curX=x; urGajiSwipe.moved=false; if(urGajiSwipe.open&&urGajiSwipe.open!==id) urGajiSwipeClose(urGajiSwipe.open); }
 function urGajiSwipeMove(e,id){ if(urGajiSwipe.id!==id) return; var x=e.touches?e.touches[0].clientX:e.clientX; var dx=x-urGajiSwipe.startX; if(Math.abs(dx)>6) urGajiSwipe.moved=true; if(dx>0) dx=0; if(dx<-88) dx=-88; urGajiSwipe.curX=x; var el=document.querySelector('[data-ur-gaji-row="'+id+'"]'); if(el) el.style.transform=dx?'translateX('+dx+'px)':''; if(e.cancelable&&Math.abs(dx)>10&&e.touches) e.preventDefault(); }
 function urGajiSwipeEnd(id){ if(urGajiSwipe.id!==id) return; var dx=urGajiSwipe.curX-urGajiSwipe.startX; var el=document.querySelector('[data-ur-gaji-row="'+id+'"]'); if(dx<-44){ if(el) el.style.transform='translateX(-88px)'; urGajiSwipe.open=id; } else { if(el) el.style.transform=''; if(urGajiSwipe.open===id) urGajiSwipe.open=null; } urGajiSwipe.id=null; }
-function urGajiTap(id){ if(urGajiSwipe.moved){ urGajiSwipe.moved=false; return; } if(urGajiSwipe.open===id){ urGajiSwipeClose(id); return; } urGajiEdit(id); }
+function urGajiTap(id){ if(urGajiSwipe.moved){ urGajiSwipe.moved=false; return; } if(urGajiSwipe.open===id){ urGajiSwipeClose(id); return; } urGajiSlip(id); }
+function urGajiMonthLabel(mStr){
+  var mn=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  var y=String(mStr||'').slice(0,4), mo=Number(String(mStr||'').slice(5,7));
+  return (mn[mo-1]||'')+' '+y;
+}
+function urGajiSlip(id){
+  var x=urGaji.find(function(z){return String(z.id)===String(id);}); if(!x) return;
+  var m=String(x.date||'').slice(0,7);
+  var b=urGajiBreak(x,m);
+  var qtyTxt='';
+  if(/hari/i.test(x.type||'')) qtyTxt = (x.qty!=null?x.qty:'—')+' hari × '+urFmt(x.rate!=null?x.rate:68);
+  else if(/jam/i.test(x.type||'')) qtyTxt = (x.qty!=null?x.qty:'—')+' jam × '+urFmt(x.rate!=null?x.rate:0);
+  else qtyTxt='Gaji Tetap';
+  var rows='';
+  if(/jam/i.test(x.type||'')){
+    rows = '<div style="display:flex;justify-content:space-between;padding:7px 0"><span>Gaji Kasar</span><b>'+urFmt(b?b.gross:Number(x.amount||0))+'</b></div>'
+      + '<div style="font-size:11px;color:#6B7280;padding:6px 0">Freelance — tiada KWSP / SOCSO / EIS.</div>'
+      + '<div style="display:flex;justify-content:space-between;padding:9px 0;border-top:1px dashed #E5E7EB"><span style="font-weight:700">Gaji Bersih</span><b style="font-size:16px">'+urFmt(Number(x.amount||0))+'</b></div>';
+  } else if(b){
+    rows = '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #E5E7EB"><span>Gaji Kasar</span><b>'+urFmt(b.gross)+'</b></div>'
+      + '<div style="font-size:11px;color:#6B7280;margin-top:8px">TOLAK — CARUMAN PEKERJA</div>'
+      + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>KWSP (pekerja)</span><span>− '+urFmt(b.c.kwsp)+'</span></div>'
+      + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>SOCSO (pekerja)</span><span>− '+urFmt(b.c.socso)+'</span></div>'
+      + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #E5E7EB"><span>EIS (pekerja)</span><span>− '+urFmt(b.c.eis)+'</span></div>'
+      + '<div style="display:flex;justify-content:space-between;padding:9px 0"><span style="font-weight:700">Gaji Bersih</span><b style="font-size:16px">'+urFmt(Number(x.amount||0))+'</b></div>'
+      + '<div style="font-size:11px;color:#6B7280;margin-top:6px">CARUMAN MAJIKAN (kedai tanggung)</div>'
+      + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>KWSP (majikan)</span><span>'+urFmt(b.c.kwspEmp)+'</span></div>'
+      + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>SOCSO (majikan)</span><span>'+urFmt(b.c.socsoEmp)+'</span></div>'
+      + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>EIS (majikan)</span><span>'+urFmt(b.c.eisEmp)+'</span></div>'
+      + (b.c.skbbk?'<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Lindung SKBBK (majikan)</span><span>'+urFmt(b.c.skbbk)+'</span></div>':'')
+      + '<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #E5E7EB"><span style="font-weight:700">Jumlah Kos Majikan</span><b>'+urFmt(b.gross + b.c.kwspEmp + b.c.socsoEmp + b.c.eisEmp + (b.c.skbbk||0))+'</b></div>';
+  } else {
+    rows = '<div style="display:flex;justify-content:space-between;padding:7px 0"><span>Gaji Kasar</span><b>—</b></div>'
+      + '<div style="font-size:11px;color:#6B7280;padding:6px 0">Pecahan caruman tak dapat dikira — nama ni takde dalam senarai pekerja.</div>'
+      + '<div style="display:flex;justify-content:space-between;padding:9px 0;border-top:1px dashed #E5E7EB"><span style="font-weight:700">Gaji Bersih</span><b style="font-size:16px">'+urFmt(Number(x.amount||0))+'</b></div>';
+  }
+  document.getElementById('urGajiSlipBody').innerHTML =
+    '<div style="text-align:center;margin-bottom:10px"><div style="font-size:15px;font-weight:800">SLIP GAJI</div><div style="font-size:12px;color:#6B7280">Bulan '+urEsc(urGajiMonthLabel(m))+'</div></div>'
+    + '<div style="font-size:14px;font-weight:700">'+urEsc(x.name||'')+'</div>'
+    + '<div style="font-size:12px;color:#6B7280;margin-bottom:10px">'+urEsc(x.type||'Gaji Tetap')+' • '+urEsc(qtyTxt)+'</div>'
+    + rows;
+  var eb=document.getElementById('urGajiSlipEditBtn');
+  eb.onclick=function(){ urGajiSlipClose(); urGajiEdit(id); var f=document.getElementById('urGajiMonth'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'start'}); };
+  var md=document.getElementById('urGajiSlipModal'); md.style.display='flex';
+}
+function urGajiSlipClose(){ var md=document.getElementById('urGajiSlipModal'); if(md) md.style.display='none'; }
 function urGajiDel(id){ if(!confirm('Padam rekod gaji ni?')) return; urGaji=urGaji.filter(function(x){return String(x.id)!==String(id);}); urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji'); urRenderGaji(); urRender(); }
 /*URPAY-END */
 
