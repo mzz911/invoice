@@ -456,10 +456,9 @@ window.supaDoLogin = async function(){
 <div id="urPanel-gaji" style="display:none">
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Gaji Pekerja</div>
-<div style="display:flex;gap:6px;margin-bottom:6px"><input type="month" id="urGajiMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input id="urGajiName" list="urGajiNameList" placeholder="Nama pekerja" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
-<div style="display:flex;gap:6px;margin-bottom:8px"><input type="number" id="urGajiAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><select id="urGajiType" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div>
-<button class="btn btn-green" id="urGajiAdd" style="width:100%;padding:10px">+ Tambah Gaji</button>
-<div style="font-size:11px;color:#6B7280;margin-top:6px">Kira KWSP / SOCSO / EIS auto ikut calculation app payroll — dari Gaji Bersih ni dia cari balik Gaji Kasar + pecahan majikan/pekerja. Payslip penuh buat kat app payroll.</div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><input type="month" id="urGajiMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input id="urGajiName" list="urGajiNameList" placeholder="Nama pekerja" oninput="urGajiPreview()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><select id="urGajiType" onchange="urGajiOnType()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select><input type="number" id="urGajiQty" inputmode="decimal" step="0.01" min="0" placeholder="Gaji Kasar (RM)" oninput="urGajiPreview()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div><div id="urGajiJamRow" style="display:none;margin-bottom:6px"><input type="number" id="urGajiJamRate" inputmode="decimal" step="0.01" min="0" placeholder="Kadar RM / jam" oninput="urGajiPreview()" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div><div id="urGajiPreview" style="margin-bottom:6px"></div><div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn btn-green" id="urGajiAdd" style="flex:1;padding:10px">+ Tambah Gaji</button><button class="btn btn-light" id="urGajiCancel" onclick="urGajiCancelEdit()" style="display:none;padding:10px">Batal</button></div>
+<div style="font-size:11px;color:#6B7280;margin-top:6px">Gaji Tetap: masuk Gaji Kasar. Ikut Hari: masuk Hari je (RM 68 sehari). Ikut Jam: masuk Jam je — freelance, tiada KWSP / SOCSO / EIS. Tap rekod kat bawah untuk edit, swipe kiri untuk padam.</div>
 </div>
 <div style="display:flex;gap:6px;margin-bottom:8px"><select id="urGajiFilter" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="">Semua pekerja</option></select></div>
 <div id="urGajiTotal" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px"></div>
@@ -3214,7 +3213,11 @@ function urIsLindungActive(m,y){ if(!y) return true; y=urPayNum(y); m=urPayNum(m
 function urCalcAll(gross,emp,opts){var effAge=emp.ageGroup; if(emp.ic){ var g=urPayAgeGroupFromIC(emp.ic,opts.month,opts.year); if(g) effAge=g; } var k=opts.kwsp?urCalcKwsp(gross,effAge,emp.citizenship,emp.kwspEmployeeRate||11):{emp:0,employer:0,cat:urPayKwspCat(effAge,emp.citizenship)}; var lindungActive = opts.lindungActive===undefined?true:opts.lindungActive; var lindungWant = opts.lindung===undefined?true:opts.lindung; var lindungOptIn = opts.lindungOptIn===undefined?(emp.lindung!==false):opts.lindungOptIn; var s=opts.socso?urCalcSocso(gross,effAge,lindungActive,lindungWant&&lindungOptIn):{emp:0,employer:0,skbbk:0,keilatan:0}; var e=opts.eis?urCalcEis(gross,effAge):{emp:0,employer:0}; return {kwsp:k.emp,kwspEmp:k.employer,socso:s.emp,socsoEmp:s.employer,skbbk:s.skbbk,keilatan:s.keilatan||0,eis:e.emp,eisEmp:e.employer,cat:k.cat};}
 function urPayEmpMatch(nm){var n=String(nm||'').trim().toUpperCase(); if(!n) return null; var f=urPayEmps.find(function(e){return e.name.toUpperCase().indexOf(n)>=0;}); if(f) return f; f=urPayEmps.find(function(e){return e.name.toUpperCase().split(/\s+/).indexOf(n)>=0;}); return f||null;}
 function urGajiBreak(x, mStr){
-  if(/jam/i.test(x.type||'')) return null;
+  if(/jam/i.test(x.type||'')){
+    if(x.gross!=null) return {gross:Number(x.gross||0), c:{kwsp:0,socso:0,eis:0,kwspEmp:0,socsoEmp:0,eisEmp:0,skbbk:0,keilatan:0}, net:Number(x.amount||0)};
+    return null;
+  }
+  if(x.gross!=null && x.kwspEmp!=null) return {gross:Number(x.gross||0), c:{kwsp:Number(x.kwsp||0),socso:Number(x.socso||0),eis:Number(x.eis||0),kwspEmp:Number(x.kwspEmp||0),socsoEmp:Number(x.socsoEmp||0),eisEmp:Number(x.eisEmp||0),skbbk:Number(x.skbbk||0),keilatan:0}, net:Number(x.amount||0)};
   var emp=urPayEmpMatch(x.name||''); if(!emp) return null;
   var net=Number(x.amount||0); if(!(net>0)) return null;
   var y=Number(String(mStr||'').slice(0,4))||new Date().getFullYear();
@@ -3232,6 +3235,78 @@ function urGajiBreak(x, mStr){
   }
   return best;
 }
+var urGajiEditId=null, urGajiEditOrigType=null, urGajiSwipe={id:null,startX:0,curX:0,open:null,moved:false};
+function urGajiRateFor(name, type){
+  var emp=urPayEmpMatch(name||'');
+  if(/hari/i.test(type||'')) return (emp && emp.payType==='hari' && emp.defaultRate) ? emp.defaultRate : 68;
+  if(/jam/i.test(type||'')){ var r=Number(localStorage.getItem('urGajiJamRate')||0); return r>0?r:0; }
+  return 0;
+}
+function urGajiCalcForm(){
+  var nm=document.getElementById('urGajiName').value.trim();
+  var tp=document.getElementById('urGajiType').value||'Gaji Tetap';
+  var q=Number(document.getElementById('urGajiQty').value||0);
+  var emp=urPayEmpMatch(nm);
+  var m=document.getElementById('urGajiMonth').value || urMonthVal();
+  var y=Number(String(m).slice(0,4)), mo=Number(String(m).slice(5,7));
+  if(/jam/i.test(tp)){
+    var rate=Number(document.getElementById('urGajiJamRate').value||0);
+    var gross=q*rate;
+    return {gross:gross, net:gross, c:{kwsp:0,socso:0,eis:0,kwspEmp:0,socsoEmp:0,eisEmp:0,skbbk:0,keilatan:0}, rate:rate, qty:q};
+  }
+  var rate, gross;
+  if(/hari/i.test(tp)){ rate=urGajiRateFor(nm,tp); gross=q*rate; }
+  else { rate=q; gross=q; }
+  var c=urCalcAll(gross, emp||{ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,ic:'',lindung:true}, {kwsp:true,socso:true,eis:true,lindung:true,lindungActive:urIsLindungActive(mo,y),lindungOptIn:emp?emp.lindung!==false:true,month:mo,year:y});
+  return {gross:gross, net:Math.max(0, gross-(c.kwsp+c.socso+c.eis)), c:c, rate:rate, qty:q};
+}
+function urGajiOnType(){
+  var tp=document.getElementById('urGajiType').value||'Gaji Tetap';
+  var q=document.getElementById('urGajiQty');
+  var jr=document.getElementById('urGajiJamRow');
+  if(/hari/i.test(tp)){ q.placeholder='Hari (cth 26)'; jr.style.display='none'; }
+  else if(/jam/i.test(tp)){ q.placeholder='Jam (cth 8)'; jr.style.display='block'; var r=urGajiRateFor(document.getElementById('urGajiName').value, tp); if(r>0 && !document.getElementById('urGajiJamRate').value) document.getElementById('urGajiJamRate').value=r; }
+  else { q.placeholder='Gaji Kasar (RM)'; jr.style.display='none'; }
+  if(urGajiEditId && urGajiEditOrigType && tp!==urGajiEditOrigType){ q.value=''; }
+  urGajiPreview();
+}
+function urGajiPreview(){
+  var el=document.getElementById('urGajiPreview'); if(!el) return;
+  var tp=document.getElementById('urGajiType').value||'Gaji Tetap';
+  var q=Number(document.getElementById('urGajiQty').value||0);
+  if(!(q>0)){ el.innerHTML=''; return; }
+  var r=urGajiCalcForm();
+  if(/jam/i.test(tp)){ el.innerHTML='<div style="font-size:12px;color:#137333">Kasar: '+urFmt(r.gross)+' • Freelance — tiada KWSP / SOCSO / EIS. Bersih = '+urFmt(r.net)+'</div>'; return; }
+  var rateTxt = /hari/i.test(tp) ? (' • '+q+' hari × '+urFmt(r.rate)) : '';
+  el.innerHTML='<div style="font-size:12px;color:#137333">Kasar: '+urFmt(r.gross)+rateTxt+' • Caruman majikan '+urFmt(r.c.kwspEmp+r.c.socsoEmp+r.c.eisEmp)+' • Bersih: '+urFmt(r.net)+'</div>';
+}
+function urGajiEdit(id){
+  var x=urGaji.find(function(z){return String(z.id)===String(id);}); if(!x) return;
+  urGajiEditId=x.id; urGajiEditOrigType=x.type||'Gaji Tetap';
+  document.getElementById('urGajiMonth').value=String(x.date||'').slice(0,7);
+  document.getElementById('urGajiName').value=x.name||'';
+  document.getElementById('urGajiType').value=x.type||'Gaji Tetap';
+  if(/hari/i.test(x.type||'')||/jam/i.test(x.type||'')) document.getElementById('urGajiQty').value=(x.qty!=null?x.qty:'');
+  else document.getElementById('urGajiQty').value=(x.gross!=null?x.gross:x.amount);
+  if(/jam/i.test(x.type||'')) document.getElementById('urGajiJamRate').value=(x.rate!=null?x.rate:'');
+  urGajiOnType();
+  document.getElementById('urGajiAdd').textContent='✓ Simpan Edit';
+  document.getElementById('urGajiCancel').style.display='block';
+  document.getElementById('urGajiQty').focus();
+}
+function urGajiCancelEdit(){
+  urGajiEditId=null; urGajiEditOrigType=null;
+  document.getElementById('urGajiName').value=''; document.getElementById('urGajiQty').value=''; document.getElementById('urGajiJamRate').value='';
+  document.getElementById('urGajiAdd').textContent='+ Tambah Gaji';
+  document.getElementById('urGajiCancel').style.display='none';
+  urGajiOnType();
+}
+function urGajiSwipeClose(id){ var el=document.querySelector('[data-ur-gaji-row="'+id+'"]'); if(el) el.style.transform=''; if(urGajiSwipe.open===id) urGajiSwipe.open=null; }
+function urGajiSwipeStart(e,id){ var x=e.touches?e.touches[0].clientX:e.clientX; urGajiSwipe.id=id; urGajiSwipe.startX=x; urGajiSwipe.curX=x; urGajiSwipe.moved=false; if(urGajiSwipe.open&&urGajiSwipe.open!==id) urGajiSwipeClose(urGajiSwipe.open); }
+function urGajiSwipeMove(e,id){ if(urGajiSwipe.id!==id) return; var x=e.touches?e.touches[0].clientX:e.clientX; var dx=x-urGajiSwipe.startX; if(Math.abs(dx)>6) urGajiSwipe.moved=true; if(dx>0) dx=0; if(dx<-88) dx=-88; urGajiSwipe.curX=x; var el=document.querySelector('[data-ur-gaji-row="'+id+'"]'); if(el) el.style.transform=dx?'translateX('+dx+'px)':''; if(e.cancelable&&Math.abs(dx)>10&&e.touches) e.preventDefault(); }
+function urGajiSwipeEnd(id){ if(urGajiSwipe.id!==id) return; var dx=urGajiSwipe.curX-urGajiSwipe.startX; var el=document.querySelector('[data-ur-gaji-row="'+id+'"]'); if(dx<-44){ if(el) el.style.transform='translateX(-88px)'; urGajiSwipe.open=id; } else { if(el) el.style.transform=''; if(urGajiSwipe.open===id) urGajiSwipe.open=null; } urGajiSwipe.id=null; }
+function urGajiTap(id){ if(urGajiSwipe.moved){ urGajiSwipe.moved=false; return; } if(urGajiSwipe.open===id){ urGajiSwipeClose(id); return; } urGajiEdit(id); }
+function urGajiDel(id){ if(!confirm('Padam rekod gaji ni?')) return; urGaji=urGaji.filter(function(x){return String(x.id)!==String(id);}); urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji'); urRenderGaji(); urRender(); }
 /*URPAY-END */
 
 function urRenderGaji(){
@@ -3248,8 +3323,16 @@ function urRenderGaji(){
   const _totPek=_br.reduce((s,b)=>s+(b?b.c.kwsp+b.c.socso+b.c.eis:0),0);
   const _tot=document.getElementById('urGajiTotal'); if(_tot) _tot.innerHTML='<b>Total '+(urGajiFilter?urEsc(urGajiFilter)+' • ':'')+m+':</b> '+urFmt(list.reduce((s,x)=>s+Number(x.amount||0),0))+' <span style="color:#6B7280">('+list.length+' rekod)</span>'+(_br.some(Boolean)?'<br><span style="color:#137333">Kasar: '+urFmt(_totKasar)+' • Caruman patut bayar: '+urFmt(_totMaj+_totPek)+' (Majikan '+urFmt(_totMaj)+' + Pekerja '+urFmt(_totPek)+')</span>':'');
   if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">'+(urGajiFilter?'Tiada rekod untuk '+urEsc(urGajiFilter)+' bulan ni.':'Belum ada gaji bulan ni.')+'</div>'; return; }
-  el.innerHTML = list.map((x,ix)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(String(x.date||'').slice(0,7))+' • '+urEsc(x.type||'Gaji Tetap')+'</div>'+(_br[ix]?'<div style="font-size:11px;color:#137333">Kasar '+urFmt(_br[ix].gross)+' • Caruman majikan '+urFmt(_br[ix].c.kwspEmp+_br[ix].c.socsoEmp+_br[ix].c.eisEmp)+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-gaji="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
-  el.querySelectorAll('[data-ur-del-gaji]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam rekod gaji ni?')) return; urGaji = urGaji.filter(x=>String(x.id)!==b.getAttribute('data-ur-del-gaji')); urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji'); urRenderGaji(); urRender(); }; });
+  el.innerHTML = list.map((x,ix)=>'<div style="position:relative;overflow:hidden;border-radius:10px;background:#fff;margin-bottom:6px"><button data-ur-gaji-del="'+x.id+'" style="position:absolute;right:0;top:0;bottom:0;width:88px;background:#D92D20;color:#fff;border:0;font-weight:700;font-size:14px">Padam</button><div data-ur-gaji-row="'+x.id+'" style="position:relative;background:#fff;transition:transform .18s ease;touch-action:pan-y"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #E5E7EB;border-radius:10px;padding:10px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(String(x.date||'').slice(0,7))+' • '+urEsc(x.type||'Gaji Tetap')+'</div>'+(_br[ix]?'<div style="font-size:11px;color:#137333">'+(/jam/i.test(x.type||'')?'Kasar '+urFmt(_br[ix].gross)+' • Freelance, tiada caruman':'Kasar '+urFmt(_br[ix].gross)+' • Caruman majikan '+urFmt(_br[ix].c.kwspEmp+_br[ix].c.socsoEmp+_br[ix].c.eisEmp))+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><span style="font-size:16px;color:#999">›</span></div></div></div></div>').join('');
+  if(!el.dataset.urGajiBound){ el.dataset.urGajiBound='1';
+    el.addEventListener('touchstart', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeStart(e,r.getAttribute('data-ur-gaji-row')); }, {passive:true});
+    el.addEventListener('touchmove', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeMove(e,r.getAttribute('data-ur-gaji-row')); }, {passive:false});
+    el.addEventListener('touchend', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeEnd(r.getAttribute('data-ur-gaji-row')); });
+    el.addEventListener('mousedown', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeStart(e,r.getAttribute('data-ur-gaji-row')); });
+    el.addEventListener('mousemove', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeMove(e,r.getAttribute('data-ur-gaji-row')); });
+    el.addEventListener('mouseup', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeEnd(r.getAttribute('data-ur-gaji-row')); });
+    el.addEventListener('click', function(e){ var db=e.target.closest?e.target.closest('[data-ur-gaji-del]'):null; if(db){ urGajiDel(db.getAttribute('data-ur-gaji-del')); return; } var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiTap(r.getAttribute('data-ur-gaji-row')); });
+  }
 }
 async function urOpen(tab){
   const mo=document.getElementById('urMonth'); if(mo && !mo.value){ const n=new Date(); mo.value = n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
@@ -3278,13 +3361,24 @@ try{
     urRenderSales(); urRender();
   });
   const _ga=document.getElementById('urGajiAdd'); if(_ga) _ga.addEventListener('click', ()=>{
-    const _gmV=document.getElementById('urGajiMonth').value; const dt=_gmV?_gmV+'-01':''; const nm=document.getElementById('urGajiName').value.trim(); const am=Number(document.getElementById('urGajiAmt').value||0); const tp=document.getElementById('urGajiType').value||'Gaji Tetap';
+    const _gmV=document.getElementById('urGajiMonth').value; const dt=_gmV?_gmV+'-01':'';
+    const nm=document.getElementById('urGajiName').value.trim();
+    const tp=document.getElementById('urGajiType').value||'Gaji Tetap';
+    const q=Number(document.getElementById('urGajiQty').value||0);
     if(!dt){ alert('Pilih bulan dulu.'); return; }
     if(!nm){ alert('Isi nama pekerja dulu.'); return; }
-    if(!(am>0)){ alert('Isi jumlah gaji (RM).'); return; }
-    urGaji.push({id:Date.now()+''+Math.floor(Math.random()*1000), date:dt, name:nm, amount:am, type:tp});
-    urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji').then(r=>{ urSetStatus(r.ok?'✅ Gaji disimpan + sync database.':'⚠️ Gaji simpan dalam phone ni je — database: '+r.err); });
-    document.getElementById('urGajiName').value=''; document.getElementById('urGajiAmt').value='';
+    if(!(q>0)){ alert(/hari/i.test(tp)?'Isi bilangan hari.':/jam/i.test(tp)?'Isi bilangan jam.':'Isi Gaji Kasar (RM).'); return; }
+    const r=urGajiCalcForm();
+    if(/jam/i.test(tp)){ if(!(r.rate>0)){ alert('Isi kadar RM / jam dulu.'); return; } localStorage.setItem('urGajiJamRate', String(r.rate)); }
+    const _rec={date:dt, name:nm, type:tp, qty:(/hari/i.test(tp)||/jam/i.test(tp))?q:1, rate:r.rate, gross:Math.round(r.gross*100)/100, amount:Math.round(r.net*100)/100, kwsp:r.c.kwsp, socso:r.c.socso, eis:r.c.eis, skbbk:r.c.skbbk||0, kwspEmp:r.c.kwspEmp, socsoEmp:r.c.socsoEmp, eisEmp:r.c.eisEmp};
+    if(urGajiEditId){
+      const _i=urGaji.findIndex(x=>String(x.id)===String(urGajiEditId));
+      if(_i>=0) urGaji[_i]=Object.assign({}, urGaji[_i], _rec);
+    } else {
+      urGaji.push(Object.assign({id:Date.now()+''+Math.floor(Math.random()*1000)}, _rec));
+    }
+    urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji').then(rr=>{ urSetStatus(rr.ok?'✅ Gaji disimpan + sync database.':'⚠️ Gaji simpan dalam phone ni je — database: '+rr.err); });
+    urGajiCancelEdit();
     urRenderGaji(); urRender();
   });
 }catch(e){}
