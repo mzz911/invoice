@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -3356,14 +3356,14 @@ function urGajiSlip(id){
       + '<div style="font-size:11px;color:#6B7280;margin-top:8px">TOLAK — CARUMAN PEKERJA</div>'
       + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>KWSP (pekerja)</span><span>− '+urFmt(b.c.kwsp)+'</span></div>'
       + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>SOCSO (pekerja)</span><span>− '+urFmt(b.c.socso)+'</span></div>'
+      + (b.c.skbbk?'<div style="font-size:11px;color:#6B7280;padding:0 0 6px">termasuk Lindung SKBBK '+urFmt(b.c.skbbk)+'</div>':'')
       + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #E5E7EB"><span>EIS (pekerja)</span><span>− '+urFmt(b.c.eis)+'</span></div>'
       + '<div style="display:flex;justify-content:space-between;padding:9px 0"><span style="font-weight:700">Gaji Bersih</span><b style="font-size:16px">'+urFmt(Number(x.amount||0))+'</b></div>'
       + '<div style="font-size:11px;color:#6B7280;margin-top:6px">CARUMAN MAJIKAN (kedai tanggung)</div>'
       + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>KWSP (majikan)</span><span>'+urFmt(b.c.kwspEmp)+'</span></div>'
       + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>SOCSO (majikan)</span><span>'+urFmt(b.c.socsoEmp)+'</span></div>'
       + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>EIS (majikan)</span><span>'+urFmt(b.c.eisEmp)+'</span></div>'
-      + (b.c.skbbk?'<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Lindung SKBBK (majikan)</span><span>'+urFmt(b.c.skbbk)+'</span></div>':'')
-      + '<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #E5E7EB"><span style="font-weight:700">Jumlah Kos Majikan</span><b>'+urFmt(b.gross + b.c.kwspEmp + b.c.socsoEmp + b.c.eisEmp + (b.c.skbbk||0))+'</b></div>';
+      + '<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #E5E7EB"><span style="font-weight:700">Jumlah Kos Majikan</span><b>'+urFmt(b.gross + b.c.kwspEmp + b.c.socsoEmp + b.c.eisEmp)+'</b></div>';
   } else {
     rows = '<div style="display:flex;justify-content:space-between;padding:7px 0"><span>Gaji Kasar</span><b>—</b></div>'
       + '<div style="font-size:11px;color:#6B7280;padding:6px 0">Pecahan caruman tak dapat dikira — nama ni takde dalam senarai pekerja.</div>'
