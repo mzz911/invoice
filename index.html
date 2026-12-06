@@ -459,7 +459,7 @@ window.supaDoLogin = async function(){
 <div style="display:flex;gap:6px;margin-bottom:6px"><input type="month" id="urGajiMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input id="urGajiName" list="urGajiNameList" placeholder="Nama pekerja" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
 <div style="display:flex;gap:6px;margin-bottom:8px"><input type="number" id="urGajiAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><select id="urGajiType" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div>
 <button class="btn btn-green" id="urGajiAdd" style="width:100%;padding:10px">+ Tambah Gaji</button>
-<div style="font-size:11px;color:#6B7280;margin-top:6px">Rekod ringkas untuk untung rugi je. Kira KWSP / SOCSO / EIS / payslip buat kat app payroll.</div>
+<div style="font-size:11px;color:#6B7280;margin-top:6px">Kira KWSP / SOCSO / EIS auto ikut calculation app payroll — dari Gaji Bersih ni dia cari balik Gaji Kasar + pecahan majikan/pekerja. Payslip penuh buat kat app payroll.</div>
 </div>
 <div style="display:flex;gap:6px;margin-bottom:8px"><select id="urGajiFilter" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><option value="">Semua pekerja</option></select></div>
 <div id="urGajiTotal" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px"></div>
@@ -3180,6 +3180,60 @@ function urRenderSales(){ try{ urLoyRender(); }catch(e){}
   el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.date||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(x.note||'Loyverse')+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-sales="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
   el.querySelectorAll('[data-ur-del-sales]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam rekod sales ni?')) return; urSales = urSales.filter(x=>String(x.id)!==b.getAttribute('data-ur-del-sales')); urSaveLocal(); urCloudSave('urSales', urSales, 'sales'); urRenderSales(); urRender(); }; });
 }
+
+/*URPAY-START - Calculation salin sebijik dari app Payroll Kedai (V62->V63) */
+var urPaySOCSO=[[30,0.4,0.3,0.3,0.2,0.2],[50,0.7,0.5,0.5,0.3,0.3],[70,1.1,0.8,0.8,0.5,0.5],[100,1.5,1.05,1.1,0.65,0.65],[140,2.1,1.5,1.5,0.9,0.9],[200,2.95,2.1,2.1,1.25,1.25],[300,4.35,3.1,3.1,1.85,1.85],[400,6.15,4.4,4.4,2.65,2.65],[500,7.85,5.6,5.6,3.35,3.35],[600,9.65,6.9,6.9,4.15,4.15],[700,11.35,8.1,8.1,4.85,4.85],[800,13.15,9.4,9.4,5.65,5.65],[900,14.85,10.6,10.6,6.35,6.35],[1000,16.65,11.9,11.9,7.15,7.15],[1100,18.35,13.1,13.1,7.85,7.85],[1200,20.15,14.4,14.4,8.65,8.65],[1300,21.85,15.6,15.6,9.35,9.35],[1400,23.65,16.9,16.9,10.15,10.15],[1500,25.35,18.1,18.1,10.85,10.85],[1600,27.15,19.4,19.4,11.65,11.65],[1700,28.85,20.6,20.6,12.35,12.35],[1800,30.65,21.9,21.9,13.15,13.15],[1900,32.35,23.1,23.1,13.85,13.85],[2000,34.15,24.4,24.4,14.65,14.65],[2100,35.85,25.6,25.6,15.35,15.35],[2200,37.65,26.9,26.9,16.15,16.15],[2300,39.35,28.1,28.1,16.85,16.85],[2400,41.15,29.4,29.4,17.65,17.65],[2500,42.85,30.6,30.6,18.35,18.35],[2600,44.65,31.9,31.9,19.15,19.15],[2700,46.35,33.1,33.1,19.85,19.85],[2800,48.15,34.4,34.4,20.65,20.65],[2900,49.85,35.6,35.6,21.35,21.35],[3000,51.65,36.9,36.9,22.15,22.15],[3100,53.35,38.1,38.1,22.85,22.85],[3200,55.15,39.4,39.4,23.65,23.65],[3300,56.85,40.6,40.6,24.35,24.35],[3400,58.65,41.9,41.9,25.15,25.15],[3500,60.35,43.1,43.1,25.85,25.85],[3600,62.15,44.4,44.4,26.65,26.65],[3700,63.85,45.6,45.6,27.35,27.35],[3800,65.65,46.9,46.9,28.15,28.15],[3900,67.35,48.1,48.1,28.85,28.85],[4000,69.15,49.4,49.4,29.65,29.65],[4100,70.85,50.6,50.6,30.35,30.35],[4200,72.65,51.9,51.9,31.15,31.15],[4300,74.35,53.1,53.1,31.85,31.85],[4400,76.15,54.4,54.4,32.65,32.65],[4500,77.85,55.6,55.6,33.35,33.35],[4600,79.65,56.9,56.9,34.15,34.15],[4700,81.35,58.1,58.1,34.85,34.85],[4800,83.15,59.4,59.4,35.65,35.65],[4900,84.85,60.6,60.6,36.35,36.35],[5000,86.65,61.9,61.9,37.15,37.15],[5100,88.35,63.1,63.1,37.85,37.85],[5200,90.15,64.4,64.4,38.65,38.65],[5300,91.85,65.6,65.6,39.35,39.35],[5400,93.65,66.9,66.9,40.15,40.15],[5500,95.35,68.1,68.1,40.85,40.85],[5600,97.15,69.4,69.4,41.65,41.65],[5700,98.85,70.6,70.6,42.35,42.35],[5800,100.65,71.9,71.9,43.15,43.15],[5900,102.35,73.1,73.1,43.85,43.85],[6000,104.15,74.4,74.4,44.65,44.65],[999999,104.15,74.4,74.4,44.65,44.65]];
+var urPayEIS=[[30,0.1],[50,0.1],[70,0.1],[100,0.2],[140,0.3],[200,0.3],[300,0.5],[400,0.7],[500,0.9],[600,1.1],[700,1.3],[800,1.5],[900,1.7],[1000,1.9],[1100,2.1],[1200,2.3],[1300,2.5],[1400,2.7],[1500,2.9],[1600,3.1],[1700,3.3],[1800,3.5],[1900,3.7],[2000,3.9],[2100,4.1],[2200,4.3],[2300,4.5],[2400,4.7],[2500,4.9],[2600,5.1],[2700,5.3],[2800,5.5],[2900,5.7],[3000,5.9],[3100,6.1],[3200,6.3],[3300,6.5],[3400,6.7],[3500,6.9],[3600,7.1],[3700,7.3],[3800,7.5],[3900,7.7],[4000,7.9],[4100,8.1],[4200,8.3],[4300,8.5],[4400,8.7],[4500,8.9],[4600,9.1],[4700,9.3],[4800,9.5],[4900,9.7],[5000,9.9],[5100,10.1],[5200,10.3],[5300,10.5],[5400,10.7],[5500,10.9],[5600,11.1],[5700,11.3],[5800,11.5],[5900,11.7],[6000,11.9],[999999,11.9]];
+var urPayEmps=[
+{name:'ASIAH BINTI MURAD',ic:'750402026282',payType:'hari',defaultRate:68,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true},
+{name:'NURUL AKHMA BINTI NURI',ic:'881022065650',payType:'tetap',defaultRate:2500,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true},
+{name:'MUHAMAD ZUKI BIN ZAINON',ic:'860225335195',payType:'tetap',defaultRate:3500,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true},
+{name:'MUHAMAD SARIMAN BIN ZAINON',ic:'821223065337',payType:'tetap',defaultRate:3500,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true},
+{name:'MARAHAINI BINTI ZAINON',ic:'920602016002',payType:'tetap',defaultRate:2500,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:9,lindung:true},
+{name:'NOR FATIN SYAFIAH BINTI SHAHAROM PARITH',ic:'020704060238',payType:'tetap',defaultRate:1700,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true},
+{name:'MOHAMAD HAZWAN AFIQ BIN SHAHAROM PARITH',ic:'071121060447',payType:'hari',defaultRate:68,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true},
+{name:'SALMAH BINTI HUSAIN',ic:'621020025312',payType:'tetap',defaultRate:2000,ageGroup:'atas60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true},
+{name:'SINAR SURIA BINTI BAHARUM',ic:'900607065446',payType:'tetap',defaultRate:1700,ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,lindung:true}
+];
+function urPayNum(v){var n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n;}
+function urPayR2(n){return Math.round((n+Number.EPSILON)*100)/100;}
+function urPayKwspCat(age,cit){if(cit==='bukan-pr')return 'F'; if(age==='atas60'){return cit==='warganegara'?'E':'C';} return 'A';}
+function urCalcKwsp(gross,age,cit,rate){var cat=urPayKwspCat(age,cit); if(gross<=10) return {emp:0,employer:0,cat:cat};
+ if(cat==='F') return {emp:Math.ceil(gross*0.02),employer:Math.ceil(gross*0.02),cat:cat};
+ if(cat==='E'){ if(gross<=5000){var b=Math.ceil(gross/20)*20; return {emp:0,employer:Math.ceil(b*0.04),cat:cat};} else if(gross<=20000){var b=Math.ceil(gross/100)*100; return {emp:0,employer:Math.ceil(b*0.04),cat:cat};} else return {emp:0,employer:Math.ceil(gross*0.04),cat:cat};}
+ if(cat==='C'){ if(gross<=5000){var b=Math.ceil(gross/20)*20; return {emp:Math.ceil(b*0.055),employer:Math.ceil(b*0.065),cat:cat};} else if(gross<=20000){var b=Math.ceil(gross/100)*100; return {emp:Math.ceil(b*0.055),employer:Math.ceil(b*0.06),cat:cat};} else return {emp:Math.ceil(gross*0.055),employer:Math.ceil(gross*0.06),cat:cat};}
+ if(gross<=5000){var b=Math.ceil(gross/20)*20; return {emp:Math.ceil(b*rate/100),employer:Math.ceil(b*0.13),cat:cat};}
+ else if(gross<=20000){var b=Math.ceil(gross/100)*100; return {emp:Math.ceil(b*rate/100),employer:Math.ceil(b*0.12),cat:cat};}
+ else return {emp:Math.ceil(gross*rate/100),employer:Math.ceil(gross*0.12),cat:cat};}
+function urCalcSocso(gross,age,lindungActive,lindungOptIn){if(gross<=0) return {emp:0,employer:0,skbbk:0,keilatan:0}; var row=urPaySOCSO.find(function(r){return gross<=r[0];})||urPaySOCSO[urPaySOCSO.length-1]; var wantLindung=lindungActive&&lindungOptIn; if(age==='atas60'){ var sk=wantLindung?row[4]:0; return {emp:sk,employer:row[3],skbbk:sk,keilatan:0}; } var keilatan=urPayR2(row[2]-row[5]); var sk=wantLindung?row[5]:0; return {emp:urPayR2(keilatan+sk),employer:row[1],skbbk:sk,keilatan:keilatan};}
+function urCalcEis(gross,age){if(gross<=0) return {emp:0,employer:0}; if(age==='atas60') return {emp:0,employer:0}; var row=urPayEIS.find(function(r){return gross<=r[0];})||urPayEIS[urPayEIS.length-1]; return {emp:row[1],employer:row[1]};}
+function urPayParseICDOB(ic){ ic=String(ic||'').replace(/\D/g,''); if(ic.length<6) return null; var yy=urPayNum(ic.slice(0,2)), mm=urPayNum(ic.slice(2,4)), dd=urPayNum(ic.slice(4,6)); if(mm<1||mm>12||dd<1||dd>31) return null; var curYY=new Date().getFullYear()%100; var yyyy=(yy>curYY?1900+yy:2000+yy); var d=new Date(yyyy,mm-1,dd); if(d.getFullYear()!==yyyy||d.getMonth()!==mm-1||d.getDate()!==dd) return null; return {yyyy:yyyy,mm:mm,dd:dd,date:d}; }
+function urPayAgeAtIC(ic,month,year){ var dob=urPayParseICDOB(ic); if(!dob) return null; var age=(year||new Date().getFullYear())-dob.yyyy; if((month||12)<dob.mm) age--; return age; }
+function urPayAgeGroupFromIC(ic,month,year){ var a=urPayAgeAtIC(ic,month,year); if(a===null||a===undefined) return null; return a>=60?'atas60':'bawah60'; }
+function urIsLindungActive(m,y){ if(!y) return true; y=urPayNum(y); m=urPayNum(m); if(y>2026) return true; if(y<2026) return false; return m>=7; }
+function urCalcAll(gross,emp,opts){var effAge=emp.ageGroup; if(emp.ic){ var g=urPayAgeGroupFromIC(emp.ic,opts.month,opts.year); if(g) effAge=g; } var k=opts.kwsp?urCalcKwsp(gross,effAge,emp.citizenship,emp.kwspEmployeeRate||11):{emp:0,employer:0,cat:urPayKwspCat(effAge,emp.citizenship)}; var lindungActive = opts.lindungActive===undefined?true:opts.lindungActive; var lindungWant = opts.lindung===undefined?true:opts.lindung; var lindungOptIn = opts.lindungOptIn===undefined?(emp.lindung!==false):opts.lindungOptIn; var s=opts.socso?urCalcSocso(gross,effAge,lindungActive,lindungWant&&lindungOptIn):{emp:0,employer:0,skbbk:0,keilatan:0}; var e=opts.eis?urCalcEis(gross,effAge):{emp:0,employer:0}; return {kwsp:k.emp,kwspEmp:k.employer,socso:s.emp,socsoEmp:s.employer,skbbk:s.skbbk,keilatan:s.keilatan||0,eis:e.emp,eisEmp:e.employer,cat:k.cat};}
+function urPayEmpMatch(nm){var n=String(nm||'').trim().toUpperCase(); if(!n) return null; var f=urPayEmps.find(function(e){return e.name.toUpperCase().indexOf(n)>=0;}); if(f) return f; f=urPayEmps.find(function(e){return e.name.toUpperCase().split(/\s+/).indexOf(n)>=0;}); return f||null;}
+function urGajiBreak(x, mStr){
+  if(/jam/i.test(x.type||'')) return null;
+  var emp=urPayEmpMatch(x.name||''); if(!emp) return null;
+  var net=Number(x.amount||0); if(!(net>0)) return null;
+  var y=Number(String(mStr||'').slice(0,4))||new Date().getFullYear();
+  var mo=Number(String(mStr||'').slice(5,7))||1;
+  var opts={kwsp:true,socso:true,eis:true,lindung:true,lindungActive:urIsLindungActive(mo,y),lindungOptIn:emp.lindung!==false,month:mo,year:y};
+  var lo=net, hi=net*1.6+200, best=null, bestDiff=1e9;
+  for(var i=0;i<50;i++){
+    var mid=(lo+hi)/2;
+    var c=urCalcAll(mid,emp,opts);
+    var n2=mid-(c.kwsp+c.socso+c.eis);
+    var diff=Math.abs(n2-net);
+    if(diff<bestDiff){bestDiff=diff;best={gross:Math.round(mid*100)/100,c:c,net:n2};}
+    if(diff<0.005) break;
+    if(n2<net) lo=mid; else hi=mid;
+  }
+  return best;
+}
+/*URPAY-END */
+
 function urRenderGaji(){
   const el=document.getElementById('urGajiList'); if(!el) return;
   const m = urMonthVal();
@@ -3188,9 +3242,13 @@ function urRenderGaji(){
   const _fs=document.getElementById('urGajiFilter'); if(_fs){ const _cur=urGajiFilter; _fs.innerHTML='<option value="">Semua pekerja</option>'+_names.map(n=>'<option value="'+urEsc(n)+'">'+urEsc(n)+'</option>').join(''); _fs.value=_cur; _fs.onchange=()=>{ urGajiFilter=_fs.value; urRenderGaji(); }; }
   const _gm=document.getElementById('urGajiMonth'); if(_gm && !_gm.value) _gm.value=m;
   const list = urGaji.filter(x=>urInMonth(x.date,m) && (!urGajiFilter || (x.name||'')===urGajiFilter)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || String(a.name||'').localeCompare(String(b.name||'')));
-  const _tot=document.getElementById('urGajiTotal'); if(_tot) _tot.innerHTML='<b>Total '+(urGajiFilter?urEsc(urGajiFilter)+' • ':'')+m+':</b> '+urFmt(list.reduce((s,x)=>s+Number(x.amount||0),0))+' <span style="color:#6B7280">('+list.length+' rekod)</span>';
+  const _br=list.map(x=>urGajiBreak(x,m));
+  const _totKasar=_br.reduce((s,b)=>s+(b?b.gross:0),0);
+  const _totMaj=_br.reduce((s,b)=>s+(b?b.c.kwspEmp+b.c.socsoEmp+b.c.eisEmp:0),0);
+  const _totPek=_br.reduce((s,b)=>s+(b?b.c.kwsp+b.c.socso+b.c.eis:0),0);
+  const _tot=document.getElementById('urGajiTotal'); if(_tot) _tot.innerHTML='<b>Total '+(urGajiFilter?urEsc(urGajiFilter)+' • ':'')+m+':</b> '+urFmt(list.reduce((s,x)=>s+Number(x.amount||0),0))+' <span style="color:#6B7280">('+list.length+' rekod)</span>'+(_br.some(Boolean)?'<br><span style="color:#137333">Kasar: '+urFmt(_totKasar)+' • Caruman patut bayar: '+urFmt(_totMaj+_totPek)+' (Majikan '+urFmt(_totMaj)+' + Pekerja '+urFmt(_totPek)+')</span>':'');
   if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">'+(urGajiFilter?'Tiada rekod untuk '+urEsc(urGajiFilter)+' bulan ni.':'Belum ada gaji bulan ni.')+'</div>'; return; }
-  el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(String(x.date||'').slice(0,7))+' • '+urEsc(x.type||'Gaji Tetap')+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-gaji="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
+  el.innerHTML = list.map((x,ix)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(String(x.date||'').slice(0,7))+' • '+urEsc(x.type||'Gaji Tetap')+'</div>'+(_br[ix]?'<div style="font-size:11px;color:#137333">Kasar '+urFmt(_br[ix].gross)+' • Caruman majikan '+urFmt(_br[ix].c.kwspEmp+_br[ix].c.socsoEmp+_br[ix].c.eisEmp)+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-gaji="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
   el.querySelectorAll('[data-ur-del-gaji]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam rekod gaji ni?')) return; urGaji = urGaji.filter(x=>String(x.id)!==b.getAttribute('data-ur-del-gaji')); urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji'); urRenderGaji(); urRender(); }; });
 }
 async function urOpen(tab){
