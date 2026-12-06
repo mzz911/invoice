@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -348,7 +348,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -760,7 +760,7 @@ function render(){
   
   rebuildCatList();
   let list=filtered();
-  try{ if(tab==='stok' && window._stokNamaFilter){ const _nf2=window._stokNamaFilter; list=list.filter(x=>x.isStokKedai && x.stokTujuan==='peribadi' && (x.stokNama||'Tanpa Nama')===_nf2); } }catch(e){}
+  try{ if(tab==='stok' && window._stokNamaFilter){ const _nf2=window._stokNamaFilter; list=list.filter(x=>x.isStokKedai && (_nf2==='kedai' ? x.stokTujuan!=='peribadi' : (x.stokTujuan==='peribadi' && (x.stokNama||'Tanpa Nama')===_nf2))); } }catch(e){}
   try{ if(tab==='stok' && Date.now()-Number(window._stokBayarLastPull||0) > 5*60*1000){ window._stokBayarLastPull=Date.now(); if(typeof stokBayarPullCloud==='function') stokBayarPullCloud().then(r=>{ if(r&&r.updated) render(); }); } }catch(e){}
   const _tabLabel = tab==='paid' ? ' Dah Bayar' : tab==='unpaid' ? ' Belum Bayar' : tab==='hold' ? ' PV Urgent' : tab==='stok' ? ' Ambil Stok' : '';
   const _total=list.reduce((s,x)=>s+signedPrice(x),0);
@@ -3545,22 +3545,22 @@ function stokHutangHTML(){
   const ambilKedai = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai && x.stokTujuan!=='peribadi' && String(x.date||'').slice(0,7)===m);
   const kedaiAmbil = ambilKedai.reduce((s,x)=>s+signedPrice(x),0);
   const kedaiBayar = stokBayar.filter(p=>p.month===m && p.nama==='kedai').reduce((s,p)=>s+Number(p.amount||0),0);
-  const kedaiBaki = kedaiAmbil-kedaiBayar;
-  const rowHTML = function(n,a,b,icon){
+  const rowHTML = function(n,a,b){
     const bal=a-b;
-    if(a===0 && b===0) return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800;color:#6B7280">'+icon+' '+stokEsc(n)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(a)+' • Bayar '+fmt(b)+' • Baki '+fmt(bal)+'</div></div><b style="font-size:13px;color:#166534">Baki '+fmt(bal)+'</b></div>';
-    return '<div data-stok-summary="'+encodeURIComponent(n)+'" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800">'+icon+' '+stokEsc(n)+' <span style="font-size:11px;color:#9D174D;font-weight:700">👁 Tengok</span></div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(a)+' • Bayar '+fmt(b)+' • Baki '+fmt(bal)+'</div></div><b style="font-size:13px;color:'+(bal>0?'#991B1B':'#166534')+'">Baki '+fmt(bal)+'</b></div>';
+    if(a===0 && b===0) return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800;color:#6B7280">'+stokEsc(n)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(a)+' • Bayar '+fmt(b)+' • Total '+fmt(bal)+'</div></div><b style="font-size:13px;color:#166534">Total '+fmt(bal)+'</b></div>';
+    return '<div data-stok-nama-filter="'+encodeURIComponent(n)+'" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9;'+(window._stokNamaFilter===n?'background:#FCE7F3;border-radius:10px;':'')+'"><div style="flex:1"><div style="font-size:13px;font-weight:800">'+stokEsc(n)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(a)+' • Bayar '+fmt(b)+' • Total '+fmt(bal)+'</div></div><b style="font-size:13px;color:'+(bal>0?'#991B1B':'#166534')+'">Total '+fmt(bal)+'</b></div>';
   };
-  const rows = names.map(n=>rowHTML(n, byNama[n]||0, bayarByNama[n]||0, '👤')).join('') || '<div style="font-size:12px;color:#6B7280;padding:6px 0">Belum ada ambil peribadi bulan ni.</div>';
+  const rows = names.map(n=>rowHTML(n, byNama[n]||0, bayarByNama[n]||0)).join('') || '<div style="font-size:12px;color:#6B7280;padding:6px 0">Belum ada ambil peribadi bulan ni.</div>';
+  const _nf = window._stokNamaFilter||'';
+  const _nfBaki = _nf ? stokAmbilFig(_nf, m).baki : 0;
+  const filterBar = _nf ? '<div style="background:#FCE7F3;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:12px">Nota '+stokEsc(_nf)+' je — bulan '+m+'</b><div style="display:flex;gap:6px;align-items:center">'+(_nfBaki>0 ? '<button class="btn btn-green" data-stok-bayar-filter="'+encodeURIComponent(_nf)+'" style="padding:5px 10px;font-size:12px">💰 Bayar '+fmt(_nfBaki)+'</button>' : '')+'<button class="btn btn-light" data-stok-clear-filter style="padding:4px 10px;font-size:12px">✕ Semua</button></div></div>' : '';
   const pays = stokBayar.filter(p=>p.month===m).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const payRows = pays.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9"><div style="font-size:12px">'+fmtDate(p.date)+' • <b>'+stokEsc(p.nama)+'</b> bayar balik</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px">'+fmt(Number(p.amount||0))+'</b><button class="btn btn-light" data-stok-del-bayar="'+p.id+'" style="padding:4px 8px;font-size:12px">✕</button></div></div>').join('');
   return '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:12px;margin-bottom:10px">'
     + '<div style="font-weight:800;font-size:14px">💰 Ambil Stok — '+m+'</div>'
-    + '<div style="font-size:11px;color:#6B7280;margin:2px 0 8px">Peribadi: Ambil '+fmt(totAmbil)+' • Dah Bayar '+fmt(totBayar)+' • Baki '+fmt(totAmbil-totBayar)+' — baki je yang jadi Ambilan Pemilik.</div>'
-    + rows
-    + '<div style="font-size:12px;font-weight:800;margin-top:10px">🏪 Stok Pakai Kedai</div>'
-    + '<div style="font-size:11px;color:#6B7280;margin:2px 0 4px">Ambil '+fmt(kedaiAmbil)+' • Dah Bayar '+fmt(kedaiBayar)+' • Baki '+fmt(kedaiBaki)+' — nota je, dah kira dalam invoice supplier.</div>'
-    + rowHTML('kedai', kedaiAmbil, kedaiBayar, '🏪')
+    + '<div style="font-size:11px;color:#6B7280;margin:2px 0 8px">Peribadi: Ambil '+fmt(totAmbil)+' • Dah Bayar '+fmt(totBayar)+' • Total '+fmt(totAmbil-totBayar)+' — baki je yang jadi Ambilan Pemilik.</div>'
+    + filterBar + rows
+    + rowHTML('kedai', kedaiAmbil, kedaiBayar)
     + (payRows ? '<div style="font-size:12px;font-weight:800;margin-top:10px">Bayaran bulan ni:</div>' + payRows : '')
     + '</div>';
 }
@@ -3571,30 +3571,16 @@ function stokAmbilFig(nama, m){
   const bayar = stokBayar.filter(p=>p.month===m && p.nama===nama).reduce((s,p)=>s+Number(p.amount||0),0);
   return {list:list, tot:tot, bayar:bayar, baki:tot-bayar, isKedai:isKedai};
 }
-function stokAmbilSummary(nama){
-  const m = stokHutangMonth();
-  const f = stokAmbilFig(nama, m);
-  const itemRows = f.list.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #E5E7EB"><span style="font-size:12px">'+fmtDate(x.date)+' • '+(x.inv||'')+'</span><b style="font-size:12px">'+fmt(signedPrice(x))+'</b></div>').join('') || '<div style="font-size:12px;color:#6B7280;padding:6px 0">Tiada invoice bulan ni.</div>';
-  document.getElementById('stokSummaryBody').innerHTML =
-    '<div style="text-align:center;margin-bottom:10px"><div style="font-size:15px;font-weight:800">'+(f.isKedai?'🏪 Stok Pakai Kedai':'👤 '+stokEsc(nama))+'</div><div style="font-size:12px;color:#6B7280">Bulan '+m+'</div></div>'
-    + '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #E5E7EB"><span>'+f.list.length+' invoice ambil</span><b>'+fmt(f.tot)+'</b></div>'
-    + '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Dah Bayar</span><span>'+fmt(f.bayar)+'</span></div>'
-    + '<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #E5E7EB"><span style="font-weight:700">Baki</span><b style="font-size:15px">'+fmt(f.baki)+'</b></div>'
-    + '<div style="font-size:11px;color:#6B7280;margin-top:8px">'+(f.isKedai?'Nota je — dah kira dalam invoice supplier.':'Baki je yang jadi Ambilan Pemilik.')+'</div>'
-    + '<div style="margin-top:10px">'+itemRows+'</div>'
-    + (f.baki>0 ? '<button class="btn btn-green" onclick="stokBayarConfirm(\''+encodeURIComponent(nama)+'\')" style="width:100%;padding:11px;margin-top:12px">💰 Bayar '+fmt(f.baki)+'</button>' : '');
-  var md=document.getElementById('stokSummaryModal'); if(md) md.style.display='flex';
-}
 function stokBayarConfirm(namaEnc){
   const nama = decodeURIComponent(namaEnc||'');
   const m = stokHutangMonth();
   const f = stokAmbilFig(nama, m);
   document.getElementById('stokSummaryBody').innerHTML =
     '<div style="text-align:center;margin-bottom:10px"><div style="font-size:15px;font-weight:800">💰 Proceed Bayaran</div><div style="font-size:12px;color:#6B7280">'+(f.isKedai?'🏪 Stok Pakai Kedai':'👤 '+stokEsc(nama))+' • Bulan '+m+'</div></div>'
-    + '<div style="font-size:12px;color:#6B7280;margin-bottom:6px">Baki: <b style="color:#991B1B">'+fmt(f.baki)+'</b>. Berapa nak bayar sekarang?</div>'
+    + '<div style="font-size:12px;color:#6B7280;margin-bottom:6px">Total: <b style="color:#991B1B">'+fmt(f.baki)+'</b>. Berapa nak bayar sekarang?</div>'
     + '<input id="stokBayarAmt" type="number" inputmode="decimal" step="0.01" min="0.01" value="'+f.baki.toFixed(2)+'" style="width:100%;padding:11px;border:1px solid #E5E7EB;border-radius:10px;font-size:16px;font-weight:700">'
     + '<button class="btn btn-green" onclick="stokBayarDo(\''+encodeURIComponent(nama)+'\')" style="width:100%;padding:11px;margin-top:10px">✅ Ya, Bayar</button>'
-    + '<button class="btn btn-light" onclick="stokAmbilSummary(\''+encodeURIComponent(nama)+'\')" style="width:100%;padding:11px;margin-top:6px">← Kembali</button>';
+    + '<button class="btn btn-light" onclick="stokSummaryClose()" style="width:100%;padding:11px;margin-top:6px">Batal</button>';
 }
 function stokBayarDo(namaEnc){
   const nama = decodeURIComponent(namaEnc||'');
@@ -3609,9 +3595,10 @@ function stokBayarDo(namaEnc){
 function stokSummaryClose(){ var md=document.getElementById('stokSummaryModal'); if(md) md.style.display='none'; }
 function stokHutangWire(root){
   root.querySelectorAll('[data-stok-del-bayar]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam bayaran ni?')) return; stokBayar=stokBayar.filter(p=>String(p.id)!==b.getAttribute('data-stok-del-bayar')); stokBayarSaveLocal(); stokBayarSaveCloud(); try{ render(); }catch(e){} }; });
-  root.querySelectorAll('[data-stok-summary]').forEach(b=>{ b.onclick=()=>{ stokAmbilSummary(decodeURIComponent(b.getAttribute('data-stok-summary')||'')); }; });
-}
-try{ if(typeof tab!=='undefined' && tab==='stok') render(); }catch(e){}
+  root.querySelectorAll('[data-stok-nama-filter]').forEach(b=>{ b.onclick=()=>{ window._stokNamaFilter=decodeURIComponent(b.getAttribute('data-stok-nama-filter')||''); try{ render(); }catch(e){} }; });
+  root.querySelectorAll('[data-stok-clear-filter]').forEach(b=>{ b.onclick=()=>{ try{ delete window._stokNamaFilter; }catch(e){ window._stokNamaFilter=''; } try{ render(); }catch(e){} }; });
+  root.querySelectorAll('[data-stok-bayar-filter]').forEach(b=>{ b.onclick=()=>{ stokBayarConfirm(b.getAttribute('data-stok-bayar-filter')||''); }; });
+}try{ if(typeof tab!=='undefined' && tab==='stok') render(); }catch(e){}
 </script>
 
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
