@@ -1,4 +1,4 @@
-<html lang="ms"><head><style>
+<html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -3013,10 +3013,16 @@ async function urLoyPull(){
     const res = await fetch(SUPABASE_URL + '/functions/v1/pull-loyverse-sales', {method:'POST', headers:{'Content-Type':'application/json', apikey: SUPABASE_KEY, Authorization:'Bearer '+token}, body: JSON.stringify({from, to})});
     const j = await res.json().catch(()=>({}));
     if(!res.ok) throw new Error((j && (j.error||j.msg)) || ('Edge Function HTTP '+res.status));
-    const _q = await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', from).lt('receipt_date', to).order('receipt_date');
-    if(_q.error) throw _q.error;
+    let _all=[], _f=0;
+    while(true){
+      const _q = await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', from).lt('receipt_date', to).order('receipt_date').range(_f, _f+999);
+      if(_q.error) throw _q.error;
+      _all = _all.concat(_q.data||[]);
+      if(!_q.data || _q.data.length<1000) break;
+      _f += 1000;
+    }
     const byDay={};
-    (_q.data||[]).forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(!dd) return; byDay[dd]=byDay[dd]||{date:dd, amount:0, count:0}; byDay[dd].amount += Number(r.total||0); byDay[dd].count++; });
+    _all.forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(!dd) return; byDay[dd]=byDay[dd]||{date:dd, amount:0, count:0}; byDay[dd].amount += Number(r.total||0); byDay[dd].count++; });
     urLoySales = Object.values(byDay).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
     urLoyMonth = m; urLoySaveCache(m);
     const before = urSales.length;
@@ -3024,7 +3030,7 @@ async function urLoyPull(){
     const removed = before - urSales.length;
     if(removed){ urSaveLocal(); try{ urCloudSave('urSales', urSales, 'sales'); }catch(e){} }
     const tot = urLoySales.reduce((s,x)=>s+Number(x.amount||0),0);
-    const msg = '✅ Loyverse: '+(j.saved!=null?j.saved:(_q.data||[]).length)+' resit, '+urLoySales.length+' hari, RM '+tot.toFixed(2)+(removed ? ' — '+removed+' rekod manual Loyverse dibuang (elak kira 2x).' : '');
+    const msg = '✅ Loyverse: '+_all.length+' resit, '+urLoySales.length+' hari, RM '+tot.toFixed(2)+(removed ? ' — '+removed+' rekod manual Loyverse dibuang (elak kira 2x).' : '');
     if(_ls) _ls.textContent=msg;
     try{ urSetStatus(msg); }catch(e){}
     urRender(); urRenderSales(); urLoyRender();
