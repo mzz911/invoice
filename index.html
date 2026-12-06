@@ -237,7 +237,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -760,7 +760,7 @@ function render(){
   
   rebuildCatList();
   let list=filtered();
-  try{ if(tab==='stok' && window._stokNamaFilter){ const _nf2=window._stokNamaFilter; list=list.filter(x=>x.isStokKedai && (_nf2==='kedai' ? x.stokTujuan!=='peribadi' : (x.stokTujuan==='peribadi' && (x.stokNama||'Tanpa Nama')===_nf2))); } }catch(e){}
+  try{ if(tab==='stok'){ const _nf2=window._stokNamaFilter||'kedai'; list=list.filter(x=>x.isStokKedai && (_nf2==='kedai' ? x.stokTujuan!=='peribadi' : (x.stokTujuan==='peribadi' && (x.stokNama||'Tanpa Nama')===_nf2))); } }catch(e){}
   try{ if(tab==='stok' && Date.now()-Number(window._stokBayarLastPull||0) > 5*60*1000){ window._stokBayarLastPull=Date.now(); if(typeof stokBayarPullCloud==='function') stokBayarPullCloud().then(r=>{ if(r&&r.updated) render(); }); } }catch(e){}
   const _tabLabel = tab==='paid' ? ' Dah Bayar' : tab==='unpaid' ? ' Belum Bayar' : tab==='hold' ? ' PV Urgent' : tab==='stok' ? ' Ambil Stok' : '';
   const _total=list.reduce((s,x)=>s+signedPrice(x),0);
@@ -927,12 +927,12 @@ function render(){
   if(!_cards.length){
     if(tab==='stok'){
       const _e=document.createElement('div');
-      const _fn=window._stokNamaFilter||'';
+      const _fn=window._stokNamaFilter||'kedai';
       _e.innerHTML = _fn
-        ? '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:16px;text-align:center;margin-top:10px"><div style="font-size:28px">🗒️</div><div style="font-weight:800;margin:6px 0 2px">'+stokEsc(_fn)+' belum ada nota bulan ni</div><div style="font-size:12px;color:#6B7280;margin-bottom:10px">Dia belum ambil apa-apa lagi bulan ni.</div><button class="btn btn-light" data-stok-clear-filter2 style="padding:8px 16px">✕ Tunjuk Semua Nota</button></div>'
+        ? '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:16px;text-align:center;margin-top:10px"><div style="font-size:28px">🗒️</div><div style="font-weight:800;margin:6px 0 2px">'+stokEsc(_fn)+' belum ada nota bulan ni</div><div style="font-size:12px;color:#6B7280;margin-bottom:10px">Dia belum ambil apa-apa lagi bulan ni.</div><button class="btn btn-light" data-stok-clear-filter2 style="padding:8px 16px">Tunjuk Nota Kedai</button></div>'
         : '<p style="text-align:center;color:#666">Tiada invoice</p>';
       box.appendChild(_e);
-      const _cb=_e.querySelector('[data-stok-clear-filter2]'); if(_cb) _cb.onclick=()=>{ try{ delete window._stokNamaFilter; }catch(err){ window._stokNamaFilter=''; } try{ render(); }catch(err2){} };
+      const _cb=_e.querySelector('[data-stok-clear-filter2]'); if(_cb) _cb.onclick=()=>{ window._stokNamaFilter='kedai'; try{ render(); }catch(err2){} };
     } else {
       box.innerHTML='<p style="text-align:center;color:#666">Tiada invoice</p>';
     }
@@ -1818,7 +1818,7 @@ function updateClearSearch(){ const inp=document.getElementById('q'); const btn=
 const _qEl=document.getElementById('q'); const _liveSearch=e=>{ query=e.target.value; render(); const _sug=document.getElementById('searchSuggest'); if(_sug) _sug.style.display='none'; updateClearSearch(); }; _qEl.oninput=_liveSearch; _qEl.addEventListener('keyup', _liveSearch); _qEl.addEventListener('compositionend', _liveSearch);
 document.getElementById('clearSearch').onclick=(e)=>{ e.preventDefault(); e.stopPropagation(); const inp=document.getElementById('q'); inp.value=''; query=''; const box=document.getElementById('searchSuggest'); if(box) box.style.display='none'; updateClearSearch(); render(); inp.blur(); };
 document.addEventListener('click',e=>{ const box=document.getElementById('searchSuggest'); if(box && !e.target.closest('#searchSuggest') && e.target.id!=='q') box.style.display='none'; });
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ const _ss=document.getElementById('searchSuggest'); if(_ss) _ss.style.display='none'; tab=t.dataset.tab; document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); selected.clear(); render(); });
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ const _ss=document.getElementById('searchSuggest'); if(_ss) _ss.style.display='none'; tab=t.dataset.tab; if(tab==='stok') window._stokNamaFilter='kedai'; document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); selected.clear(); render(); });
 document.getElementById('filterBtn').onclick=()=>{ try{ document.getElementById('fltMonth').value=filters.month||''; document.getElementById('fltFrom').value=filters.from||''; document.getElementById('fltTo').value=filters.to||''; document.getElementById('fltDateBy').value=filters.dateBy||''; }catch(e){} document.getElementById('filterModal').classList.add('open'); };
 // FILTER AUTO-RESET: lepas guna filter untuk cari & buka sesuatu, filter clear sendiri.
 // Sebelum ni filter melekat sampai user tekan Reset sendiri. Sekarang bila Detail Invoice / Detail PV /
@@ -3542,25 +3542,18 @@ function stokHutangHTML(){
   const names=[...new Set([...stokNamaPreset, ...Object.keys(byNama), ...Object.keys(bayarByNama)])];
   const totAmbil = ambil.reduce((s,x)=>s+signedPrice(x),0);
   const totBayar = stokBayar.filter(p=>p.month===m && p.nama!=='kedai').reduce((s,p)=>s+Number(p.amount||0),0);
-  const ambilKedai = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai && x.stokTujuan!=='peribadi' && String(x.date||'').slice(0,7)===m);
-  const kedaiAmbil = ambilKedai.reduce((s,x)=>s+signedPrice(x),0);
-  const kedaiBayar = stokBayar.filter(p=>p.month===m && p.nama==='kedai').reduce((s,p)=>s+Number(p.amount||0),0);
-  const rowHTML = function(n,a,b){
-    const bal=a-b;
-    if(a===0 && b===0) return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800;color:#6B7280">'+stokEsc(n)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(a)+' • Bayar '+fmt(b)+' • Total '+fmt(bal)+'</div></div><b style="font-size:13px;color:#166534">Total '+fmt(bal)+'</b></div>';
-    return '<div data-stok-nama-filter="'+encodeURIComponent(n)+'" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9;'+(window._stokNamaFilter===n?'background:#FCE7F3;border-radius:10px;':'')+'"><div style="flex:1"><div style="font-size:13px;font-weight:800">'+stokEsc(n)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(a)+' • Bayar '+fmt(b)+' • Total '+fmt(bal)+'</div></div><b style="font-size:13px;color:'+(bal>0?'#991B1B':'#166534')+'">Total '+fmt(bal)+'</b></div>';
-  };
-  const rows = names.map(n=>rowHTML(n, byNama[n]||0, bayarByNama[n]||0)).join('') || '<div style="font-size:12px;color:#6B7280;padding:6px 0">Belum ada ambil peribadi bulan ni.</div>';
-  const _nf = window._stokNamaFilter||'';
-  const _nfBaki = _nf ? stokAmbilFig(_nf, m).baki : 0;
-  const filterBar = _nf ? '<div style="background:#FCE7F3;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:12px">Nota '+stokEsc(_nf)+' je — bulan '+m+'</b><div style="display:flex;gap:6px;align-items:center">'+(_nfBaki>0 ? '<button class="btn btn-green" data-stok-bayar-filter="'+encodeURIComponent(_nf)+'" style="padding:5px 10px;font-size:12px">💰 Bayar '+fmt(_nfBaki)+'</button>' : '')+'<button class="btn btn-light" data-stok-clear-filter style="padding:4px 10px;font-size:12px">✕ Semua</button></div></div>' : '';
+  const _nf = window._stokNamaFilter||'kedai';
+  const dropNames = [...new Set(['kedai', ...names])];
+  const _f = stokAmbilFig(_nf, m);
+  const dropHTML = '<select data-stok-nama-dropdown style="width:100%;padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:14px;font-weight:700;background:#fff;margin:8px 0 6px">'
+    + dropNames.map(n=>'<option value="'+encodeURIComponent(n)+'"'+(n===_nf?' selected':'')+'>'+stokEsc(n)+'</option>').join('') + '</select>';
+  const selRow = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #F1F5F9"><div style="flex:1"><div style="font-size:13px;font-weight:800">'+stokEsc(_nf)+'</div><div style="font-size:11px;color:#6B7280">Ambil '+fmt(_f.tot)+' • Bayar '+fmt(_f.bayar)+' • Total '+fmt(_f.baki)+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px;color:'+(_f.baki>0?'#991B1B':'#166534')+'">Total '+fmt(_f.baki)+'</b>'+(_f.baki>0?'<button class="btn btn-green" data-stok-bayar-filter="'+encodeURIComponent(_nf)+'" style="padding:6px 10px;font-size:12px">💰 Bayar</button>':'')+'</div></div>';
   const pays = stokBayar.filter(p=>p.month===m).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   const payRows = pays.map(p=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F1F5F9"><div style="font-size:12px">'+fmtDate(p.date)+' • <b>'+stokEsc(p.nama)+'</b> bayar balik</div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px">'+fmt(Number(p.amount||0))+'</b><button class="btn btn-light" data-stok-del-bayar="'+p.id+'" style="padding:4px 8px;font-size:12px">✕</button></div></div>').join('');
   return '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:12px;margin-bottom:10px">'
     + '<div style="font-weight:800;font-size:14px">💰 Ambil Stok — '+m+'</div>'
     + '<div style="font-size:11px;color:#6B7280;margin:2px 0 8px">Peribadi: Ambil '+fmt(totAmbil)+' • Dah Bayar '+fmt(totBayar)+' • Total '+fmt(totAmbil-totBayar)+' — baki je yang jadi Ambilan Pemilik.</div>'
-    + filterBar + rows
-    + rowHTML('kedai', kedaiAmbil, kedaiBayar)
+    + dropHTML + selRow
     + (payRows ? '<div style="font-size:12px;font-weight:800;margin-top:10px">Bayaran bulan ni:</div>' + payRows : '')
     + '</div>';
 }
@@ -3595,8 +3588,7 @@ function stokBayarDo(namaEnc){
 function stokSummaryClose(){ var md=document.getElementById('stokSummaryModal'); if(md) md.style.display='none'; }
 function stokHutangWire(root){
   root.querySelectorAll('[data-stok-del-bayar]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam bayaran ni?')) return; stokBayar=stokBayar.filter(p=>String(p.id)!==b.getAttribute('data-stok-del-bayar')); stokBayarSaveLocal(); stokBayarSaveCloud(); try{ render(); }catch(e){} }; });
-  root.querySelectorAll('[data-stok-nama-filter]').forEach(b=>{ b.onclick=()=>{ window._stokNamaFilter=decodeURIComponent(b.getAttribute('data-stok-nama-filter')||''); try{ render(); }catch(e){} }; });
-  root.querySelectorAll('[data-stok-clear-filter]').forEach(b=>{ b.onclick=()=>{ try{ delete window._stokNamaFilter; }catch(e){ window._stokNamaFilter=''; } try{ render(); }catch(e){} }; });
+  root.querySelectorAll('[data-stok-nama-dropdown]').forEach(s=>{ s.onchange=()=>{ window._stokNamaFilter=decodeURIComponent(s.value||'kedai'); try{ render(); }catch(e){} }; });
   root.querySelectorAll('[data-stok-bayar-filter]').forEach(b=>{ b.onclick=()=>{ stokBayarConfirm(b.getAttribute('data-stok-bayar-filter')||''); }; });
 }try{ if(typeof tab!=='undefined' && tab==='stok') render(); }catch(e){}
 </script>
