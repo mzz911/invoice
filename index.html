@@ -348,7 +348,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -432,7 +432,7 @@ window.supaDoLogin = async function(){
 <div style="display:flex;gap:6px"><input type="number" id="penyataBakiInput" inputmode="decimal" step="0.01" placeholder="RM 0.00" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><button class="btn btn-green" onclick="penyataSaveBaki()" style="padding:8px 12px">Simpan</button></div>
 <button class="btn btn-light" onclick="penyataUsePrev()" style="width:100%;margin-top:6px">↩ Guna baki akhir bulan lepas</button>
 </div>
-<div id="penyataContent"></div>
+<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:13px;font-weight:800;margin-bottom:4px">↩ Tolak: Jualan Dalaman ZAINON - KEDAI</div><div style="font-size:11px;color:#92400E;margin-bottom:8px">Resit Loyverse atas nama ZAINON - KEDAI* tu barang guna kedai, BUKAN sale. Jumlah ni ditolak dari Jualan dalam Untung Rugi + Penyata, dan dikira dalam Ambil Stok Kedai. Bukan hutang Zainon. Jumlah bawah ni dah isi ikut fail resit Loyverse 1 Jan – 5 Dis 2026 — ubah kalau ada resit baru / salah.</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-01</span><input type="number" id="zainonAdj-2026-01" inputmode="decimal" step="0.01" min="0" value="0" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-02</span><input type="number" id="zainonAdj-2026-02" inputmode="decimal" step="0.01" min="0" value="0" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-03</span><input type="number" id="zainonAdj-2026-03" inputmode="decimal" step="0.01" min="0" value="0" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-04</span><input type="number" id="zainonAdj-2026-04" inputmode="decimal" step="0.01" min="0" value="1227.13" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-05</span><input type="number" id="zainonAdj-2026-05" inputmode="decimal" step="0.01" min="0" value="1469.51" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-06</span><input type="number" id="zainonAdj-2026-06" inputmode="decimal" step="0.01" min="0" value="1329.33" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-07</span><input type="number" id="zainonAdj-2026-07" inputmode="decimal" step="0.01" min="0" value="1439.55" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-08</span><input type="number" id="zainonAdj-2026-08" inputmode="decimal" step="0.01" min="0" value="1236.53" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-09</span><input type="number" id="zainonAdj-2026-09" inputmode="decimal" step="0.01" min="0" value="1211.14" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-10</span><input type="number" id="zainonAdj-2026-10" inputmode="decimal" step="0.01" min="0" value="1099.73" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-11</span><input type="number" id="zainonAdj-2026-11" inputmode="decimal" step="0.01" min="0" value="806.15" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #FEF3C7"><span style="font-size:12px">2026-12</span><input type="number" id="zainonAdj-2026-12" inputmode="decimal" step="0.01" min="0" value="156.4" style="width:130px;padding:6px;border:1px solid #E5E7EB;border-radius:8px;text-align:right;font-size:13px;font-weight:700"></div><button class="btn btn-green" onclick="zainonAdjSave()" style="width:100%;padding:10px;margin-top:8px">💾 Simpan Tolak Zainon</button><div style="font-size:11px;color:#92400E;margin-top:6px">Jan–Mac 2026: RM 0 dalam fail resit tu — kalau sebenarnya ada, isi sini.</div></div><div id="penyataContent"></div>
 <button class="btn btn-green" onclick="penyataCopy()" style="width:100%;padding:10px;margin-top:10px">📋 Salin Penyata (teks)</button>
 <div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Untung Rugi ikut duit</b> — Jualan − Belian/Belanja dah bayar − Gaji. <b>Tak kira stok</b> (barang beli kira habis bulan tu walaupun belum jual). Ambilan Peribadi <b>tak ditolak</b>. Hutang Supplier = semua invoice belum bayar (semua bulan).</div>
 </div>
@@ -2971,11 +2971,16 @@ document.addEventListener('DOMContentLoaded', ()=>{
 let urSales = [], urGaji = [];
 try{ urSales = JSON.parse(localStorage.getItem('ik_ur_sales')||'[]'); }catch(e){ urSales=[]; }
   let penyataBaki = {}; try{ penyataBaki = JSON.parse(localStorage.getItem('ik_penyata_baki')||'{}')||{}; }catch(e){ penyataBaki={}; }
+  var ZAINON_ADJ_DEFAULT = {'2026-04':1227.13,'2026-05':1469.51,'2026-06':1329.33,'2026-07':1439.55,'2026-08':1236.53,'2026-09':1211.14,'2026-10':1099.73,'2026-11':806.15,'2026-12':156.40};
+  let zainonAdj = {}; try{ zainonAdj = JSON.parse(localStorage.getItem('ik_zainon_adj')||'null')||null; }catch(e){ zainonAdj=null; }
+  if(!zainonAdj || !Object.keys(zainonAdj).length){ zainonAdj = Object.assign({}, ZAINON_ADJ_DEFAULT); try{ localStorage.setItem('ik_zainon_adj', JSON.stringify(zainonAdj)); }catch(e){} }
+  function zainonAdjFor(m){ return Number((zainonAdj||{})[m]||0); }
+  function zainonAdjSave(){ var months=['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12']; months.forEach(function(mm){ var el=document.getElementById('zainonAdj-'+mm); if(el) zainonAdj[mm]=Number(String(el.value||'').replace(/[^0-9.\-]/g,''))||0; }); try{ localStorage.setItem('ik_zainon_adj', JSON.stringify(zainonAdj)); }catch(e){} try{ urCloudSave('zainonAdj', zainonAdj, 'zainon'); }catch(e){} try{ urRender(); }catch(e){} try{ penyataRender(); }catch(e){} alert('✅ Tolak Jualan Dalaman Zainon disimpan + sync.'); }
 try{ urGaji = JSON.parse(localStorage.getItem('ik_ur_gaji')||'[]'); }catch(e){ urGaji=[]; }
   let urGajiFilter = '';
-let urLocalAt = {sales:0, gaji:0};
-try{ const _m = JSON.parse(localStorage.getItem('ik_ur_meta')||'{}'); urLocalAt = {sales:Number(_m.sales||0), gaji:Number(_m.gaji||0)}; }catch(e){}
-function urSaveLocal(){ try{ localStorage.setItem('ik_ur_sales', JSON.stringify(urSales)); localStorage.setItem('ik_ur_gaji', JSON.stringify(urGaji)); localStorage.setItem('ik_ur_meta', JSON.stringify(urLocalAt)); }catch(e){} }
+let urLocalAt = {sales:0, gaji:0, zainon:0};
+try{ const _m = JSON.parse(localStorage.getItem('ik_ur_meta')||'{}'); urLocalAt = {sales:Number(_m.sales||0), gaji:Number(_m.gaji||0), zainon:Number(_m.zainon||0)}; }catch(e){}
+function urSaveLocal(){ try{ localStorage.setItem('ik_ur_sales', JSON.stringify(urSales)); localStorage.setItem('ik_ur_gaji', JSON.stringify(urGaji)); localStorage.setItem('ik_zainon_adj', JSON.stringify(zainonAdj||{})); localStorage.setItem('ik_ur_meta', JSON.stringify(urLocalAt)); }catch(e){} }
 function urEsc(s){ return String(s||'').replace(/</g,'&lt;'); }
 function urFmt(n){ return 'RM ' + Number(n||0).toFixed(2); }
 function urMonthVal(){ const el=document.getElementById('urMonth'); if(el && el.value) return el.value; const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
@@ -2999,7 +3004,7 @@ async function urCloudPull(key, which){
     if(error || !data || !data.length || !data[0].data) return {ok:false};
     const cloud = data[0].data;
     if(cloud.items && Number(cloud.at||0) > Number(urLocalAt[which]||0)){
-      if(which==='sales') urSales = cloud.items; else if(which==='baki') penyataBaki = cloud.items; else urGaji = cloud.items;
+      if(which==='sales') urSales = cloud.items; else if(which==='baki') penyataBaki = cloud.items; else if(which==='zainon') zainonAdj = cloud.items||{}; else urGaji = cloud.items;
       urLocalAt[which] = Number(cloud.at||0); urSaveLocal();
       return {ok:true, updated:true};
     }
@@ -3021,7 +3026,9 @@ function penyataCalc(m){
   const salesList = urSales.filter(x=>urInMonth(x.date,m));
   const loyList = (urLoyMonth===m) ? urLoySales : [];
   const loyTotal = loyList.reduce((s,x)=>s+Number(x.amount||0),0);
-  const sales = salesList.reduce((s,x)=>s+Number(x.amount||0),0) + loyTotal;
+  const salesKas = salesList.reduce((s,x)=>s+Number(x.amount||0),0) + loyTotal;
+  const zainonAdjM = zainonAdjFor(m);
+  const sales = salesKas - zainonAdjM;
   const gajiList = urGaji.filter(x=>urInMonth(x.date,m));
   const gaji = gajiList.reduce((s,x)=>s+Number(x.amount||0),0);
   const invs = (typeof invoices!=='undefined'?invoices:[]);
@@ -3036,11 +3043,12 @@ function penyataCalc(m){
   const bakiAwal = Number(penyataBaki[m]||0);
   const bakiAkhir = bakiAwal + sales - keluarTotal - gaji;
   const duitSebenar = bakiAkhir - hutang;
-  return {m:m, sales:sales, salesN:salesList.length+loyList.length, gaji:gaji, gajiN:gajiList.length, keluarTotal:keluarTotal, keluarN:keluar.length, byCat:byCat, personalTotal:personalTotal, hutang:hutang, hutangN:hutangList.length, untung:untung, bakiAwal:bakiAwal, bakiAkhir:bakiAkhir, duitSebenar:duitSebenar};
+  return {m:m, sales:sales, salesKas:salesKas, zainonAdj:zainonAdjM, salesN:salesList.length+loyList.length, gaji:gaji, gajiN:gajiList.length, keluarTotal:keluarTotal, keluarN:keluar.length, byCat:byCat, personalTotal:personalTotal, hutang:hutang, hutangN:hutangList.length, untung:untung, bakiAwal:bakiAwal, bakiAkhir:bakiAkhir, duitSebenar:duitSebenar};
 }
 function penyataCatLabel(c){ if(c==='stock') return 'Belian (stok masuk)'; if(c==='gaji') return 'Gaji (invoice)'; if(c==='kwsp / socso') return 'KWSP / SOCSO'; return c; }
 function penyataRender(){
   const m = urMonthVal(); const c = penyataCalc(m);
+  try{ ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'].forEach(function(mm){ var el=document.getElementById('zainonAdj-'+mm); if(el && document.activeElement!==el) el.value = Number(zainonAdj[mm]||0) ? Number(zainonAdj[mm]).toFixed(2) : ''; }); }catch(e){}
   const ml = document.getElementById('penyataMonthLabel'); if(ml) ml.textContent = m;
   const inp = document.getElementById('penyataBakiInput'); if(inp && document.activeElement!==inp) inp.value = c.bakiAwal ? c.bakiAwal.toFixed(2) : '';
   const order = ['stock','gaji','kwsp / socso','sewa','utilities','transport','baiki','lesen'];
@@ -3051,7 +3059,7 @@ function penyataRender(){
   el.innerHTML =
   '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
   + '<div style="font-size:13px;font-weight:800;margin-bottom:6px">📊 A. Untung Rugi ('+m+')</div>'
-  + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Jualan</span><b style="font-size:13px">'+urFmt(c.sales)+'</b></div>'
+  + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Jualan'+(c.zainonAdj>0?' <span style="color:#94A3B8">(sebelum tolak)</span>':'')+'</span><b style="font-size:13px">'+urFmt(c.salesKas!=null?c.salesKas:c.sales)+'</b></div>' + (c.zainonAdj>0 ? '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">↩ Tolak: Jualan dalaman ZAINON - KEDAI <span style="color:#94A3B8">(Ambil Stok Kedai, bukan sale)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(c.zainonAdj)+'</b></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px;font-weight:700">🧾 Jualan Bersih</span><b style="font-size:13px">'+urFmt(c.sales)+'</b></div>' : '')
   + '<div style="font-size:12px;font-weight:800;color:#475569;padding:6px 0 2px">Belanja (dah bayar, '+c.keluarN+' invoice)</div>'
   + (catLines || '<div style="font-size:12px;color:#94A3B8;padding:2px 0 2px 12px">Tiada belanja bulan ni</div>')
   + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">👷 Gaji Pekerja <span style="color:#94A3B8">('+c.gajiN+' rekod)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(c.gaji)+'</b></div>'
@@ -3146,7 +3154,9 @@ function urRender(){
   const salesList = urSales.filter(x=>urInMonth(x.date,m));
   const loyList = (urLoyMonth===m) ? urLoySales : [];
   const loyTotal = loyList.reduce((s,x)=>s+Number(x.amount||0),0);
-  const sales = salesList.reduce((s,x)=>s+Number(x.amount||0),0) + loyTotal;
+  const salesKas = salesList.reduce((s,x)=>s+Number(x.amount||0),0) + loyTotal;
+  const zainonAdjM = zainonAdjFor(m);
+  const sales = salesKas - zainonAdjM;
   const gajiList = urGaji.filter(x=>urInMonth(x.date,m));
   const gaji = gajiList.reduce((s,x)=>s+Number(x.amount||0),0);
   const keluar = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.paid && urInMonth(x.date,m) && !x.isStokKedai && x.cat!=='personal');
@@ -3166,13 +3176,13 @@ function urRender(){
   const el = document.getElementById('urSummary'); if(!el) return;
   el.innerHTML =
     '<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
-    + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Sales Harian <span style="color:#94A3B8">('+salesList.length+' manual'+(loyList.length?' + '+loyList.length+' hari Loyverse':'')+')</span></span><b style="font-size:13px">'+urFmt(sales)+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Sales Harian <span style="color:#94A3B8">('+salesList.length+' manual'+(loyList.length?' + '+loyList.length+' hari Loyverse':'')+')</span></span><b style="font-size:13px">'+urFmt(salesKas)+'</b></div>' + (zainonAdjM>0 ? '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">↩ Tolak: Jualan dalaman ZAINON - KEDAI <span style="color:#94A3B8">(Ambil Stok Kedai, bukan sale)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(zainonAdjM)+'</b></div>' : '')
     + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">🧾 Belian + Belanja <span style="color:#94A3B8">('+keluar.length+' invoice dah bayar)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(keluarTotal)+'</b></div>'
     + (catLines || '')
     + '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F1F5F9"><span style="font-size:13px">👷 Gaji Pekerja <span style="color:#94A3B8">('+gajiList.length+' rekod)</span></span><b style="font-size:13px;color:#991B1B">− '+urFmt(gaji)+'</b></div>'
     + '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 2px"><span style="font-size:14px;font-weight:800">'+(untung>=0?'✅ Untung Bersih':'❌ Rugi Bersih')+'</span><b style="font-size:20px;color:'+(untung>=0?'#166534':'#991B1B')+'">'+urFmt(untung)+'</b></div>'
     + '</div>'
-    + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🧊 Ambil Stok — Kegunaan Kedai <span style="color:#94A3B8">('+stokKedai.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokKedaiTotal)+'</b></div><div style="font-size:11px;color:#92400E;margin-top:4px">Info sahaja — barang ni dah kira dalam invoice supplier kat atas. TAK ditolak lagi.</div></div>'
+    + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🧊 Ambil Stok — Kegunaan Kedai <span style="color:#94A3B8">('+stokKedai.length+' rekod SK'+(zainonAdjM>0?' + '+urFmt(zainonAdjM)+' jualan dalaman Zainon':'')+')</span></span><b style="font-size:13px">'+urFmt(stokKedaiTotal+zainonAdjM)+'</b></div><div style="font-size:11px;color:#92400E;margin-top:4px">Info sahaja — barang ni dah kira dalam invoice supplier kat atas. TAK ditolak lagi.</div></div>'
     + (stokPeribadi.length ? '<div style="background:#FCE7F3;border:1px solid #FBCFE8;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><span style="font-size:13px">🏠 Ambil Stok — Peribadi / Rumah <span style="color:#94A3B8">('+stokPeribadi.length+' rekod SK)</span></span><b style="font-size:13px">'+urFmt(stokPeribadiTotal)+'</b></div><div style="font-size:11px;color:#9D174D;margin-top:4px">Dah bayar balik: '+urFmt(stokPeribadiBayar)+' • Baki hutang: '+urFmt(stokPeribadiBaki)+'. Baki je yang jadi Ambilan Pemilik — akauntan tolak dari modal, bukan dari untung.</div></div>' : '');
 }
 function urRenderSales(){ try{ urLoyRender(); }catch(e){}
@@ -3415,7 +3425,7 @@ async function urOpen(tab){
   document.getElementById('urModal').classList.add('open');
   urTab(tab||'ur');
   urSetStatus('⏳ Tarik Sales + Gaji dari database...');
-  try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); await urCloudPull('penyataBaki','baki'); try{ await stokBayarPullCloud(); }catch(e){} urSetStatus('✅ Sales + Gaji + Bayar Balik dari database.'); }catch(e){ urSetStatus(''); }
+  try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); await urCloudPull('penyataBaki','baki'); await urCloudPull('zainonAdj','zainon'); try{ await stokBayarPullCloud(); }catch(e){} urSetStatus('✅ Sales + Gaji + Bayar Balik dari database.'); }catch(e){ urSetStatus(''); }
   urRender(); urRenderSales(); urRenderGaji();
 }
 try{
