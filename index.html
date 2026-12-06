@@ -372,6 +372,9 @@ window.supaDoLogin = async function(){
 <button class="btn btn-light" id="dbDownloadBtn" style="padding:14px;text-align:left">⬇️ Download DB (Backup JSON)</button>
 <button class="btn btn-light" id="dbUploadBtn" style="padding:14px;text-align:left">⬆️ Upload DB (Restore JSON)</button>
 <input id="dbUploadFile" type="file" accept=".json,application/json" style="display:none">
+<div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">📥 IMPORT CSV JAN–OKT</div>
+<div style="font-size:12px;color:#64748B;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:10px;text-align:center">Import CSV janoct-bersih: yang dah ada dalam app <b>skip terus</b>, yang baru masuk semua jadi <b>Belum Bayar</b>. Data lama <b>tak disentuh langsung</b>.</div>
+<button class="btn btn-green" id="importJanoctBtn" style="padding:14px;text-align:left">📥 Import CSV Jan–Okt (Janoct Bersih)</button>
 </div>
 <button class="btn btn-light" id="settingDone" style="width:100%;margin-top:8px">Tutup</button></div></div>
 
@@ -3605,7 +3608,140 @@ function stokHutangWire(root){
   root.querySelectorAll('[data-stok-nama-dropdown]').forEach(s=>{ s.onchange=()=>{ window._stokNamaFilter=decodeURIComponent(s.value||'semua'); try{ render(); }catch(e){} }; });
   root.querySelectorAll('[data-stok-bayar-filter]').forEach(b=>{ b.onclick=()=>{ stokBayarConfirm(b.getAttribute('data-stok-bayar-filter')||''); }; });
 }try{ if(typeof tab!=='undefined' && tab==='stok') render(); }catch(e){}
+
+// ===== V82 IMPORT CSV JANOCT — data lama TAK disentuh, yang dah ada SKIP, yang baru = Belum Bayar =====
+let _impJanoctPending = [];
+function _impNormSup(s){ let x=String(s||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); x=x.replace(/[. ,]+/g,' ').replace(/\s+/g,' ').trim(); if(x==='Y&H PET SHOP ENTERPRISE') x='Y&H PET SHOP TRADING SDN BHD'; if(x==='JEMENTAH SOON HUAT TRADIN SDN BHD') x='JEMENTAH SOON HUAT TRADING SDN BHD'; return x; }
+function _impNormInv(s){ return String(s||'').trim().toUpperCase().replace(/[\s\-\/_.]+/g,''); }
+function _impNormNota(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,' '); }
+function _impToISO(d){ d=String(d||'').trim(); let m=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d; return d; }
+function _impParseCSV(text){
+  const rows=[]; let cur=[''], inQ=false, field=0;
+  // simple robust CSV parser (handles quoted commas + newlines)
+  let r=['']; let q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ r[field]+='"'; i++; } else q=false; } else r[field]+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ field++; r[field]=''; }
+    else if(c==='\n'){ rows.push(r); r=['']; field=0; }
+    else if(c==='\r'){ /* skip */ }
+    else r[field]+=c;
+  }
+  if(r.length>1 || r[0]!=='') rows.push(r);
+  return rows.filter(x=>x.some(c=>String(c).trim()!==''));
+}
+function _impOpenModal(){ const m=document.getElementById('importJanoctModal'); if(m) m.classList.add('open'); }
+function _impCloseModal(){ const m=document.getElementById('importJanoctModal'); if(m) m.classList.remove('open'); }
+document.addEventListener('DOMContentLoaded', ()=>{
+  const b=document.getElementById('importJanoctBtn'); if(b) b.onclick=()=>{ try{ document.getElementById('settingModal').classList.remove('open'); }catch(e){} _impOpenModal(); };
+  const bk=document.getElementById('importJanoctBack'), cl=document.getElementById('importJanoctClose'), dn=document.getElementById('importJanoctDone');
+  [bk,cl,dn].forEach(x=>{ if(x) x.onclick=_impCloseModal; });
+  const fi=document.getElementById('importJanoctFile');
+  if(fi) fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ try{ _impJanoctAnalyse(String(rd.result||'')); }catch(e){ alert('Import gagal baca fail: '+(e.message||e)); } }; rd.readAsText(f); };
+  const cf=document.getElementById('importJanoctConfirm');
+  if(cf) cf.onclick=()=>{
+    if(!_impJanoctPending.length){ alert('Takde yang baru nak masuk.'); return; }
+    if(!confirm('Masukkan '+_impJanoctPending.length+' invoice baru sebagai BELUM BAYAR?\nData lama tak disentuh. Yang dah ada dah skip.')) return;
+    try{
+      _impJanoctPending.forEach((r,idx)=>{
+        invoices.push({id:'imp'+Date.now()+'_'+idx+'_'+Math.floor(Math.random()*10000), _editedAt:Date.now(), name:r.name, inv:r.inv, price:r.price, date:r.date, cat:r.cat, note:r.note, isSelfBilled:!!r.isSB, selfItems:r.selfItems||[], img:'', pdf:'', pages:[], hasPdf:false, paid:false, pv:'', payDate:'', payMethod:'', split:null, paymentImg:'', paymentPdf:'', paymentPages:[]});
+      });
+      save(); try{ render(); }catch(e){}
+      showToast('Dah masuk '+_impJanoctPending.length+' invoice baru — semua Belum Bayar');
+      _impJanoctPending=[]; document.getElementById('importJanoctConfirm').disabled=true; _impCloseModal();
+    }catch(e){ alert('Import gagal: '+(e.message||e)); }
+  };
+});
+function _impJanoctAnalyse(text){
+  const rows=_impParseCSV(text);
+  if(!rows.length) throw new Error('Fail kosong');
+  const head=rows[0].map(h=>String(h||'').trim().toLowerCase());
+  const idx=(names)=>{ for(const n of names){ const i=head.indexOf(n); if(i>=0) return i; } return -1; };
+  const cTarikh=idx(['tarikh','tarikh invoice']), cSup=idx(['nama supplier','supplier']), cInv=idx(['no invoice','no. invoice','no invois']), cNota=idx(['nota / remark','nota','remark']), cPrice=idx(['price','harga']), cCat=idx(['category','kategori']), cAsal=idx(['nama asal']);
+  if(cTarikh<0||cSup<0||cPrice<0) throw new Error('Header CSV tak kenal. Kena ada Tarikh, Nama Supplier, Price.');
+  const raw=rows.slice(1).map(r=>({tarikh:String(r[cTarikh]||'').trim(), sup:String(r[cSup]||'').trim(), inv:String(cInv>=0?r[cInv]||'':'').trim(), nota:String(cNota>=0?r[cNota]||'':'').trim(), price:parseFloat(String(r[cPrice]||'').replace(/[^0-9.\-]/g,''))||0, cat:String(cCat>=0?r[cCat]||'':'stock').trim().toLowerCase()||'stock', asal:String(cAsal>=0?r[cAsal]||'':'').trim()}));
+  // sedia ada dalam app — map untuk skip (canonical supplier + inv; untuk tanpa invois: supplier+tarikh+harga)
+  const oldMap=new Map(); const oldEmpty=new Set(); const oldByInv=new Map();
+  (invoices||[]).forEach(o=>{ const k=_impNormSup(o.name||'')+'|'+_impNormInv(o.inv||''); if(_impNormInv(o.inv||'')){ oldMap.set(k,true); const inv=_impNormInv(o.inv||''); if(!oldByInv.has(inv)) oldByInv.set(inv,[]); oldByInv.get(inv).push({sup:o.name||'', price:Math.round(Number(o.price||0)*100)}); } oldEmpty.add(_impNormSup(o.name||'')+'|'+(o.date||'')+'|'+Math.round(Number(o.price||0)*100)); });
+  const seenA=new Set(), seenB=new Set(), seenC=new Set();
+  let nSkipAda=0, nBuangDup=0; const pending=[]; const skipEx=[];
+  raw.forEach(r=>{
+    const isSB=_impNormSup(r.sup)==='SELF BILLED';
+    const supCanon=_impNormSup(isSB ? 'SELF BILLED' : r.sup);
+    const dispName=isSB ? (r.asal||'SELF BILLED') : _impNormSup(r.sup);
+    const invNorm=_impNormInv(r.inv); const iso=_impToISO(r.tarikh);
+    const priceR=Math.round(r.price*100);
+    const kA=supCanon+'|'+invNorm+'|'+iso+'|'+priceR+'|'+_impNormNota(r.nota);
+    if(seenA.has(kA)){ nBuangDup++; return; } seenA.add(kA);
+    if(invNorm && ['stock','kegunaan kedai','baiki','lesen','personal'].includes(r.cat)){ const kB=supCanon+'|'+invNorm+'|'+priceR; if(seenB.has(kB)){ nBuangDup++; return; } seenB.add(kB); }
+    if(!invNorm){ const kC=supCanon+'|'+iso+'|'+priceR+'|'+_impNormNota(r.nota); if(seenC.has(kC)){ nBuangDup++; return; } seenC.add(kC); }
+    // dah ada dalam app? — SKIP, jangan overwrite
+    let ada=false;
+    if(invNorm){
+      if(oldMap.has(supCanon+'|'+invNorm)) ada=true;
+      // APP SENTIASA BETUL: no.invois panjang (>=6 aksara) dah ada dalam app bawah supplier lain pun = invoice sama -> SKIP. Contoh: CSV KOH YONG LONG vs app Tanpa Nama.
+      if(!ada && invNorm.length>=6 && oldByInv.has(invNorm)) ada=true;
+      // No.invois pendek (C3, 26, 1195) boleh bertembung antara supplier — skip hanya kalau harga pun sama.
+      if(!ada && invNorm.length<6 && oldByInv.has(invNorm) && oldByInv.get(invNorm).some(o=>o.price===priceR)) ada=true;
+    }
+    else { if(oldEmpty.has(supCanon+'|'+iso+'|'+priceR)) ada=true; }
+    // JEMENTAH / Y&H: existing lama mungkin nama lama — canonical dah satukan, jadi match kat atas cover.
+    if(ada){ nSkipAda++; if(skipEx.length<20) skipEx.push((r.tarikh||'')+' | '+(isSB?r.asal:r.sup)+' | '+(r.inv||'(tiada no)')+' | RM '+r.price); return; }
+    let _itemName='';
+    if(isSB){ _itemName=String(r.nota||'').replace(/\s*-\s*dari\s+.*$/i,'').trim(); if(!_itemName || _itemName.toLowerCase().startsWith('(tiada nota)')) _itemName=r.inv||'Barang'; if(!_itemName || _itemName.toLowerCase().startsWith('(tiada nota)')) _itemName='Barang - '+(r.asal||''); }
+    pending.push({name:dispName, inv:isSB?'':r.inv, price:r.price, date:iso, cat:r.cat, note:(isSB? (r.nota? r.nota+' (SELF BILLED)':'SELF BILLED') : r.nota), isSB:isSB, _invField:r.inv, _itemName:_itemName});
+  });
+  // ===== SELF BILLED cara Self Billed: kumpul ikut penjual + tarikh jadi 1 keping SB, bukan invoice biasa =====
+  // SB lama dalam app (untuk skip kalau SB sama dah ada): seller + tarikh + jumlah
+  const oldSB=new Set();
+  (invoices||[]).forEach(o=>{ if(o.isSelfBilled || String(o.inv||'').toUpperCase().startsWith('SB-')) oldSB.add(_impNormSup(o.name||'')+'|'+(o.date||'')+'|'+Math.round(Number(o.price||0)*100)); });
+  const sbRows=pending.filter(r=>r.isSB);
+  const normalRows=pending.filter(r=>!r.isSB);
+  const sbGroups=new Map();
+  sbRows.forEach(r=>{ const k=r.name+'|'+r.date; if(!sbGroups.has(k)) sbGroups.set(k,[]); sbGroups.get(k).push(r); });
+  // nombor SB seterusnya — ikut max SB yang dah ada dalam app (macam nextSB() dalam app)
+  let sbMax=0; (invoices||[]).forEach(o=>{ const v=String(o.inv||''); if(v.toUpperCase().startsWith('SB-')){ const n=parseInt(v.split('-')[1]||'0',10); if(!isNaN(n)&&n>sbMax) sbMax=n; } });
+  let nSBZero=0, nSBSkipAda=0; const sbInvoices=[];
+  sbGroups.forEach((items, k)=>{
+    const total=Math.round(items.reduce((a,b)=>a+b.price,0)*100)/100;
+    if(total<=0){ nSBZero++; return; } // SB RM0 — baris kosong/placeholder, skip
+    const seller=items[0].name, date=items[0].date;
+    if(oldSB.has(_impNormSup(seller)+'|'+date+'|'+Math.round(total*100))){ nSBSkipAda++; return; }
+    sbMax++;
+    const sbInv='SB-'+String(sbMax).padStart(3,'0');
+    // selfItems: cuba pecah "120x0.80" jadi qty x harga unit, kalau tak padan pakai qty 1
+    const selfItems=items.map(it=>{
+      let qty=1, unitPrice=it.price;
+      const m=String(it._invField||'').trim().match(/^(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)$/i);
+      if(m){ const q=parseFloat(m[1]), u=parseFloat(m[2]); if(Math.abs(q*u-it.price)<0.011){ qty=q; unitPrice=u; } }
+      let nm=String(it._itemName||'').trim()||'Barang';
+      return {name:nm, qty:qty, unit:'unit', price:unitPrice};
+    });
+    // kategori SB: ikut baris paling mahal dalam kumpulan tu
+    const catRow=items.slice().sort((a,b)=>b.price-a.price)[0];
+    sbInvoices.push({name:seller, inv:sbInv, price:total, date:date, cat:catRow.cat||'stock', note:'Self Billed — '+items.length+' barang', isSB:true, selfItems:selfItems, _sbCount:items.length});
+  });
+  _impJanoctPending=normalRows.concat(sbInvoices);
+  const pv=document.getElementById('importJanoctPreview');
+  const totRM=pending.reduce((a,b)=>a+b.price,0);
+  const totRM2=_impJanoctPending.reduce((a,b)=>a+b.price,0);
+  if(pv) pv.innerHTML='Fail dibaca: <b>'+raw.length+' baris</b><br>✅ Baru nak masuk: <b>'+_impJanoctPending.length+' rekod (RM '+totRM2.toFixed(2)+')</b> — semua jadi <b>Belum Bayar</b><br>• Invoice biasa: <b>'+normalRows.length+'</b> &nbsp;• Self Billed: <b>'+sbInvoices.length+' keping SB</b> (dari '+sbRows.length+' baris, ikut penjual + tarikh, nombor SB sambung dari yang dah ada)<br>⏭️ Dah ada dalam app (skip): <b>'+(nSkipAda+nSBSkipAda)+'</b><br>🗑️ Duplicate salah key-in dalam CSV (buang): <b>'+nBuangDup+'</b> &nbsp;• SB RM0 (baris kosong, skip): <b>'+nSBZero+'</b><br>🔒 Data lama tak disentuh langsung.';
+  const sl=document.getElementById('importJanoctSkipList');
+  if(sl) sl.innerHTML=skipEx.length? ('Contoh yang skip (dah ada):<br>'+skipEx.map(s=>'• '+s).join('<br>')) : '';
+  const cf=document.getElementById('importJanoctConfirm'); if(cf) cf.disabled=!pending.length;
+}
+
 </script>
+
+
+<!-- IMPORT CSV JANOCT V82 -->
+<div class="modal" id="importJanoctModal"><div class="sheet"><div class="closeRow"><button id="importJanoctBack">← Kembali</button><b>📥 Import CSV Jan–Okt</b><button id="importJanoctClose">✕ Tutup</button></div>
+<div style="font-size:12px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px;text-align:center">Pilih fail <b>janoct-bersih.csv</b>. Aku semak dulu — yang dah ada dalam app <b>skip</b>, yang salah key-in dalam CSV <b>buang</b>, yang baru masuk semua jadi <b>Belum Bayar</b>. Data lama tak disentuh.</div>
+<label class="btn btn-green" style="display:block;text-align:center;cursor:pointer;padding:14px;margin-top:10px">📄 Pilih Fail CSV<input id="importJanoctFile" type="file" accept=".csv,text/csv" style="display:none"></label>
+<div id="importJanoctPreview" style="font-size:13px;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;margin-top:10px;text-align:center">Belum pilih fail lagi.</div>
+<div id="importJanoctSkipList" style="font-size:11px;color:#64748B;max-height:120px;overflow:auto;margin-top:8px"></div>
+<button class="btn btn-green" id="importJanoctConfirm" style="width:100%;margin-top:10px;padding:14px" disabled="">✅ Masukkan Yang Baru Saja (Belum Bayar)</button>
+<button class="btn btn-light" id="importJanoctDone" style="width:100%;margin-top:8px">Tutup</button></div></div>
 
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
