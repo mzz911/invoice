@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -355,7 +355,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -817,6 +817,7 @@ function ikWriteLocal(){ let ok=false; try{ localStorage.setItem('ik_invoices', 
 async function ikIDBLoad(){ try{ const got=await ikIDBGet('ik_invoices'); if(got && Array.isArray(got.data) && got.data.length>(invoices||[]).length){ invoices=got.data; try{ render(); }catch(e){} } }catch(e){} }
 function _ikMarkDirty(){ _ikDirty=true; try{ clearTimeout(_ikSaveTimer2); }catch(e){} _ikSaveTimer2=setTimeout(()=>{ try{ _ikFlushSave(); }catch(e){} }, 1500); }
 function render(){
+  try{ migrateAutoInv(); }catch(e){}
   _renderCheckKey();
   rebuildCatList();
   let list=filtered();
@@ -851,7 +852,7 @@ function render(){
       const gtotal=g.items.reduce((a,x)=>a+signedPrice(x),0);
       const _names=[...new Set(g.items.map(x=>x.name).filter(Boolean))];
       const _supTitle=_names.length<=1 ? (_names[0]||'Tanpa Nama') : _names[0]+' + '+(_names.length-1)+' lagi';
-      const _invList=g.items.map(x=>`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• ${x.inv||'-'} • ${fmtDate(x.date)} • ${fmt(signedPrice(x))}${isCN(x)?' (CN)':''}</div>`).join('');
+      const _invList=g.items.map(x=>`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• ${fmtDate(x.date)} • ${x.inv||'-'} • ${fmt(signedPrice(x))}${isCN(x)?' (CN)':''}</div>`).join('');
       const _firstImg=g.items.find(x=>x.img)?.img||'';
       const d=document.createElement('div'); d.className='card'; if(_pinHasAny(g.items)) d.classList.add('flash-saved');
       d.innerHTML=`<div class="thumb" data-thumb>${_firstImg?supaImgTag(_firstImg):'📷'}</div><div class="meta" style="flex:1"><b>${_supTitle}</b>${_names.length>1?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_names.join(' • ')}</div>`:''}${_invList}<div style="margin-top:4px"><span class="pill hold">🚨 URGENT • ${g.holdId||''}</span></div><div style="font-size:11px;color:#666;margin-top:2px">Urgent: ${fmtDate(g.holdDate)}</div></div><div class="right"><div class="price">${fmt(gtotal)}</div><div style="font-size:11px;color:#666">${g.items.length} invoice</div></div>`;
@@ -896,7 +897,7 @@ function render(){
     let _paidLastDay=''; _glist.forEach(g=>{
       if(g.payDate!==_paidLastDay){ _paidLastDay=g.payDate; const _dayGroups=_glist.filter(x=>x.payDate===g.payDate); const _dayTotal=_dayGroups.reduce((s,gg)=>s+gg.items.reduce((s2,x)=>s2+signedPrice(x),0),0); const _dayAll=_dayGroups.flatMap(gg=>gg.items); const _dayCount=_dayAll.length; const _hd=document.createElement('div'); _hd.style.cssText='background:#e8f5e9;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;margin:10px 0 4px'; _hd.textContent=fmtDate(g.payDate)+' • '+_dayGroups.length+' PV • '+pvCountLabel(_dayAll)+' • '+fmt(_dayTotal); box.appendChild(_hd); }
       const gtotal=g.items.reduce((s,x)=>s+signedPrice(x),0);
-      const invs=g.items.map(x=>x.inv||'').filter(Boolean).join(' • '); const _invList=g.items.map(x=>`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• ${x.inv||'-'} • ${fmtDate(x.date)} • ${fmt(signedPrice(x))}${isCN(x)?' (CN)':''}</div>`).join('');
+      const invs=g.items.map(x=>x.inv||'').filter(Boolean).join(' • '); const _invList=g.items.map(x=>`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• ${fmtDate(x.date)} • ${x.inv||'-'} • ${fmt(signedPrice(x))}${isCN(x)?' (CN)':''}</div>`).join('');
       const hasResit=g.items.some(x=>x.paymentImg);
       // --- SWIPE WRAP untuk Cancel PV / Batal Bayar - HANYA di Dah Bayar ---
       const wrap=document.createElement('div'); wrap.className='swipeWrap';
@@ -1006,7 +1007,7 @@ function render(){
     const _cardDay=_card.sortKey||'';
     if(_cardDay!==_lastDay){ _lastDay=_cardDay; const _dayCards=_cards.filter(c=>c.sortKey===_cardDay); const _dayTotal=_dayCards.reduce((s,c)=>s+(c.type==='group'?c.group.items.reduce((s2,x)=>s2+signedPrice(x),0):signedPrice(c.item)),0); const _dayAllSemua=_dayCards.flatMap(c=>c.type==='group'?c.group.items:[c.item]); const _dayCount=_dayAllSemua.length; const _hd=document.createElement('div'); _hd.style.cssText='background:#e8f5e9;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;margin:10px 0 4px'; _hd.textContent=fmtDate(_cardDay)+' • '+pvCountLabel(_dayAllSemua)+' • '+fmt(_dayTotal); box.appendChild(_hd); }
     if(_card.type==='group'){
-      const g=_card.group; const gtotal=g.items.reduce((s,x)=>s+signedPrice(x),0); const invs=g.items.map(x=>x.inv||'').filter(Boolean).join(' • '); const _invList=g.items.map(x=>`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• ${x.inv||'-'} • ${fmtDate(x.date)} • ${fmt(signedPrice(x))}${isCN(x)?' (CN)':''}</div>`).join(''); const hasResit=g.items.some(x=>x.paymentImg);
+      const g=_card.group; const gtotal=g.items.reduce((s,x)=>s+signedPrice(x),0); const invs=g.items.map(x=>x.inv||'').filter(Boolean).join(' • '); const _invList=g.items.map(x=>`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• ${fmtDate(x.date)} • ${x.inv||'-'} • ${fmt(signedPrice(x))}${isCN(x)?' (CN)':''}</div>`).join(''); const hasResit=g.items.some(x=>x.paymentImg);
       const _names=[...new Set(g.items.map(x=>x.name).filter(Boolean))]; const _supTitle=_names.length<=1 ? (_names[0]||'Tanpa Nama') : _names[0]+' + '+(_names.length-1)+' lagi';
       // SwipeWrap macam tab Dah Bayar - swipe kiri keluar 2 action: Remove All + Cancel PV
       const _wrapAll=document.createElement('div'); _wrapAll.className='swipeWrap';
@@ -1054,7 +1055,7 @@ function render(){
     const splitTxt = x.payMethod==='Split Payment' && x.split ? 'Split: '+Object.entries(x.split).filter(([k,v])=>v>0).map(([k,v])=>`${k.replace('Bank Transfer','Bank').replace('QR / E-Wallet','QR')} ${Number(v)}`).join(' • ') : '';
     cc.innerHTML=`${x.isStokKedai?'':`<label class="tickzone"><input type="checkbox" ${selected.has(x.id)?'checked':''} style="width:30px;height:30px;margin:0;accent-color:#7C3AED"></label>`}
     ${x.isStokKedai?'':`<div class="thumb" data-thumb>${x.img?supaImgTag(x.img):'📷'}</div>`}
-    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'INV-'} • ${x.cat||''}</div>${(x.isStokKedai&&x.stokTujuan==='peribadi'&&x.stokNama)?`<div style="font-size:11px;color:#9D174D;font-weight:700">👤 Ambil: ${String(x.stokNama).replace(/</g,'&lt;')}</div>`:''}${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${(x.isSelfBilled && !x.isStokKedai)?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${_noteTxt?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${_noteTxt}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${(x.payMethod && !x.isStokKedai)?payPillHTML(x.payMethod):''}</div>
+    <div class="meta"><b>${x.name}</b><div>${fmtDate(x.date)} • ${x.inv||'IV-'} • ${x.cat||''}</div>${(x.isStokKedai&&x.stokTujuan==='peribadi'&&x.stokNama)?`<div style="font-size:11px;color:#9D174D;font-weight:700">👤 Ambil: ${String(x.stokNama).replace(/</g,'&lt;')}</div>`:''}${_stokItemsTxt?`<div style="font-size:11px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🧊 ${_stokItemsTxt}</div>`:''}${(x.isSelfBilled && !x.isStokKedai)?`<div><span class="pill sb-pill">🧾 SELF BILLED • ${x.inv||''}</span></div>`:''}${_noteTxt?`<div style="font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${_noteTxt}</div>`:''}${splitTxt?`<div style="font-weight:600">${splitTxt}</div>`:''}${(x.payMethod && !x.isStokKedai)?payPillHTML(x.payMethod):''}</div>
     <div class="right"><div class="price">${fmt(signedPrice(x))}</div>${x.isStokKedai?(x.stokTujuan==='peribadi'?'<span class="pill" style="background:#FCE7F3;color:#9D174D;border:1px solid #FBCFE8">🏠 NOTA • Ambil Peribadi</span>':'<span class="pill" style="background:#FFFBEB;color:#92400E;border:1px solid #FDE68A">📝 NOTA • Ambil Stok</span>'):'<span class="pill '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'Dah Bayar':'Belum Bayar')+'</span>'}${(!x.paid&&x.onHold)?`<div><span class="pill hold">🚨 URGENT</span></div><div style="font-size:11px;font-weight:700;color:#92400E">${x.holdId||''}</div>`:''}${x.paid&&x.pv?`<div><span class="pill pv">${x.pv}</span></div><div style="font-size:11px;color:#666">Bayar: ${fmtDate(x.payDate)}</div>`:''}${x.paymentImg?`<div>🧾</div>`:''}</div>`;
     const _tz=cc.querySelector('.tickzone'); if(_tz) _tz.onclick=e=>{ e.stopPropagation(); };
     const _cbx=cc.querySelector('input'); if(_cbx) _cbx.onchange=e=>{ if(e.target.checked){ if(!ikCanTick(x)){ e.target.checked=false; try{ showToast('Tick supplier sama je — dah tick '+(ikSelSupplier()||'')); }catch(err){} return; } selected.add(x.id); } else selected.delete(x.id); render(); };
@@ -1501,7 +1502,7 @@ async function openDetail(id){ const x=invoices.find(y=>y.id===id); if(!x)return
  const dp1=b.querySelector('#dlPdfOne'); if(dp1) dp1.onclick=()=>downloadPdfOne(x); function sbToInvoice(x){
   const _old=x.inv||'';
   if(!confirm('Jadikan Self Billed '+_old+' ni invoice biasa?\n\nPill SELF BILLED + butang Cetak Nota / Convert Gambar akan hilang. Supplier, barang, tarikh, jumlah & status bayar kekal.')) return;
-  const _auto='INV-'+new Date().toISOString().slice(0,10)+'-'+String(Date.now()).slice(-4);
+  const _auto=nextAutoInv(x.date);
   const _baru=prompt('No. Invoice sebenar (tukar kalau ada no sebenar / biarkan untuk auto '+_auto+'):', _auto);
   if(_baru===null) return;
   const _inv=(_baru||'').trim()||_auto;
@@ -2131,6 +2132,50 @@ function renderCatManager(){ const box=document.getElementById('catListBox'); bo
 // ===== SELF BILLED - SB-001 =====
 let sbItems=[]; var _sbNotaDone=false; var _sbNotaSig='';
 function nextSB(){ let mx=0; try{ invoices.forEach(x=>{ const v=String(x.inv||''); if(v.toUpperCase().startsWith('SB-')){ const n=parseInt(v.split('-')[1]||'0',10); if(!isNaN(n)&&n>mx) mx=n; } }); }catch(e){} return 'SB-'+String(mx+1).padStart(3,'0'); }
+function _ivYYMM(_d){ const m=String(_d||'').match(/^(\d{4})-(\d{2})-/); if(m) return m[1].slice(2)+m[2]; return null; }
+function nextAutoInv(_d){ let _ym=_ivYYMM(_d); if(!_ym){ const _n=new Date(); _ym=String(_n.getFullYear()).slice(2)+String(_n.getMonth()+1).padStart(2,'0'); } return 'IV-'+_ym+'-'+String(Date.now()).slice(-4); }
+function migrateAutoInv(){
+  const _patOld=/^INV-(\d{4})-(\d{2})-(\d{2})-(\d{4})$/;
+  const _patNew=/^IV-(\d{4})-(\d{4})$/;
+  let _n=0; const _owner={};
+  function _bump(x,_sk,_yymm,_suf){
+    let _nw='IV-'+_yymm+'-'+_suf, _try=0;
+    while(_owner[_sk+'|'+_nw] && _owner[_sk+'|'+_nw]!==x && _try<100){ _try++; _nw='IV-'+_yymm+'-'+String((Number(_suf)+_try)%10000).padStart(4,'0'); }
+    if(_owner[_sk+'|'+_nw] && _owner[_sk+'|'+_nw]!==x) return null;
+    _owner[_sk+'|'+_nw]=x; return _nw;
+  }
+  function _conv(list){
+    (list||[]).forEach(x=>{
+      const v=String(x.inv||''); const _sk=String(x.name||'').trim().toLowerCase();
+      const m=_patOld.exec(v);
+      if(m){
+        const _nw=_bump(x,_sk,m[1].slice(2)+m[2],m[4]);
+        if(!_nw) return;
+        x.inv=_nw; try{ x._editedAt=Date.now(); }catch(e){} _n++;
+        return;
+      }
+      const m2=_patNew.exec(v);
+      if(!m2) return;
+      const _want=_ivYYMM(x.date);
+      if(_want && m2[1]!==_want){
+        if(_owner[_sk+'|'+v]===x) delete _owner[_sk+'|'+v];
+        const _nw=_bump(x,_sk,_want,m2[2]);
+        if(!_nw){ _owner[_sk+'|'+v]=x; return; }
+        x.inv=_nw; try{ x._editedAt=Date.now(); }catch(e){} _n++;
+      } else {
+        if(_owner[_sk+'|'+v] && _owner[_sk+'|'+v]!==x){
+          const _nw=_bump(x,_sk,m2[1],m2[2]);
+          if(!_nw) return;
+          x.inv=_nw; try{ x._editedAt=Date.now(); }catch(e){} _n++;
+        } else {
+          _owner[_sk+'|'+v]=x;
+        }
+      }
+    });
+  }
+  _conv(invoices); try{ _conv(cancelledPVs); }catch(e){}
+  if(_n){ try{ save(); }catch(e){} try{ showToast('Tukar '+_n+' no auto ke format IV-YYMM'); }catch(e){} }
+}
 function sbCalcTotal(){ return sbItems.reduce((s,it)=>s+Number(it.qty||0)*Number(it.price||0),0); }
 function sbRenderItems(){
   const list=document.getElementById('sbItemsList'); if(!list) return;
@@ -2235,7 +2280,7 @@ try{
 }catch(e){}
 
 let _saveAsUrgent=false;
-document.getElementById('addSave').onclick=()=>{ const _urgentThisSave=_saveAsUrgent; _saveAsUrgent=false; let _raw=document.getElementById('fName').value; let name=normSupName(_raw); const _ex=getSuppliers().find(s=>s.toLowerCase()===name.toLowerCase()); if(_ex) name=_ex; inv=document.getElementById('fInv').value.trim(), date=document.getElementById('fDate').value, cat=document.getElementById('fCat').value, note=(document.getElementById('fNote')?document.getElementById('fNote').value.trim():''); if(!name) name='Tanpa Nama'; if(!inv) inv='INV-' + new Date().toISOString().slice(0,10) + '-' + String(Date.now()).slice(-4); let price=parseFloat(document.getElementById('fPrice').value); if(isNaN(price)) price=0; const _isSB=!!document.getElementById('fSelfBilled')?.checked; if(_isSB){ const _sbd=document.getElementById('fSBDate')?.value; if(_sbd) date=_sbd; try{ document.getElementById('fDate').value=date; }catch(e){} if(sbItems.length) price=sbCalcTotal(); if(!inv || !String(inv).toUpperCase().startsWith('SB-')) inv=nextSB(); } if(_isSB && sbItems.length){ try{ var _sbNeedConvert=false; if(!editId){ if(!pendingPages.length && !pendingImg) _sbNeedConvert=true; } else { if(!_editPagesTouched) _sbNeedConvert=true; } if(_sbNeedConvert){ var _sbData={name:name, inv:inv, date:date, price:price, paid:false, pv:'', payDate:'', payMethod:'', note:note, selfItems:sbItems.map(function(s){ return {name:s.name, qty:s.qty, unit:s.unit, price:s.price}; })}; var _sbImg=sbNotaImageDataUrl(_sbData); pendingImg=_sbImg; pendingPages=[_sbImg]; try{ _editPagesTouched=true; }catch(e){} try{ pendingPdf=''; _pendingPdfIsOriginal=false; }catch(e){} try{ _sbNotaDone=true; _sbNotaSig=JSON.stringify(sbItems); }catch(e){} try{ setThumb(_sbImg); updatePagesUI(); }catch(e){} } }catch(e){} }
+document.getElementById('addSave').onclick=()=>{ const _urgentThisSave=_saveAsUrgent; _saveAsUrgent=false; let _raw=document.getElementById('fName').value; let name=normSupName(_raw); const _ex=getSuppliers().find(s=>s.toLowerCase()===name.toLowerCase()); if(_ex) name=_ex; inv=document.getElementById('fInv').value.trim(), date=document.getElementById('fDate').value, cat=document.getElementById('fCat').value, note=(document.getElementById('fNote')?document.getElementById('fNote').value.trim():''); if(!name) name='Tanpa Nama'; if(!inv) inv=nextAutoInv(date); let price=parseFloat(document.getElementById('fPrice').value); if(isNaN(price)) price=0; const _isSB=!!document.getElementById('fSelfBilled')?.checked; if(_isSB){ const _sbd=document.getElementById('fSBDate')?.value; if(_sbd) date=_sbd; try{ document.getElementById('fDate').value=date; }catch(e){} if(sbItems.length) price=sbCalcTotal(); if(!inv || !String(inv).toUpperCase().startsWith('SB-')) inv=nextSB(); } if(_isSB && sbItems.length){ try{ var _sbNeedConvert=false; if(!editId){ if(!pendingPages.length && !pendingImg) _sbNeedConvert=true; } else { if(!_editPagesTouched) _sbNeedConvert=true; } if(_sbNeedConvert){ var _sbData={name:name, inv:inv, date:date, price:price, paid:false, pv:'', payDate:'', payMethod:'', note:note, selfItems:sbItems.map(function(s){ return {name:s.name, qty:s.qty, unit:s.unit, price:s.price}; })}; var _sbImg=sbNotaImageDataUrl(_sbData); pendingImg=_sbImg; pendingPages=[_sbImg]; try{ _editPagesTouched=true; }catch(e){} try{ pendingPdf=''; _pendingPdfIsOriginal=false; }catch(e){} try{ _sbNotaDone=true; _sbNotaSig=JSON.stringify(sbItems); }catch(e){} try{ setThumb(_sbImg); updatePagesUI(); }catch(e){} } }catch(e){} }
 if(String(inv||'').trim().toUpperCase().startsWith('CN') && price>0) price=-Math.abs(price); // Elak redundant - supplier sama + no invoice sama = dah ada
   const _dup = invoices.find(y=> y.id!==editId && String(y.inv||'').trim().toUpperCase()===String(inv||'').trim().toUpperCase() && String(y.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());
   if(_dup){ alert('Dah ada invoice sama!\n\n'+_dup.name+' - '+_dup.inv+' - '+fmtDate(_dup.date)+' - '+fmt(signedPrice(_dup))+'\n\nTukar No Invoice lain dulu.'); return; }
