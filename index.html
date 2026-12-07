@@ -352,7 +352,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -2872,13 +2872,16 @@ function stokRenderPopular(){
   }
   el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>';
 }
-// ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V117 - GAYA LOYVERSE) =====
-// V117: PATAH BALIK ke cara kamera V111 yang dah sah jalan (kamera belakang elok).
-// Punca rosak: flag useBarCodeDetectorIfSupported (V112) tukar cara library ambik kamera,
-// kat iPhone dia terus ambik kamera depan - facingMode / exact pun dia tak peduli.
-// Jadi flag tu BUANG terus. Kamera ikut V111 sebijik: Html5Qrcode biasa + facingMode environment.
-// UI Loyverse + Flash + scan berterusan + Ambil Gambar semua kekal.
-let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0, _stokTorchOn=false, _stokScanPauseUntil=0;
+// ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V118 - ENJIN NATIVE) =====
+// V118: ZXing (html5-qrcode) tak dapat baca barcode Gardenia yang melengkung / silau / kabur,
+// padahal Loyverse boleh - sebab Loyverse pakai enjin native phone.
+// V118 pakai BarcodeDetector native phone sendiri (sama kelas dengan app native):
+// - Kamera: getUserMedia sendiri, paksa belakang (exact environment), kita yang kawal.
+// - Baca: BarcodeDetector detect atas frame video tiap 150ms.
+// - Kalau phone takde BarcodeDetector: jatuh ke cara V117 (ZXing) automatik.
+let _stokScanStream=null, _stokScanTimer=null, _stokScanCanvas=null,
+    _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0,
+    _stokTorchOn=false, _stokScanPauseUntil=0, _stokScanMode='native';
 function stokScanLoadLib(){
   if(window.Html5Qrcode) return Promise.resolve();
   if(_stokScanLibLoading) return _stokScanLibLoading;
@@ -2891,9 +2894,13 @@ function stokScanLoadLib(){
   return _stokScanLibLoading;
 }
 async function stokScanStopLive(){
+  if(_stokScanTimer){ clearInterval(_stokScanTimer); _stokScanTimer=null; }
+  if(_stokScanStream){ _stokScanStream.getTracks().forEach(tr=>{ try{tr.stop();}catch(e){} }); _stokScanStream=null; }
+  const v=document.getElementById('stokScanVideo'); if(v){ v.pause(); v.srcObject=null; v.style.display='none'; }
   try{ if(_stokScanObj && _stokScanRunning){ await _stokScanObj.stop(); } }catch(e){}
   try{ if(_stokScanObj){ _stokScanObj.clear(); } }catch(e){}
   _stokScanObj=null; _stokScanRunning=false; _stokTorchOn=false;
+  const rd=document.getElementById('stokScanReader'); if(rd) rd.style.display='none';
   const tb=document.getElementById('stokScanTorchBtn'); if(tb) tb.textContent='💡 Flash OFF';
 }
 function stokScanSetStatus(txt){ const st=document.getElementById('stokScanStatus'); if(st) st.textContent=txt; }
@@ -2902,9 +2909,38 @@ function stokScanFlashOk(){
   f.style.borderColor='#22C55E'; f.style.boxShadow='0 0 18px #22C55E';
   setTimeout(()=>{ f.style.borderColor='rgba(255,255,255,.9)'; f.style.boxShadow='none'; }, 400);
 }
-async function stokScanStartLive(){
-  _stokScanFails=0; _stokScanPauseUntil=0;
-  // Cara V111 sebijik - Html5Qrcode biasa, tanpa flag experimental, tanpa videoConstraints
+const STOK_SCAN_FORMATS = ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','qr_code'];
+async function stokScanStartNative(){
+  _stokScanMode='native'; _stokScanFails=0; _stokScanPauseUntil=0;
+  const det = new window.BarcodeDetector({ formats: STOK_SCAN_FORMATS });
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ exact:'environment' } }, audio:false }); }
+  catch(e){ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false }); }
+  _stokScanStream = stream;
+  const v=document.getElementById('stokScanVideo');
+  v.style.display='block'; v.srcObject=stream; await v.play();
+  const rd=document.getElementById('stokScanReader'); if(rd) rd.style.display='none';
+  _stokScanCanvas = _stokScanCanvas || document.createElement('canvas');
+  _stokScanTimer = setInterval(async ()=>{
+    if(Date.now() < _stokScanPauseUntil) return;
+    try{
+      if(!v.videoWidth) return;
+      _stokScanCanvas.width = v.videoWidth; _stokScanCanvas.height = v.videoHeight;
+      const ctx = _stokScanCanvas.getContext('2d'); ctx.drawImage(v, 0, 0);
+      const codes = await det.detect(_stokScanCanvas);
+      if(codes && codes.length && codes[0].rawValue){
+        _stokScanPauseUntil = Date.now() + 800;
+        stokScanGot(codes[0].rawValue);
+      }
+    }catch(e){}
+  }, 150);
+  stokScanSetStatus('Kamera belakang (Native) - hala barcode ke dalam kotak');
+}
+async function stokScanStartZXing(){
+  _stokScanMode='zxing'; _stokScanFails=0; _stokScanPauseUntil=0;
+  await stokScanLoadLib();
+  const rd=document.getElementById('stokScanReader'); if(rd) rd.style.display='block';
+  const v=document.getElementById('stokScanVideo'); if(v) v.style.display='none';
   _stokScanObj = new Html5Qrcode('stokScanReader');
   await _stokScanObj.start({ facingMode: 'environment' }, { fps: 20, qrbox: { width: 320, height: 140 } }, (decoded)=>{
     if(Date.now() < _stokScanPauseUntil) return;
@@ -2916,16 +2952,20 @@ async function stokScanStartLive(){
     else if(_stokScanFails===160) stokScanSetStatus('⌛ Masih tak dapat... cuba 📸 Ambil Gambar, atau taip nombor bawah barcode tu.');
   });
   _stokScanRunning=true;
-  stokScanSetStatus('Kamera belakang - hala barcode ke dalam kotak');
+  stokScanSetStatus('Kamera belakang (ZXing) - hala barcode ke dalam kotak');
 }
 async function stokScanOpen(){
   const m=document.getElementById('stokScanModal'); if(m) m.style.display='block';
   const rb=document.getElementById('stokScanRestartBtn'); if(rb) rb.style.display='none';
   stokScanSetStatus('⏳ Buka kamera belakang...');
   try{
-    await stokScanLoadLib();
     await stokScanStopLive();
-    await stokScanStartLive();
+    if(window.BarcodeDetector){
+      try{ await stokScanStartNative(); }
+      catch(eN){ await stokScanStartZXing(); }
+    } else {
+      await stokScanStartZXing();
+    }
   }catch(e){
     stokScanSetStatus('❌ '+(e.message||e)+' - benarkan kamera untuk web ni kat Settings Safari.');
   }
@@ -2941,17 +2981,20 @@ function stokScanGot(decoded){
       return true;
     }
   }catch(e){}
-  // 0 atau banyak match: tutup scanner, tunjuk hasil carian - pilih sendiri
   stokScanClose();
   const inp=document.getElementById('stokSearch'); if(inp) inp.value=decoded;
   stokShowForQuery(decoded);
   return false;
 }
 async function stokScanToggleTorch(){
-  if(!_stokScanObj || !_stokScanRunning){ stokScanSetStatus('Buka kamera dulu.'); return; }
   try{
     _stokTorchOn = !_stokTorchOn;
-    await _stokScanObj.applyVideoConstraints({ advanced: [{ torch: _stokTorchOn }] });
+    if(_stokScanMode==='native' && _stokScanStream){
+      const track = _stokScanStream.getVideoTracks()[0];
+      await track.applyConstraints({ advanced: [{ torch: _stokTorchOn }] });
+    } else if(_stokScanObj && _stokScanRunning){
+      await _stokScanObj.applyVideoConstraints({ advanced: [{ torch: _stokTorchOn }] });
+    } else { stokScanSetStatus('Buka kamera dulu.'); return; }
     const tb=document.getElementById('stokScanTorchBtn'); if(tb) tb.textContent = _stokTorchOn ? '💡 Flash ON' : '💡 Flash OFF';
   }catch(e){ _stokTorchOn=false; stokScanSetStatus('⚠️ Flash tak support kat phone ni - cuba cari tempat terang sikit.'); }
 }
@@ -2959,8 +3002,18 @@ async function stokScanFromPhoto(file){
   if(!file) return;
   stokScanSetStatus('⏳ Baca gambar...');
   try{
-    await stokScanLoadLib();
     await stokScanStopLive();
+    if(window.BarcodeDetector){
+      const bmp = await createImageBitmap(file);
+      const det = new window.BarcodeDetector({ formats: STOK_SCAN_FORMATS });
+      const codes = await det.detect(bmp);
+      if(codes && codes.length && codes[0].rawValue){
+        if(stokScanGot(codes[0].rawValue)) stokScanOpen();
+        return;
+      }
+      throw new Error('tak baca');
+    }
+    await stokScanLoadLib();
     if(!_stokScanObj) _stokScanObj = new Html5Qrcode('stokScanReader');
     const code = await _stokScanObj.scanFile(file, true);
     if(stokScanGot(code)) stokScanOpen();
@@ -4247,37 +4300,20 @@ function _impJanoctAnalyse(text){
 
 <script>window.addEventListener('pagehide', function(){ try{ _ikFlushSave(); }catch(e){} }); window.addEventListener('beforeunload', function(){ try{ _ikFlushSave(); }catch(e){} });</script>
 
-<div id="stokScanModal" style="display:none;position:fixed;inset:0;background:#000;z-index:99999">
-<style>
-#stokScanReader{position:absolute;inset:0}
-#stokScanReader video{width:100%!important;height:100%!important;object-fit:cover}
-#qr-shaded-region,.qr-shaded-region{display:none!important}
-@keyframes stokScanLine{0%{top:6px}50%{top:calc(100% - 8px)}100%{top:6px}}
-#stokScanLine{animation:stokScanLine 1.6s ease-in-out infinite}
-</style>
-<div id="stokScanReader"></div>
-<div style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(340px,88vw);height:150px;pointer-events:none">
-<div id="stokScanFrame" style="position:absolute;inset:0;border:2px solid rgba(255,255,255,.9);border-radius:12px"></div>
-<div id="stokScanLine" style="position:absolute;left:8px;right:8px;height:2px;background:#EF4444;box-shadow:0 0 8px #EF4444"></div>
-</div>
-<div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px">
-<button class="btn btn-light" onclick="stokScanClose()" style="padding:8px 14px;border-radius:999px">✕ Tutup</button>
-<div style="display:flex;gap:8px">
-<button class="btn btn-light" id="stokScanTorchBtn" onclick="stokScanToggleTorch()" style="padding:8px 14px;border-radius:999px">💡 Flash OFF</button>
-</div>
-</div>
-<div style="position:absolute;left:0;right:0;top:calc(42% + 100px);text-align:center;padding:0 16px;pointer-events:none">
-<div id="stokScanStatus" style="display:inline-block;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px">Hala barcode ke dalam kotak</div>
-</div>
-<div style="position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:center">
-<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-<button class="btn btn-light" onclick="document.getElementById('stokScanFile').click()" style="padding:10px 14px;border-radius:999px">📸 Ambil Gambar</button>
-<button class="btn btn-green" id="stokScanRestartBtn" onclick="stokScanOpen()" style="display:none;padding:10px 14px;border-radius:999px">🔄 Buka Kamera Balik</button>
-<button class="btn btn-green" onclick="stokScanClose()" style="padding:10px 18px;border-radius:999px">✅ Siap - Lihat Senarai</button>
-</div>
-<div style="font-size:11px;color:rgba(255,255,255,.8);margin-top:8px">Scan lagi untuk tambah barang seterusnya. Kalau tak dapat baca, taip nombor bawah barcode kat kotak Cari.</div>
-</div>
-<input type="file" id="stokScanFile" accept="image/*" capture="environment" style="display:none" onchange="stokScanFromPhoto(this.files &amp;&amp; this.files[0]); this.value='';">
+<div id="stokScanModal" style="display:none; position:fixed; inset:0; z-index:9999; background:#000;">
+  <style>#stokScanReader video{width:100%!important; height:100%!important; object-fit:cover;}</style>
+  <video id="stokScanVideo" playsinline="" muted="" autoplay="" style="display:none; width:100%; height:100%; object-fit:cover;"></video>
+  <div id="stokScanReader" style="display:none; width:100%; height:100%;"></div>
+  <div id="stokScanFrame" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:88%; max-width:420px; height:130px; border:3px solid rgba(255,255,255,.9); border-radius:14px; pointer-events:none;"></div>
+  <div style="position:absolute; left:0; right:0; bottom:0; padding:14px; background:linear-gradient(transparent, rgba(0,0,0,.85));">
+    <div id="stokScanStatus" style="color:#fff; text-align:center; font-size:14px; margin-bottom:10px; min-height:20px;">Hala barcode ke dalam kotak</div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button id="stokScanTorchBtn" onclick="stokScanToggleTorch()" style="flex:1; padding:13px 6px; border-radius:12px; border:0; background:#FACC15; font-size:15px; font-weight:700;">💡 Flash OFF</button>
+      <label style="flex:1; padding:13px 6px; border-radius:12px; background:#fff; font-size:15px; font-weight:700; text-align:center;">📸 Ambil Gambar<input type="file" accept="image/*" capture="environment" style="display:none" onchange="stokScanFromPhoto(this.files[0]); this.value=''"></label>
+      <button onclick="stokScanClose()" style="flex:1; padding:13px 6px; border-radius:12px; border:0; background:#EF4444; color:#fff; font-size:15px; font-weight:700;">✕ Tutup</button>
+    </div>
+    <button id="stokScanRestartBtn" onclick="stokScanOpen()" style="display:none; width:100%; margin-top:10px; padding:13px; border-radius:12px; border:0; background:#22C55E; color:#fff; font-size:15px; font-weight:700;">🔄 Cuba Lagi</button>
+  </div>
 </div>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
