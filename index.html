@@ -2873,7 +2873,7 @@ function stokRenderPopular(){
   el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>';
 }
 // ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V114 - GAYA LOYVERSE) =====
-// V115: kamera belakang JE - takde pilihan kamera depan langsung.
+// V116: kamera belakang JE, paksa exact environment - Safari tak boleh senyap2 bagi kamera depan.
 // senaraikan semua kamera, pilih yang BELAKANG secara eksplisit. Gaya Loyverse: scan berterusan, barang terus masuk senarai.
 let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0, _stokTorchOn=false, _stokScanPauseUntil=0;
 function stokScanLoadLib(){
@@ -2930,12 +2930,20 @@ async function stokScanPickBackCamera(){
 async function stokScanOpen(){
   const m=document.getElementById('stokScanModal'); if(m) m.style.display='block';
   const rb=document.getElementById('stokScanRestartBtn'); if(rb) rb.style.display='none';
-  stokScanSetStatus('⏳ Buka kamera...');
+  stokScanSetStatus('⏳ Buka kamera belakang...');
   try{
     await stokScanLoadLib();
     await stokScanStopLive();
-    const camId = await stokScanPickBackCamera();
-    await stokScanStartLive(camId);
+    // V116: PAKSA kamera belakang - exact, Safari WAJIB bagi belakang atau fail.
+    // Tak boleh senyap2 bagi kamera depan macam facingMode biasa / label kosong.
+    try{
+      await stokScanStartLive({ facingMode: { exact: 'environment' } });
+    }catch(e1){
+      // Fallback je kalau browser lama tak support exact: cari label back dalam senarai
+      const camId = await stokScanPickBackCamera();
+      await stokScanStartLive(camId);
+    }
+    stokScanSetStatus('Kamera belakang - hala barcode ke dalam kotak');
   }catch(e){
     stokScanSetStatus('❌ '+(e.message||e)+' - benarkan kamera untuk web ni kat Settings Safari.');
   }
