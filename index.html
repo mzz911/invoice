@@ -2996,6 +2996,7 @@ async function stokScanStartQuagga(){
   });
   Quagga.onDetected(stokScanQuaggaDetected);
   Quagga.start();
+  _stokScanRunning=true;
   // PAKSA video Quagga naik: Quagga cipta video sendiri, Safari kadang tak papar -
   // pegang video tu, paksa style + playsinline + play.
   try{
@@ -3057,6 +3058,15 @@ function stokScanGot(decoded){
       return true;
     }
   }catch(e){}
+  // Kod tak jumpa kat Loyverse.
+  // Kalau LIVE scan tengah jalan: JANGAN tutup scanner - selalu sebab Quagga tersalah
+  // baca sikit bila paket masih depan kamera. Barang yg dah scan kekal, terus scan je.
+  // Kalau dari GAMBAR (scanner dah stop): baru tutup + letak kod kat kotak cari.
+  if(_stokScanRunning){
+    _stokScanPauseUntil = Date.now() + 1200;
+    stokScanSetStatus('❌ Kod '+decoded+' tak jumpa kat Loyverse - cuba scan lagi / taip nombor.');
+    return false;
+  }
   stokScanClose();
   const inp=document.getElementById('stokSearch'); if(inp) inp.value=decoded;
   stokShowForQuery(decoded);
