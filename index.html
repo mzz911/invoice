@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -2921,10 +2921,11 @@ async function stokScanStopLive(){
   const tb=document.getElementById('stokScanTorchBtn'); if(tb){ tb.textContent='⚡'; tb.style.background='none'; tb.style.color='#fff'; }
 }
 function stokScanSetStatus(txt){ const st=document.getElementById('stokScanStatus'); if(st) st.textContent=txt; }
+function stokScanTotalQty(){ return stokPicked.reduce((s,p)=>s+Number(p.qty||0),0); }
 function stokScanRefreshHud(){
   try{
     const badge=document.getElementById('stokScanTicketBadge');
-    if(badge) badge.textContent = String(stokPicked.length||0);
+    if(badge) badge.textContent = String(stokScanTotalQty());
     const ch=document.getElementById('stokScanChargeBtn');
     if(ch) ch.textContent = 'CHARGE RM ' + Number(typeof stokCalcTotal==='function' ? stokCalcTotal() : 0).toFixed(2);
   }catch(e){}
@@ -2932,7 +2933,7 @@ function stokScanRefreshHud(){
 function stokScanShowPicked(){
   if(!stokPicked.length){ stokScanSetStatus('Belum ada barang - scan dulu.'); return; }
   const list = stokPicked.map(p=> (p.name||'') + ' x' + (p.qty||1)).join(', ');
-  stokScanSetStatus('🧾 ' + stokPicked.length + ' barang - RM ' + Number(typeof stokCalcTotal==='function' ? stokCalcTotal() : 0).toFixed(2) + ': ' + list.slice(0,110));
+  stokScanSetStatus('🧾 ' + stokScanTotalQty() + ' barang - RM ' + Number(typeof stokCalcTotal==='function' ? stokCalcTotal() : 0).toFixed(2) + ': ' + list.slice(0,110));
 }
 function stokScanSaveTicket(){
   if(!stokPicked.length){ stokScanSetStatus('Belum ada barang - scan dulu.'); return; }
@@ -3099,7 +3100,7 @@ function stokScanGot(decoded){
       stokAddPicked(res[0].name, res[0].cost);
       try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){}
       stokScanFlashOk();
-      stokScanSetStatus('✅ '+res[0].name+' ditambah - '+stokPicked.length+' barang'); stokScanRefreshHud();
+      stokScanSetStatus('✅ '+res[0].name+' ditambah - '+stokScanTotalQty()+' barang'); stokScanRefreshHud();
       return true;
     }
   }catch(e){}
