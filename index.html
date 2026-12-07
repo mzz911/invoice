@@ -20,7 +20,7 @@
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invoice Kedai - BASECODE</title>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head><body>Invoice Kedai V137 SALES-HARI-NI-LIVE
 <!-- PWA: bagi app boleh Install / Add to Home Screen jadi app full-screen (iPhone + Android) -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -241,8 +241,8 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
-<body>
+
+
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
 
@@ -391,6 +391,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:11px;color:#64748B;margin-top:4px">Tarikh yang dah ada akan DIGANTI dengan data CSV ni — fail yang kau upload dikira paling latest.</div>
 <div id="csvSaleStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div>
 </div>
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-top:10px"> <div style="font-size:13px;font-weight:800">🔄 Tarik Sale Loyverse</div> <div style="font-size:11px;color:#1E40AF;margin:4px 0 8px">Tarik dari checkpoint (<span id="urSettledLabel"></span>) sampai hari ni. Tarikh dah ada di-skip, hari ni refresh. Tarikh lama yang dah betul TAK ditari balik — jimat egress.</div> <button class="btn btn-green" onclick="try{urLoyPull()}catch(e){alert(e)}" style="width:100%;padding:10px">🔄 Tarik Sale Loyverse</button> <div id="urLoyStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div> <div style="display:flex;gap:6px;margin-top:10px"><input type="date" id="urOldDate" style="padding:8px;border:1px solid #BFDBFE;border-radius:10px;flex:1"><button class="btn btn-light" onclick="urPullOldDate()" style="padding:8px 12px">Tarik Tarikh Ni</button></div> <div style="font-size:11px;color:#64748B;margin-top:4px">Kecemasan je: tarik balik SATU tarikh lama kalau jumpa salah.</div> <div id="urOldStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div> </div>
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">📥 IMPORT CSV JAN–OKT</div>
 <div style="font-size:12px;color:#64748B;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:10px;text-align:center">Import CSV janoct-bersih: yang dah ada dalam app <b>skip terus</b>, yang baru masuk semua jadi <b>Belum Bayar</b>. Data lama <b>tak disentuh langsung</b>.</div>
 <button class="btn btn-green" id="importJanoctBtn" style="padding:14px;text-align:left">📥 Import CSV Jan–Okt (Janoct Bersih)</button>
@@ -459,6 +460,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Untung Rugi ikut duit</b> — Jualan − Belian/Belanja dah bayar − Gaji. <b>Tak kira stok</b> (barang beli kira habis bulan tu walaupun belum jual). Ambilan Peribadi <b>tak ditolak</b>. Hutang Supplier = semua invoice belum bayar (semua bulan).</div>
 </div>
 <div id="urPanel-sales" style="display:none">
+<div id="urTodayLive" style="background:#ECFDF5;border:1px solid #6EE7B7;border-radius:12px;padding:12px;margin-bottom:10px"></div>
 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800">🔍 Filter Sale</div>
 <select id="urSaleMonthFilter" onchange="urSaleFilterLoad()" style="width:100%;padding:10px;border:1px solid #BFDBFE;border-radius:10px;margin-top:8px"></select>
@@ -3781,16 +3783,132 @@ function urLoyRender(){
   el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.date||'')+'</div><div style="font-size:11px;color:#1E40AF">Loyverse • '+x.count+' resit</div></div><b style="font-size:13px">'+urFmt(x.amount)+'</b></div>').join('');
   urSaleFilterTotalUpdate();
 }
+// ===== SALES HARI NI — LIVE (V137) =====
+// Auto-tarik HARI NI sahaja. TAK PERNAH scan dari 1 Jan — jimat egress.
+// Sejarah dah betul sampai checkpoint (6/12), hari ni je yang hidup.
+var _urTodayData=null; var _urTodayLastPull=0; var _urTodayTimer=null; var _urTodayPulling=false;
+function _urTodayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function _urSettledGet(){ try{ return localStorage.getItem('ur_settled_until')||'2026-12-06'; }catch(e){ return '2026-12-06'; } }
+function _urSettledSet(v){ try{ localStorage.setItem('ur_settled_until', v); }catch(e){} }
+function _urFmtTime(ts){ try{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
+function urTodayRender(){
+  const el=document.getElementById('urTodayLive'); if(!el) return;
+  const _sl=document.getElementById('urSettledLabel'); if(_sl) _sl.textContent=_urSettledGet();
+  const t=_urTodayStr();
+  if(!_urTodayData){
+    el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:12px;font-weight:800;color:#065F46">🔴 HARI NI — LIVE • '+t+'</div><div style="font-size:11px;color:#047857">Belum sync lagi — kedai belum tutup</div></div><button class="btn btn-green" onclick="urPullToday(true)" style="padding:8px 12px">↻ Tarik Hari Ni</button></div>';
+    return;
+  }
+  el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:12px;font-weight:800;color:#065F46">🔴 HARI NI — LIVE • '+t+' <span style="font-weight:400;color:#047857">— belum tutup</span></div><div style="font-size:18px;font-weight:800;color:#065F46;margin-top:2px">'+urFmt(_urTodayData.amount)+'</div><div style="font-size:11px;color:#047857">'+_urTodayData.count+' resit • Setakat '+_urFmtTime(_urTodayData.syncedAt)+(_urTodayData.state==='loading'?' • ⏳ Tarik...':'')+(_urTodayData.state==='error'?' • ⚠️ gagal, cuba lagi':'')+'</div></div><button class="btn btn-green" onclick="urPullToday(true)" style="padding:8px 12px">↻ Tarik Hari Ni</button></div>';
+}
+async function _urEdgePullDay(from, to){
+  let token = (typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
+  try{ const _s=await supaClient.auth.getSession(); if(_s && _s.data && _s.data.session && _s.data.session.access_token) token=_s.data.session.access_token; }catch(e){}
+  let _lastErr='';
+  for(let _try=0; _try<2; _try++){
+    try{
+      if(_try>0){ try{ await new Promise(r=>setTimeout(r,1500)); }catch(e){} }
+      const res = await fetch(SUPABASE_URL + '/functions/v1/pull-loyverse-sales', {method:'POST', headers:{'Content-Type':'application/json', apikey: SUPABASE_KEY, Authorization:'Bearer '+token}, body: JSON.stringify({from:from+'T00:00:00+08:00', to:to+'T00:00:00+08:00'})});
+      const j = await res.json().catch(()=>({}));
+      if(!res.ok) throw new Error((j && (j.error||j.msg)) || ('Edge Function HTTP '+res.status));
+      return true;
+    }catch(e){ _lastErr=(e.message||e); }
+  }
+  throw new Error(_lastErr||'Edge Function gagal');
+}
+async function urTodayRead(){
+  // Baca HARI NI sahaja dari Supabase (~500 resit) — bukan sebulan, bukan dari 1 Jan.
+  try{
+    if(typeof supaClient==='undefined' || !supaClient) return false;
+    const t=_urTodayStr();
+    const _addD=(s,n)=>{ const d=new Date(s+'T00:00:00+08:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+    const _to=_addD(t,1);
+    let _rows=[], _f=0;
+    while(true){
+      const _q=await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', t+'T00:00:00+08:00').lt('receipt_date', _to+'T00:00:00+08:00').order('receipt_date').range(_f,_f+999);
+      if(_q.error) throw _q.error;
+      _rows=_rows.concat(_q.data||[]);
+      if(!_q.data || _q.data.length<1000) break;
+      _f+=1000;
+    }
+    let amt=0; _rows.forEach(r=>{ amt+=Number(r.total||0); });
+    _urTodayData={date:t, amount:amt, count:_rows.length, syncedAt:Date.now(), state:'ok'};
+    try{
+      const _fm=t.slice(0,7);
+      if(urSaleFilter==='ALL' || urSaleFilter===_fm){
+        const _list=(urSaleFilterSales||[]).filter(x=>x.date!==t);
+        if(_rows.length){ _list.push({date:t, amount:amt, count:_rows.length}); _list.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))); }
+        urSaleFilterSales=_list;
+        _urSaleCacheSet(urSaleFilter||'ALL', _list);
+        urLoyRender(); urRenderSales();
+      }
+    }catch(e){}
+    urTodayRender();
+    return true;
+  }catch(e){ return false; }
+}
+async function urPullOneDay(ds){
+  // Tarik SATU tarikh sahaja: padam tarikh tu dulu (elak double + cuci void) -> Edge Function.
+  if(typeof supaClient==='undefined' || !supaClient) throw new Error('Kena login dulu.');
+  const _addD=(s,n)=>{ const d=new Date(s+'T00:00:00+08:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const _to=_addD(ds,1);
+  const _del=await supaClient.from('loyverse_sales').delete().gte('receipt_date', ds+'T00:00:00+08:00').lt('receipt_date', _to+'T00:00:00+08:00');
+  if(_del.error) throw new Error('Delete kena block — tak tarik, elak double.');
+  await _urEdgePullDay(ds, _to);
+}
+async function urPullToday(_manual){
+  if(_urTodayPulling) return;
+  const t=_urTodayStr();
+  const _now=Date.now();
+  if(!_manual && _now-_urTodayLastPull<120000){ try{ await urTodayRead(); }catch(e){} return; } // < 2 minit: baca je dari Supabase, tak panggil Edge
+  _urTodayPulling=true;
+  try{
+    if(_urTodayData) _urTodayData.state='loading';
+    urTodayRender();
+    _urTodayLastPull=_now;
+    try{ await urPullOneDay(t); }
+    catch(e){
+      if(_urTodayData) _urTodayData.state='error';
+      urTodayRender();
+      return;
+    }
+    await urTodayRead();
+  }catch(e){
+    if(_urTodayData) _urTodayData.state='error';
+    urTodayRender();
+  }finally{ _urTodayPulling=false; }
+}
+function urTodayStart(){
+  const _pp=document.getElementById('urPanel-sales'); if(_pp && _pp.style.display==='none') return;
+  urTodayRender();
+  try{ urPullToday(false); }catch(e){}
+  if(!_urTodayTimer){ _urTodayTimer=setInterval(()=>{ try{ urPullToday(false); }catch(e){} }, 180000); } // tiap 3 minit selagi tab Sales Harian terbuka
+}
+function urTodayStop(){ if(_urTodayTimer){ clearInterval(_urTodayTimer); _urTodayTimer=null; } }
+async function urPullOldDate(){
+  const inp=document.getElementById('urOldDate'); const st=document.getElementById('urOldStatus');
+  const ds=inp?inp.value:'';
+  if(!ds){ if(st) st.textContent='⚠️ Pilih tarikh dulu.'; return; }
+  if(ds>=_urTodayStr()){ if(st) st.textContent='⚠️ Tarikh hari ni / depan — pakai Tarik Hari Ni kat Sales Harian.'; return; }
+  if(st) st.textContent='⏳ Tarik '+ds+'...';
+  try{
+    await urPullOneDay(ds);
+    const _fm=ds.slice(0,7);
+    try{ delete _urSaleCache[_fm]; localStorage.removeItem('ur_sale_cache_'+_fm); localStorage.removeItem('ur_sale_cache_ALL'); delete _urSaleCache['ALL']; }catch(e){}
+    if(st) st.textContent='✅ '+ds+' siap ditarik semula.';
+    try{ await urSaleFilterLoad(true); }catch(e){}
+  }catch(e){ if(st) st.textContent='❌ Gagal: '+(e.message||e); }
+}
 async function urLoyPull(){
   const m = urMonthVal();
-  const _ls=document.getElementById('urLoyStatus'); if(_ls) _ls.textContent='⏳ Tarik sale Loyverse 1 Jan 2026 – hari ni...';
-  try{ urSetStatus('⏳ Tarik sale Loyverse 1 Jan 2026 – hari ni...'); }catch(e){}
+  const _ls=document.getElementById('urLoyStatus'); if(_ls) _ls.textContent='⏳ Tarik sale Loyverse '+_start+' – hari ni...';
+  try{ urSetStatus('⏳ Tarik sale Loyverse '+_start+' – hari ni...'); }catch(e){}
   try{
     if(!supaClient) throw new Error('Kena login dulu.');
     const _fmtD = d=> d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     const _addD = (s,n)=>{ const d=new Date(s+'T00:00:00+08:00'); d.setDate(d.getDate()+n); return _fmtD(d); };
     const _today = (typeof today==='function'?today():_fmtD(new Date()));
-    const _start = '2026-01-01';
+    const _start = _urSettledGet(); // checkpoint — sejarah dah betul sampai sini, tak scan dari 1 Jan
     let token = (typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
     try{ const _s=await supaClient.auth.getSession(); if(_s && _s.data && _s.data.session && _s.data.session.access_token) token=_s.data.session.access_token; }catch(e){}
     // 1. Tarikh yang DAH ADA dalam Supabase (1 Jan - hari ni) - yang ni SKIP, tak tarik lagi
@@ -3855,7 +3973,8 @@ async function urLoyPull(){
     const removed = before - urSales.length;
     if(removed){ urSaveLocal(); try{ urCloudSave('urSales', urSales, 'sales'); }catch(e){} }
     const tot = urLoySales.reduce((s,x)=>s+Number(x.amount||0),0);
-    const msg = '✅ Tarik 1 Jan – '+_today+': '+_skippedDays+' hari dah ada (skip), '+_pulledDays+' hari baru ditarik'+(_todaySkipped?' — ⚠️ hari ni tak dapat refresh (delete kena block, elak double). Cuba lagi nanti.' : ' — hari ni refresh (kedai belum tutup).')+(_failedRanges.length ? ' — ⚠️ gagal: '+_failedRanges.map(f=>f.split(' ')[0]).join(', ')+'. Tekan Tarik lagi.' : '')+(removed ? ' — '+removed+' rekod manual Loyverse dibuang (elak kira 2x).' : '')+' | Paparan bulan '+m+': '+urLoySales.length+' hari, RM '+tot.toFixed(2);
+    if(!_failedRanges.some(f=>String(f.split(' ')[0])<_today)){ _urSettledSet(_addD(_today,-1)); } // semua tarikh lepas dah siap -> checkpoint gerak ke semalam
+    const msg = '✅ Tarik '+_start+' – '+_today+': '+_skippedDays+' hari dah ada (skip), '+_pulledDays+' hari baru ditarik'+(_todaySkipped?' — ⚠️ hari ni tak dapat refresh (delete kena block, elak double). Cuba lagi nanti.' : ' — hari ni refresh (kedai belum tutup).')+(_failedRanges.length ? ' — ⚠️ gagal: '+_failedRanges.map(f=>f.split(' ')[0]).join(', ')+'. Tekan Tarik lagi.' : '')+(removed ? ' — '+removed+' rekod manual Loyverse dibuang (elak kira 2x).' : '')+' | Paparan bulan '+m+': '+urLoySales.length+' hari, RM '+tot.toFixed(2);
     if(_ls) _ls.textContent=msg;
     try{ urSetStatus(msg); }catch(e){}
     urRender(); urRenderSales(); urLoyRender(); try{ urSaleFilterLoad(true); }catch(e){}
@@ -4386,9 +4505,9 @@ async function urOpen(tab){
 try{
   const _ub=document.getElementById('urBtn'); if(_ub) _ub.addEventListener('click', ()=>urOpen('ur'));
   const _gb=document.getElementById('gajiBtn'); if(_gb) _gb.addEventListener('click', ()=>urOpen('gaji'));
-  const _uBack=document.getElementById('urBack'); if(_uBack) _uBack.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
-  const _uClose=document.getElementById('urClose'); if(_uClose) _uClose.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
-  ['ur','sales','gaji','penyata'].forEach(k=>{ const b=document.getElementById('urTabBtn-'+k); if(b) b.addEventListener('click', ()=>{ urTab(k); if(k==='ur'){ urLoyAutoRead().then(()=>{ urRender(); urLoyRender(); }); } if(k==='sales'){ try{ urSaleFilterLoad(); }catch(e){} } }); });
+  const _uBack=document.getElementById('urBack'); if(_uBack) _uBack.addEventListener('click', ()=>{ try{ urTodayStop(); }catch(e){} document.getElementById('urModal').classList.remove('open'); });
+  const _uClose=document.getElementById('urClose'); if(_uClose) _uClose.addEventListener('click', ()=>{ try{ urTodayStop(); }catch(e){} document.getElementById('urModal').classList.remove('open'); });
+  ['ur','sales','gaji','penyata'].forEach(k=>{ const b=document.getElementById('urTabBtn-'+k); if(b) b.addEventListener('click', ()=>{ urTab(k); if(k==='ur'){ urLoyAutoRead().then(()=>{ urRender(); urLoyRender(); }); } if(k==='sales'){ try{ urTodayRender(); }catch(e){} try{ var _p=urSaleFilterLoad(); if(_p && _p.then) _p.then(()=>{ try{ urTodayStart(); }catch(e){} }); else urTodayStart(); }catch(e){} } else { try{ urTodayStop(); }catch(e){} } }); });
   const _mo=document.getElementById('urMonth'); if(_mo) _mo.addEventListener('change', ()=>{ urRender(); urRenderSales(); urRenderGaji(); urLoyAutoRead().then(()=>{ urRender(); urLoyRender(); }); try{ var _pp=document.getElementById('urPanel-penyata'); if(_pp && _pp.style.display!=='none') penyataRender(); }catch(e){} });
   const _sa=document.getElementById('urSalesAdd'); if(_sa) _sa.addEventListener('click', ()=>{
     const dt=document.getElementById('urSalesDate').value; const am=Number(document.getElementById('urSalesAmt').value||0); const nt=document.getElementById('urSalesNote').value||'Loyverse';
