@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -3198,6 +3198,12 @@ function stokTicketRenderList(){
   el.querySelectorAll('[data-ticket-item]').forEach(row=>{
     row.onclick=()=>{
       const x=items[Number(row.getAttribute('data-ticket-item'))]; if(!x) return;
+      const tile=row.children[0];
+      const oldBg=tile?tile.style.background:'', oldCol=tile?tile.style.color:'', oldHtml=tile?tile.innerHTML:'';
+      row.style.background='#DCFCE7';
+      if(tile){ tile.style.background='#22C55E'; tile.style.color='#fff'; tile.innerHTML='✓'; }
+      setTimeout(()=>{ row.style.transition='background .5s'; row.style.background=''; if(tile){ tile.style.transition='background .5s'; tile.style.background=oldBg; tile.style.color=oldCol; tile.innerHTML=oldHtml; } },300);
+      setTimeout(()=>{ row.style.transition=''; if(tile) tile.style.transition=''; },900);
       if(stokIsTimbang(x)) stokTicketOpenKeypad({name:x.name, cost:x.cost, unit:'kg', cat:x.cat}, 'add');
       else { stokAddPicked(x.name, x.cost, 'unit', 1); stokTicketRefreshHud(); if(navigator.vibrate) navigator.vibrate(40); }
     };
