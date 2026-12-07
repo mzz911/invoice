@@ -3266,15 +3266,24 @@ function stokTicketRenderDetail(){
   el.innerHTML = stokPicked.map((p,i)=>{
     const tim=(p.unit==='kg');
     const qtxt = tim ? ('x ' + Number(p.qty||0).toFixed(3) + ' KG') : ('x ' + Number(p.qty||0));
-    return '<div data-ticket-line="'+i+'" style="display:flex; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid #F3F4F6; cursor:pointer;">'
+    return '<div class="swipeWrap" style="margin:0; box-shadow:none; border-radius:0;">'
+      + '<button data-ticket-del="'+i+'" class="swipeDel" style="background:#DC2626;">Padam</button>'
+      + '<div data-ticket-line="'+i+'" class="swipeInner" style="display:flex; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid #F3F4F6; cursor:pointer; background:#fff;">'
       + '<div style="flex:1;"><div style="font-size:14px; font-weight:600;">'+String(p.name||'').replace(/</g,'&lt;')+'</div>'
       + '<div style="font-size:12px; color:#6B7280;">'+qtxt+' • RM '+Number(p.price||0).toFixed(2)+' / '+(tim?'KG':'PCS')+'</div></div>'
-      + '<div style="font-size:14px; font-weight:800;">RM '+(Number(p.qty||0)*Number(p.price||0)).toFixed(2)+'</div>'
-      + '<button data-ticket-del="'+i+'" style="background:none; border:0; font-size:16px; padding:4px 6px;">✕</button></div>';
+      + '<div style="font-size:14px; font-weight:800;">RM '+(Number(p.qty||0)*Number(p.price||0)).toFixed(2)+'</div></div></div>';
   }).join('')
   + '<div style="display:flex; justify-content:space-between; padding:14px 0; font-size:16px; font-weight:800;"><span>Total</span><span>RM '+Number(stokCalcTotal()).toFixed(2)+'</span></div>';
-  el.querySelectorAll('[data-ticket-del]').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); stokPicked.splice(Number(b.getAttribute('data-ticket-del')),1); stokRenderPicked(); stokTicketRenderDetail(); stokTicketRefreshHud(); }; });
-  el.querySelectorAll('[data-ticket-line]').forEach(row=>{ row.onclick=()=>{ const i=Number(row.getAttribute('data-ticket-line')); const p=stokPicked[i]; if(!p) return; stokTicketOpenKeypad({name:p.name, cost:p.price, unit:p.unit||'unit'}, 'edit', i); const _k=_stokKeypad; if(_k){ _k.val=String(p.qty||0); stokKeypadShow(); } }; });
+  el.querySelectorAll('[data-ticket-del]').forEach(b=>{ const _del=()=>{ stokPicked.splice(Number(b.getAttribute('data-ticket-del')),1); stokRenderPicked(); stokTicketRenderDetail(); stokTicketRefreshHud(); }; b.onclick=(e)=>{ e.stopPropagation(); _del(); }; b.addEventListener('touchend', (e)=>{ e.preventDefault(); e.stopPropagation(); _del(); }, {passive:false}); });
+  el.querySelectorAll('[data-ticket-line]').forEach(row=>{
+    let _sx=0,_sy=0,_cur=0,_sw=false,_suppress=false; const _swW=84;
+    const _close=()=>{ _cur=0; row.dataset.open=''; row.style.transition='transform .2s ease'; row.style.transform='translateX(0)'; };
+    const _closeOthers=()=>{ document.querySelectorAll('#stokTicketDetailList .swipeInner').forEach(el=>{ if(el!==row){ el.dataset.open=''; el.style.transition='transform .2s ease'; el.style.transform='translateX(0)'; } }); };
+    row.addEventListener('touchstart', (e)=>{ const tt=e.touches[0]; _sx=tt.clientX; _sy=tt.clientY; _cur=(row.dataset.open==='1')?-_swW:0; _sw=false; row.style.transition='none'; }, {passive:true});
+    row.addEventListener('touchmove', (e)=>{ const tt=e.touches[0]; const dx=tt.clientX-_sx, dy=tt.clientY-_sy; if(!_sw && Math.abs(dx)<10) return; if(!_sw && Math.abs(dy)>Math.abs(dx)) return; _sw=true; if(e.cancelable) e.preventDefault(); let nx=_cur+dx; nx=Math.max(-_swW, Math.min(0,nx)); row.style.transform='translateX('+nx+'px)'; }, {passive:false});
+    row.addEventListener('touchend', (e)=>{ if(!_sw){ row.style.transition='transform .2s ease'; return; } _sw=false; _suppress=true; setTimeout(()=>{ _suppress=false; },350); row.style.transition='transform .2s ease'; const tt=e.changedTouches[0]; const dx=tt.clientX-_sx; if(row.dataset.open==='1'){ if(dx>30){ _close(); } else { row.style.transform='translateX(-'+_swW+'px)'; } } else { if(dx<-40){ row.dataset.open='1'; _closeOthers(); row.style.transform='translateX(-'+_swW+'px)'; } else { _close(); } } });
+    row.onclick=()=>{ if(_suppress){ _suppress=false; return; } if(row.dataset.open==='1'){ _close(); return; } const i=Number(row.getAttribute('data-ticket-line')); const p=stokPicked[i]; if(!p) return; stokTicketOpenKeypad({name:p.name, cost:p.price, unit:p.unit||'unit'}, 'edit', i); const _k=_stokKeypad; if(_k){ _k.val=String(p.qty||0); stokKeypadShow(); } };
+  });
 }
 function stokTicketClear(){ if(!stokPicked.length) return; if(!confirm('Kosongkan semua barang dalam Ticket?')) return; stokPicked=[]; stokRenderPicked(); stokTicketRenderDetail(); stokTicketRefreshHud(); }
 function stokTicketSave(){
