@@ -240,7 +240,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -354,7 +354,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -373,6 +373,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">📂 KATEGORI &amp; SUPPLIER</div>
 <button class="btn btn-light" id="settingCatBtn" style="padding:16px;text-align:left">📂 Edit Kategori</button>
 <button class="btn btn-light" id="renameSupplierBtn" style="padding:16px;text-align:left">✏️ Tukar Nama Supplier (Bulk) - Tukar Semua Sekaligus</button>
+<button class="btn btn-light" id="gabungSupplierBtn" style="padding:16px;text-align:left">🔀 Gabung Nama Sama - App Cari Nama Seakan Sama, Kau Tick &amp; Gabung</button>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">💾 BACKUP / RESTORE DB</div>
 <div style="font-size:12px;font-weight:700;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;text-align:center">💾 Backup / Restore DB<br><span style="font-weight:400;color:#64748B">Download DB simpan semua invoice + PV Batal + kategori dalam 1 fail JSON. Upload DB untuk pulihkan balik.</span></div>
@@ -408,7 +409,16 @@ window.supaDoLogin = async function(){
 <div id="renameSuggest" style="display:none;margin-top:6px;border:1px solid #DDD6FE;border-radius:12px;overflow:hidden;background:#fff"></div>
 <div id="renamePreview" style="font-size:13px;font-weight:700;color:#5B21B6;background:#F8F7FF;border:1px solid #DDD6FE;border-radius:10px;padding:10px;text-align:center;margin-top:10px">Pilih nama lama dulu</div>
 <button class="btn btn-green" id="renameDoBtn" style="width:100%;margin-top:10px">Tukar Semua</button>
+<button class="btn btn-light" id="renameToGabungBtn" style="width:100%;margin-top:8px">🔀 atau Gabung Nama Sama (app cadangkan kumpulan)</button>
 <button class="btn btn-light" id="renameDone" style="width:100%;margin-top:8px">Tutup</button></div></div>
+
+<!-- GABUNG NAMA SAMA -->
+<div class="modal" id="gabungSupplierModal"><div class="sheet"><div class="closeRow"><button id="gabungBack">← Kembali</button><b>🔀 Gabung Nama Sama</b><button id="gabungClose">✕ Tutup</button></div>
+<div style="font-size:13px;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px;text-align:center">App cadangkan je — <b>kau yang sahkan</b>. Tick nama yang betul-betul supplier sama, pilih mana satu ejaan yang betul, lepas tu Gabung.</div>
+<div style="font-size:12px;color:#991B1B;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:8px;text-align:center;margin-top:8px">Buat Export DB dulu dalam Setting sebelum gabung — senang nak undo kalau tersalah.</div>
+<div id="gabungInfo" style="font-size:13px;color:#444;text-align:center;margin:10px 0"></div>
+<div id="gabungList"></div>
+<button class="btn btn-light" id="gabungDone" style="width:100%;margin-top:8px">Tutup</button></div></div>
 
 <!-- CATEGORY -->
 <div class="modal" id="catModal"><div class="sheet"><div class="closeRow"><button id="catBack">← Kembali</button><b>📂 Edit Kategori</b><button id="catCloseBtn">✕ Tutup</button></div>
@@ -1980,6 +1990,119 @@ function supplierNameCounts(){ const counts={}; invoices.forEach(x=>{ const n=(x
 function renderRenameSuggest(){ const inp=document.getElementById('renameNew'); const box=document.getElementById('renameSuggest'); if(!inp||!box) return; const oldV=(document.getElementById('renameOld').value||'').trim(); const q=(inp.value||'').trim().toLowerCase(); const counts=supplierNameCounts(); let list=Object.keys(counts).filter(n=>n.toLowerCase()!==oldV.toLowerCase()); if(q){ list=list.filter(n=>n.toLowerCase().includes(q)); } else if(oldV){ const words=oldV.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2); if(!words.length){ box.style.display='none'; return; } list=list.filter(n=>{ const nl=n.toLowerCase(); return words.some(w=>nl.includes(w)); }); } else { box.style.display='none'; return; } list.sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b)); list=list.slice(0,8); if(!list.length){ box.style.display='none'; return; } box.innerHTML=(q?'':'<div style="font-size:12px;font-weight:700;color:#5B21B6;background:#F8F7FF;padding:8px 12px">Nama seakan sama — tap untuk pilih, tak payah taip</div>')+list.map(n=>'<button type="button" class="renameSug" data-n="'+n.replace(/"/g,'&quot;')+'" style="display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #F3F4F6;padding:11px 12px;font-size:14px;font-weight:700;cursor:pointer"><span>'+n+'</span><span style="color:#888;font-weight:400;white-space:nowrap">'+counts[n]+' invoice</span></button>').join(''); box.style.display='block'; box.querySelectorAll('.renameSug').forEach(b=>b.onclick=()=>{ inp.value=b.dataset.n; box.style.display='none'; updateRenamePreview(); inp.focus(); }); }
 document.addEventListener('click',e=>{ const box=document.getElementById('renameSuggest'); if(box&&box.style.display==='block'&&!e.target.closest('#renameNew')&&!e.target.closest('#renameSuggest')) box.style.display='none'; });
 document.getElementById('renameDoBtn').onclick=()=>{ const oldV=(document.getElementById('renameOld').value||'').trim(); const newV=(document.getElementById('renameNew').value||'').trim(); if(!oldV){ alert('Pilih nama lama dulu'); return; } if(!newV){ alert('Taip nama baru dulu'); return; } if(newV.toLowerCase()===oldV.toLowerCase()){ alert('Nama baru sama dengan nama lama'); return; } const cnt=invoices.filter(x=>(x.name||'').trim()===oldV).length; if(!cnt){ alert('Tiada invoice pakai nama ni'); return; } if(!confirm('Tukar '+cnt+' invoice?\n\n'+oldV+'\n→ '+newV)){ return; } invoices.forEach(x=>{ if((x.name||'').trim()===oldV) x.name=newV; }); save(); render(); openRenameSupplier(); showToast('Siap - '+cnt+' invoice dah tukar ke '+newV); };
+
+// ===== GABUNG NAMA SAMA (V141) - app cadang, user sahkan =====
+function gabungNormName(n){ return (n||'').toUpperCase().replace(/\d{2,}[- ]?\d{5,}/g,' ').replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+function gabungLev(a,b){ if(a===b) return 0; const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let prev=[]; for(let j=0;j<=n;j++) prev[j]=j; for(let i=1;i<=m;i++){ let cur=[i]; for(let j=1;j<=n;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); } prev=cur; } return prev[n]; }
+function gabungPairs(names){
+  const STOP=['SDN','BHD','TRADING','TRADIN','ENTERPRISE','ENT','COMPANY','CO','M','KOPERASI','SERBAGUNA','FELDA','PERNIAGAAN','MAKANAN','BAKERY','FOOD','INDUSTRIES','INDUSTRY'];
+  function words(n){ return gabungNormName(n).split(' ').filter(w=>w); }
+  function sig(n){ return words(n).filter(w=>STOP.indexOf(w)<0); }
+  function noSpace(n){ return gabungNormName(n).replace(/ /g,''); }
+  function sortedChars(str){ return str.split('').sort().join(''); }
+  const pairs=[];
+  for(let i=0;i<names.length;i++) for(let j=i+1;j<names.length;j++){
+    const a=names[i], b=names[j];
+    const na=gabungNormName(a), nb=gabungNormName(b);
+    const sa=sig(a), sb=sig(b);
+    let ok=false;
+    if(noSpace(a)===noSpace(b)) ok=true;
+    else if(gabungLev(noSpace(a),noSpace(b))<=2) ok=true;
+    else if(noSpace(a).length>=4 && sortedChars(noSpace(a))===sortedChars(noSpace(b))) ok=true;
+    if(!ok){
+      const shortN=na.length<=nb.length?na:nb, longN=na.length<=nb.length?nb:na;
+      const sw=shortN.split(' '), lw=longN.split(' ');
+      const isPrefix=lw.slice(0,sw.length).join(' ')===shortN;
+      const isSuffix=lw.slice(-sw.length).join(' ')===shortN;
+      if((isPrefix||isSuffix) && (shortN.length>=5 || sw.length>=2)) ok=true;
+    }
+    if(!ok){
+      const shared=sa.filter(w=>sb.indexOf(w)>=0);
+      if(shared.length>=2 && Math.abs(sa.length-sb.length)<=1 && gabungLev(sa[0]||'',sb[0]||'')<=2 && sa[0] && sb[0] && sa[0][0]===sb[0][0]) ok=true;
+    }
+    if(!ok){
+      const sShort=sa.length<=sb.length?sa:sb, sLong=sa.length<=sb.length?sb:sa;
+      const alpha=sShort.filter(w=>!/[0-9]/.test(w));
+      if(alpha.length>=2 && alpha.every(w=>sLong.indexOf(w)>=0)) ok=true;
+    }
+    if(ok) pairs.push([a,b]);
+  }
+  return pairs;
+}
+function gabungDismissedGet(){ try{ return JSON.parse(localStorage.getItem('gabungDismissed')||'[]'); }catch(e){ return []; } }
+function gabungGroups(){
+  const counts={}; invoices.forEach(x=>{ const n=(x.name||'').trim(); if(n) counts[n]=(counts[n]||0)+1; });
+  const names=Object.keys(counts);
+  const parent={}; names.forEach(n=>parent[n]=n);
+  const find=x=>{ while(parent[x]!==x){ parent[x]=parent[parent[x]]; x=parent[x]; } return x; };
+  gabungPairs(names).forEach(pair=>{ const ra=find(pair[0]), rb=find(pair[1]); if(ra!==rb) parent[ra]=rb; });
+  const map={}; names.forEach(n=>{ const r=find(n); (map[r]=map[r]||[]).push(n); });
+  const dismissed=gabungDismissedGet();
+  let groups=Object.values(map).filter(g=>g.length>1);
+  groups=groups.filter(g=>dismissed.indexOf(g.slice().sort().join('|'))<0);
+  groups.sort((g1,g2)=>{ const c1=g1.reduce((s,n)=>s+counts[n],0), c2=g2.reduce((s,n)=>s+counts[n],0); return c2-c1; });
+  return {groups, counts, dismissed};
+}
+function renderGabung(){
+  const box=document.getElementById('gabungList');
+  const info=document.getElementById('gabungInfo');
+  if(!box) return;
+  const res=gabungGroups(); const groups=res.groups, counts=res.counts, dismissed=res.dismissed;
+  if(info) info.innerHTML = groups.length
+    ? 'Jumpa <b>'+groups.length+' kumpulan</b> nama yang nampak macam supplier sama. <b>Tick yang betul-betul sama je</b> — kalau salah kumpul, untick atau tekan Bukan Sama.'
+    : 'Tiada cadangan lagi — semua nama supplier dah bersih.';
+  if(!groups.length){
+    box.innerHTML='<div style="text-align:center;color:#666;padding:20px 0">Semua nama dah bersih. Kalau ada lagi yang kau nampak sama tapi app tak cadang, guna Tukar Nama Supplier satu-satu.</div>'
+      + (dismissed.length? '<button class="btn btn-light" id="gabungUndismiss" style="width:100%">Tunjuk balik '+dismissed.length+' kumpulan yang aku abaikan</button>':'');
+    const u=document.getElementById('gabungUndismiss');
+    if(u) u.onclick=()=>{ localStorage.removeItem('gabungDismissed'); renderGabung(); };
+    return;
+  }
+  box.innerHTML=groups.map((g,gi)=>{
+    const keeper=g.slice().sort((a,b)=>counts[b]-counts[a])[0];
+    const rows=g.map(n=>'<label style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid #F3F4F6;cursor:pointer"><input type="checkbox" class="gabTick" data-gi="'+gi+'" data-n="'+n.replace(/"/g,'&quot;')+'" checked style="width:18px;height:18px;accent-color:#16A34A"><span style="flex:1;font-size:14px;font-weight:700">'+n+'</span><span style="font-size:12px;color:#888;white-space:nowrap">'+counts[n]+' inv</span><span style="display:flex;align-items:center;gap:4px;font-size:12px;color:#5B21B6;white-space:nowrap"><input type="radio" name="gabKeep'+gi+'" class="gabKeep" data-gi="'+gi+'" data-n="'+n.replace(/"/g,'&quot;')+'" '+(n===keeper?'checked':'')+' style="width:16px;height:16px;accent-color:#5B21B6">Betul</span></label>').join('');
+    return '<div class="gabCard" data-gi="'+gi+'" style="border:1px solid #E5E7EB;border-radius:14px;margin-bottom:12px;overflow:hidden;background:#fff"><div style="padding:10px 12px;background:#F8F7FF;font-size:13px;font-weight:700">Kumpulan '+(gi+1)+' — <span class="gabPrev" data-gi="'+gi+'"></span></div>'+rows+'<div style="display:flex;gap:8px;padding:10px"><button class="btn btn-green gabDo" data-gi="'+gi+'" style="flex:1">Gabung Kumpulan Ni</button><button class="btn btn-light gabNo" data-gi="'+gi+'" style="flex:1">Bukan Sama</button></div></div>';
+  }).join('') + (dismissed.length? '<button class="btn btn-light" id="gabungUndismiss" style="width:100%;margin-top:4px">Tunjuk balik '+dismissed.length+' kumpulan yang aku abaikan</button>':'');
+  const u2=document.getElementById('gabungUndismiss');
+  if(u2) u2.onclick=()=>{ localStorage.removeItem('gabungDismissed'); renderGabung(); };
+  function upd(gi){
+    const card=box.querySelector('.gabCard[data-gi="'+gi+'"]'); if(!card) return;
+    const ticked=[].map.call(card.querySelectorAll('.gabTick:checked'),c=>c.dataset.n);
+    let keepEl=card.querySelector('.gabKeep:checked');
+    let keep=keepEl?keepEl.dataset.n:'';
+    if(ticked.length && ticked.indexOf(keep)<0){ keep=ticked[0]; const r=[].filter.call(card.querySelectorAll('.gabKeep'),x=>x.dataset.n===keep)[0]; if(r) r.checked=true; }
+    const prev=card.querySelector('.gabPrev');
+    const btn=card.querySelector('.gabDo');
+    if(ticked.length<2){ prev.textContent='Tick sekurang-kurangnya 2 nama'; btn.disabled=true; btn.style.opacity='0.5'; }
+    else { const tot=ticked.reduce((s,n)=>s+counts[n],0); prev.textContent='Gabung '+ticked.length+' nama → '+keep+' ('+tot+' invoice)'; btn.disabled=false; btn.style.opacity='1'; }
+  }
+  groups.forEach((g,gi)=>upd(gi));
+  box.querySelectorAll('.gabTick').forEach(c=>c.onchange=()=>upd(+c.dataset.gi));
+  box.querySelectorAll('.gabKeep').forEach(r=>r.onchange=()=>upd(+r.dataset.gi));
+  box.querySelectorAll('.gabDo').forEach(b=>b.onclick=()=>{
+    const gi=+b.dataset.gi;
+    const card=box.querySelector('.gabCard[data-gi="'+gi+'"]');
+    const ticked=[].map.call(card.querySelectorAll('.gabTick:checked'),c=>c.dataset.n);
+    const keepEl=card.querySelector('.gabKeep:checked');
+    const keep=keepEl?keepEl.dataset.n:'';
+    if(ticked.length<2 || !keep) return;
+    const tot=ticked.reduce((s,n)=>s+counts[n],0);
+    if(!confirm('Gabung '+ticked.length+' nama?\n\n'+ticked.join('\n')+'\n→ '+keep+'\n\n'+tot+' invoice akan bertukar.')) return;
+    invoices.forEach(x=>{ if(ticked.indexOf((x.name||'').trim())>=0) x.name=keep; });
+    save(); render(); renderGabung(); showToast('Siap - '+tot+' invoice digabung ke '+keep);
+  });
+  box.querySelectorAll('.gabNo').forEach(b=>b.onclick=()=>{
+    const gi=+b.dataset.gi; const g=groups[gi];
+    const dismissed=gabungDismissedGet();
+    dismissed.push(g.slice().sort().join('|'));
+    localStorage.setItem('gabungDismissed', JSON.stringify(dismissed));
+    renderGabung();
+  });
+}
+function openGabung(){ const sm=document.getElementById('settingModal'); if(sm) sm.classList.remove('open'); const rm=document.getElementById('renameSupplierModal'); if(rm) rm.classList.remove('open'); renderGabung(); document.getElementById('gabungSupplierModal').classList.add('open'); }
+document.getElementById('gabungSupplierBtn').onclick=openGabung;
+document.getElementById('renameToGabungBtn').onclick=openGabung;
+document.getElementById('gabungClose').onclick=document.getElementById('gabungBack').onclick=document.getElementById('gabungDone').onclick=()=>document.getElementById('gabungSupplierModal').classList.remove('open');
 
 document.getElementById('catCloseBtn').onclick=document.getElementById('catBack').onclick=()=>document.getElementById('catModal').classList.remove('open');
 document.getElementById('addCatBtn').onclick=()=>{ const v=document.getElementById('newCatInput').value.trim(); if(!v){alert('Isi nama kategori dulu');return;} if(allCats().includes(v)){alert('Dah ada');return;} customCats.push(v); save(); rebuildCatList(); render(); renderCatManager(); document.getElementById('newCatInput').value=''; showToast('Kategori baru ditambah'); };
