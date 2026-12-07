@@ -20,7 +20,7 @@
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head><body>Invoice Kedai V137 SALES-HARI-NI-LIVE
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head><body>Invoice Kedai V138 SALES-KEJAR-SEMALAM
 <!-- PWA: bagi app boleh Install / Add to Home Screen jadi app full-screen (iPhone + Android) -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3856,6 +3856,25 @@ async function urPullOneDay(ds){
   if(_del.error) throw new Error('Delete kena block — tak tarik, elak double.');
   await _urEdgePullDay(ds, _to);
 }
+async function urPullUnsettled(){
+  // Tarik semua tarikh BELUM SETTLE: dari checkpoint+1 sampai hari ni.
+  // Biasanya cuma hari ni. Kalau semalam lupa Tarik lepas tutup kedai,
+  // semalam pun kena tarik sekali — baru nombor dia final, tak terkunci kat snapshot lama.
+  const _addD=(s,n)=>{ const d=new Date(s+'T00:00:00+08:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const t=_urTodayStr();
+  let _from=_addD(_urSettledGet(),1);
+  const _min7=_addD(t,-7);
+  if(_from<_min7) _from=_min7; // auto: max 7 hari ke belakang; lebih dari tu pakai Tarik penuh kat Setting
+  const _dates=[]; let _c=_from; while(_c<=t){ _dates.push(_c); _c=_addD(_c,1); }
+  let _pastFail=false, _pastPulled=false;
+  for(const ds of _dates){
+    try{ await urPullOneDay(ds); if(ds<t) _pastPulled=true; }
+    catch(e){ if(ds<t) _pastFail=true; else throw e; } // hari ni gagal -> caller handle; tarikh lepas gagal -> teruskan, next cycle cuba lagi
+  }
+  if(!_pastFail && t>_urSettledGet()){ _urSettledSet(_addD(t,-1)); } // semua tarikh lepas settle -> checkpoint gerak ke semalam
+  if(_pastPulled){ try{ await urSaleFilterLoad(true); }catch(e){} } // senarai bulan refresh — semalam dah berubah
+  await urTodayRead();
+}
 async function urPullToday(_manual){
   if(_urTodayPulling) return;
   const t=_urTodayStr();
@@ -3866,13 +3885,12 @@ async function urPullToday(_manual){
     if(_urTodayData) _urTodayData.state='loading';
     urTodayRender();
     _urTodayLastPull=_now;
-    try{ await urPullOneDay(t); }
+    try{ await urPullUnsettled(); }
     catch(e){
       if(_urTodayData) _urTodayData.state='error';
       urTodayRender();
       return;
     }
-    await urTodayRead();
   }catch(e){
     if(_urTodayData) _urTodayData.state='error';
     urTodayRender();
