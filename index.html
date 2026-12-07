@@ -2872,11 +2872,11 @@ function stokRenderPopular(){
   }
   el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>';
 }
-// ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V113 - GAYA LOYVERSE) =====
-// Gaya Loyverse: kamera fullscreen, kotak scan melintang, scan berterusan -
-// barang terus masuk senarai, kamera kekal buka, scan lagi untuk barang seterusnya.
-// Flash sentiasa nampak. Decoder native iPhone dulu (laju), fallback ZXing.
-let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0, _stokTorchOn=false, _stokScanPauseUntil=0;
+// ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V114 - GAYA LOYVERSE) =====
+// V114: jangan harap facingMode je (Safari kadang bagi kamera depan 😂) -
+// senaraikan semua kamera, pilih yang BELAKANG secara eksplisit, ada butang 🔄 Kamera
+// kalau tersalah pilih. Gaya Loyverse: scan berterusan, barang terus masuk senarai.
+let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0, _stokTorchOn=false, _stokScanPauseUntil=0, _stokScanCams=[], _stokScanCamIdx=-1;
 function stokScanLoadLib(){
   if(window.Html5Qrcode) return Promise.resolve();
   if(_stokScanLibLoading) return _stokScanLibLoading;
@@ -2900,6 +2900,35 @@ function stokScanFlashOk(){
   f.style.borderColor='#22C55E'; f.style.boxShadow='0 0 18px #22C55E';
   setTimeout(()=>{ f.style.borderColor='rgba(255,255,255,.9)'; f.style.boxShadow='none'; }, 400);
 }
+async function stokScanStartLive(camId){
+  _stokScanFails=0; _stokScanPauseUntil=0;
+  _stokScanObj = new Html5Qrcode('stokScanReader', { experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+  await _stokScanObj.start(camId, {fps:20, qrbox:{width:320, height:140}, videoConstraints:{width:{ideal:1920}, height:{ideal:1080}}}, (decoded)=>{
+    if(Date.now() < _stokScanPauseUntil) return;
+    _stokScanPauseUntil = Date.now() + 800;
+    stokScanGot(decoded);
+  }, ()=>{
+    _stokScanFails++;
+    if(_stokScanFails===60) stokScanSetStatus('⌛ Masih cuba... gerakkan dekat/jauh sikit, pegang steady, elak silau - atau tekan 💡 Flash.');
+    else if(_stokScanFails===160) stokScanSetStatus('⌛ Masih tak dapat... cuba 📸 Ambil Gambar, atau taip nombor bawah barcode tu.');
+  });
+  _stokScanRunning=true;
+  stokScanSetStatus('Hala barcode ke dalam kotak');
+}
+async function stokScanPickBackCamera(){
+  // Cari kamera belakang secara eksplisit - jangan harap facingMode je
+  try{
+    const cams = await Html5Qrcode.getCameras();
+    if(cams && cams.length){
+      _stokScanCams = cams;
+      let idx = cams.findIndex(c=>/back|rear|environment|belakang|world/i.test(c.label||''));
+      if(idx<0) idx = cams.length-1;
+      _stokScanCamIdx = idx;
+      return cams[idx].id;
+    }
+  }catch(e){}
+  return { facingMode: 'environment' };
+}
 async function stokScanOpen(){
   const m=document.getElementById('stokScanModal'); if(m) m.style.display='block';
   const rb=document.getElementById('stokScanRestartBtn'); if(rb) rb.style.display='none';
@@ -2907,21 +2936,21 @@ async function stokScanOpen(){
   try{
     await stokScanLoadLib();
     await stokScanStopLive();
-    _stokScanFails=0; _stokScanPauseUntil=0;
-    _stokScanObj = new Html5Qrcode('stokScanReader', { experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
-    await _stokScanObj.start({facingMode:'environment'}, {fps:20, qrbox:{width:320, height:140}, videoConstraints:{width:{ideal:1920}, height:{ideal:1080}}}, (decoded)=>{
-      if(Date.now() < _stokScanPauseUntil) return;
-      _stokScanPauseUntil = Date.now() + 800;
-      stokScanGot(decoded);
-    }, ()=>{
-      _stokScanFails++;
-      if(_stokScanFails===60) stokScanSetStatus('⌛ Masih cuba... gerakkan dekat/jauh sikit, pegang steady, elak silau - atau tekan 💡 Flash.');
-      else if(_stokScanFails===160) stokScanSetStatus('⌛ Masih tak dapat... cuba 📸 Ambil Gambar, atau taip nombor bawah barcode tu.');
-    });
-    _stokScanRunning=true;
-    stokScanSetStatus('Hala barcode ke dalam kotak');
+    const camId = await stokScanPickBackCamera();
+    await stokScanStartLive(camId);
   }catch(e){
     stokScanSetStatus('❌ '+(e.message||e)+' - benarkan kamera untuk web ni kat Settings Safari.');
+  }
+}
+async function stokScanFlipCamera(){
+  if(!_stokScanCams || !_stokScanCams.length){ stokScanSetStatus('Satu kamera je jumpa kat phone ni.'); return; }
+  _stokScanCamIdx = (_stokScanCamIdx + 1) % _stokScanCams.length;
+  stokScanSetStatus('⏳ Tukar kamera...');
+  try{
+    await stokScanStopLive();
+    await stokScanStartLive(_stokScanCams[_stokScanCamIdx].id);
+  }catch(e){
+    stokScanSetStatus('❌ '+(e.message||e));
   }
 }
 function stokScanGot(decoded){
@@ -4256,7 +4285,10 @@ function _impJanoctAnalyse(text){
 </div>
 <div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px">
 <button class="btn btn-light" onclick="stokScanClose()" style="padding:8px 14px;border-radius:999px">✕ Tutup</button>
+<div style="display:flex;gap:8px">
+<button class="btn btn-light" onclick="stokScanFlipCamera()" style="padding:8px 14px;border-radius:999px">🔄 Kamera</button>
 <button class="btn btn-light" id="stokScanTorchBtn" onclick="stokScanToggleTorch()" style="padding:8px 14px;border-radius:999px">💡 Flash OFF</button>
+</div>
 </div>
 <div style="position:absolute;left:0;right:0;top:calc(42% + 100px);text-align:center;padding:0 16px;pointer-events:none">
 <div id="stokScanStatus" style="display:inline-block;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px">Hala barcode ke dalam kotak</div>
