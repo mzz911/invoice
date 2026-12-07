@@ -377,6 +377,17 @@ window.supaDoLogin = async function(){
 <button class="btn btn-light" id="dbDownloadBtn" style="padding:14px;text-align:left">⬇️ Download DB (Backup JSON)</button>
 <button class="btn btn-light" id="dbUploadBtn" style="padding:14px;text-align:left">⬆️ Upload DB (Restore JSON)</button>
 <input id="dbUploadFile" type="file" accept=".json,application/json" style="display:none">
+<div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">📥 IMPORT SALE MANUAL (CSV → SUPABASE)</div>
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px">
+<div style="font-size:11px;color:#475569;margin-bottom:8px">CSV Resit Loyverse (ada kolum Date) atau CSV Ringkasan Jam (Time + Net sales). Tarikh yang dah ada dalam Supabase akan skip — tak double.</div>
+<input type="file" id="csvSaleFile" accept=".csv,text/csv" style="width:100%;margin-bottom:8px" onchange="try{var m=this.files[0].name.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) document.getElementById('csvSaleDate').value=m[1]+'-'+m[2]+'-'+m[3];}catch(e){}">
+<label style="font-size:12px">Tarikh untuk CSV Ringkasan (kalau CSV takde kolum tarikh)</label>
+<input type="date" id="csvSaleDate" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin:4px 0 8px">
+<button class="btn btn-light" id="csvSaleCheckBtn" style="width:100%;padding:10px" onclick="csvSaleCheck()">🔍 Semak CSV Dulu</button>
+<div id="csvSalePreview" style="font-size:12px;margin-top:8px"></div>
+<button class="btn btn-green" id="csvSaleImportBtn" style="width:100%;padding:10px;margin-top:8px;display:none" onclick="csvSaleImport()">📥 Import ke Supabase</button>
+<div id="csvSaleStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div>
+</div>
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">📥 IMPORT CSV JAN–OKT</div>
 <div style="font-size:12px;color:#64748B;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:10px;text-align:center">Import CSV janoct-bersih: yang dah ada dalam app <b>skip terus</b>, yang baru masuk semua jadi <b>Belum Bayar</b>. Data lama <b>tak disentuh langsung</b>.</div>
 <button class="btn btn-green" id="importJanoctBtn" style="padding:14px;text-align:left">📥 Import CSV Jan–Okt (Janoct Bersih)</button>
@@ -447,8 +458,8 @@ window.supaDoLogin = async function(){
 <div id="urPanel-sales" style="display:none">
 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800">🔄 Tarik Sale Loyverse</div>
-<div style="font-size:11px;color:#475569;margin:4px 0 8px">Tarik resit bulan ni dari Loyverse → simpan Supabase. Rekod manual yang nota "Loyverse" bulan sama akan dibuang (elak kira 2x).<br>📱 Buka panel ni auto-baca sale dari Supabase — tak payah tekan Tarik kat setiap phone. Tekan Tarik hanya bila nak resit terbaru dari Loyverse.</div>
-<button class="btn btn-green" id="urLoyPullBtn" onclick="urLoyPull()" style="width:100%;padding:10px">🔄 Tarik Sale Loyverse (bulan ni)</button>
+<div style="font-size:11px;color:#475569;margin:4px 0 8px">Tarik sale 1 Jan 2026 – hari ni. Hari yang dah ada dalam Supabase tak ditarik lagi (skip). Hari ni sentiasa tarik semula sebab kedai belum tutup. Rekod manual yang nota "Loyverse" bulan sama akan dibuang (elak kira 2x).<br>📱 Buka panel ni auto-baca sale dari Supabase — tak payah tekan Tarik kat setiap phone.</div>
+<button class="btn btn-green" id="urLoyPullBtn" onclick="urLoyPull()" style="width:100%;padding:10px">🔄 Tarik Sale Loyverse (1 Jan 2026 – hari ni)</button>
 <div id="urLoyStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div>
 </div>
 <div id="urLoyList"></div>
@@ -3155,36 +3166,79 @@ function urLoyRender(){
 }
 async function urLoyPull(){
   const m = urMonthVal();
-  const _ls=document.getElementById('urLoyStatus'); if(_ls) _ls.textContent='⏳ Tarik sale Loyverse bulan '+m+'...';
-  try{ urSetStatus('⏳ Tarik sale Loyverse bulan '+m+'...'); }catch(e){}
+  const _ls=document.getElementById('urLoyStatus'); if(_ls) _ls.textContent='⏳ Tarik sale Loyverse 1 Jan 2026 – hari ni...';
+  try{ urSetStatus('⏳ Tarik sale Loyverse 1 Jan 2026 – hari ni...'); }catch(e){}
   try{
     if(!supaClient) throw new Error('Kena login dulu.');
-    const _y=Number(m.slice(0,4)), _mo=Number(m.slice(5,7));
-    const from = m+'-01T00:00:00+08:00';
-    const to = new Date(_y,_mo,1).toISOString().slice(0,10)+'T00:00:00+08:00';
+    const _fmtD = d=> d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const _addD = (s,n)=>{ const d=new Date(s+'T00:00:00+08:00'); d.setDate(d.getDate()+n); return _fmtD(d); };
+    const _today = (typeof today==='function'?today():_fmtD(new Date()));
+    const _start = '2026-01-01';
     let token = (typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:'');
     try{ const _s=await supaClient.auth.getSession(); if(_s && _s.data && _s.data.session && _s.data.session.access_token) token=_s.data.session.access_token; }catch(e){}
-    const res = await fetch(SUPABASE_URL + '/functions/v1/pull-loyverse-sales', {method:'POST', headers:{'Content-Type':'application/json', apikey: SUPABASE_KEY, Authorization:'Bearer '+token}, body: JSON.stringify({from, to})});
-    const j = await res.json().catch(()=>({}));
-    if(!res.ok) throw new Error((j && (j.error||j.msg)) || ('Edge Function HTTP '+res.status));
-    let _all=[], _f=0;
-    while(true){
-      const _q = await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', from).lt('receipt_date', to).order('receipt_date').range(_f, _f+999);
-      if(_q.error) throw _q.error;
-      _all = _all.concat(_q.data||[]);
-      if(!_q.data || _q.data.length<1000) break;
-      _f += 1000;
+    // 1. Tarikh yang DAH ADA dalam Supabase (1 Jan - hari ni) - yang ni SKIP, tak tarik lagi
+    const _present = new Set();
+    {
+      let _f=0;
+      while(true){
+        const _q = await supaClient.from('loyverse_sales').select('receipt_date').gte('receipt_date', _start+'T00:00:00+08:00').lt('receipt_date', _addD(_today,1)+'T00:00:00+08:00').order('receipt_date').range(_f, _f+999);
+        if(_q.error) throw _q.error;
+        (_q.data||[]).forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(dd) _present.add(dd); });
+        if(!_q.data || _q.data.length<1000) break;
+        _f += 1000;
+      }
     }
-    const byDay={};
-    _all.forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(!dd) return; byDay[dd]=byDay[dd]||{date:dd, amount:0, count:0}; byDay[dd].amount += Number(r.total||0); byDay[dd].count++; });
-    urLoySales = Object.values(byDay).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-    urLoyMonth = m; urLoySaveCache(m);
+    // 2. Tarikh NAK tarik = belum ada + HARI NI (kedai belum tutup - sentiasa tarik semula)
+    const _need=[];
+    { let _cur=_start; while(_cur<=_today){ if(!_present.has(_cur) || _cur===_today) _need.push(_cur); _cur=_addD(_cur,1); } }
+    const _totalDays = (()=>{ let n=0, c=_start; while(c<=_today){ n++; c=_addD(c,1); } return n; })();
+    const _skippedDays = _totalDays - _need.length;
+    // 3. Kumpul tarikh nak tarik jadi range berterusan, max 7 hari se-range (elak function timeout)
+    const _ranges=[]; let _run=[];
+    const _pushRun=()=>{ if(!_run.length) return; for(let i=0;i<_run.length;i+=7){ _ranges.push(_run.slice(i,i+7)); } _run=[]; };
+    _need.forEach(ds=>{ if(_run.length && _addD(_run[_run.length-1],1)!==ds) _pushRun(); _run.push(ds); });
+    _pushRun();
+    // 4. Tarik setiap range
+    let _pulledDays=0, _failedRanges=[], _todaySkipped=false;
+    for(let _ri=0; _ri<_ranges.length; _ri++){
+      const _rg=_ranges[_ri];
+      let _from=_rg[0], _to=_addD(_rg[_rg.length-1],1);
+      const _hasToday = _rg[_rg.length-1]===_today;
+      let _skipToday=false;
+      try{ if(_ls) _ls.textContent='⏳ Tarik sale... ('+(_ri+1)+'/'+_ranges.length+' range) - '+_from+' ...'; }catch(e){}
+      if(_hasToday){
+        // Padam resit hari ni dulu - elak double bila tarik semula (kedai belum tutup)
+        try{
+          const _del = await supaClient.from('loyverse_sales').delete().gte('receipt_date', _today+'T00:00:00+08:00').lt('receipt_date', _to+'T00:00:00+08:00');
+          if(_del.error) throw _del.error;
+        }catch(e){
+          // Delete kena block (RLS) - jangan tarik hari ni, elak double
+          _skipToday=true; _todaySkipped=true;
+          if(_rg.length===1) continue;
+          _to=_today; // tarik sampai sebelum hari ni je
+        }
+      }
+      let _ok=false, _lastErr='';
+      for(let _try=0; _try<2 && !_ok; _try++){
+        try{
+          if(_try>0){ try{ await new Promise(r=>setTimeout(r,1500)); }catch(e){} }
+          const res = await fetch(SUPABASE_URL + '/functions/v1/pull-loyverse-sales', {method:'POST', headers:{'Content-Type':'application/json', apikey: SUPABASE_KEY, Authorization:'Bearer '+token}, body: JSON.stringify({from:_from+'T00:00:00+08:00', to:_to+'T00:00:00+08:00'})});
+          const j = await res.json().catch(()=>({}));
+          if(!res.ok) throw new Error((j && (j.error||j.msg)) || ('Edge Function HTTP '+res.status));
+          _ok=true;
+        }catch(e){ _lastErr=(e.message||e); }
+      }
+      if(_ok) _pulledDays += _rg.length - (_skipToday?1:0);
+      else _failedRanges.push(_from+' ('+_lastErr+')');
+    }
+    // 5. Refresh paparan bulan yang dipilih dari Supabase
+    await urLoyAutoRead();
     const before = urSales.length;
     urSales = urSales.filter(x=>!(urInMonth(x.date,m) && /loyverse/i.test(String(x.note||''))));
     const removed = before - urSales.length;
     if(removed){ urSaveLocal(); try{ urCloudSave('urSales', urSales, 'sales'); }catch(e){} }
     const tot = urLoySales.reduce((s,x)=>s+Number(x.amount||0),0);
-    const msg = '✅ Loyverse: '+_all.length+' resit, '+urLoySales.length+' hari, RM '+tot.toFixed(2)+(removed ? ' — '+removed+' rekod manual Loyverse dibuang (elak kira 2x).' : '');
+    const msg = '✅ Tarik 1 Jan – '+_today+': '+_skippedDays+' hari dah ada (skip), '+_pulledDays+' hari baru ditarik'+(_todaySkipped?' — ⚠️ hari ni tak dapat refresh (delete kena block, elak double). Cuba lagi nanti.' : ' — hari ni refresh (kedai belum tutup).')+(_failedRanges.length ? ' — ⚠️ gagal: '+_failedRanges.map(f=>f.split(' ')[0]).join(', ')+'. Tekan Tarik lagi.' : '')+(removed ? ' — '+removed+' rekod manual Loyverse dibuang (elak kira 2x).' : '')+' | Paparan bulan '+m+': '+urLoySales.length+' hari, RM '+tot.toFixed(2);
     if(_ls) _ls.textContent=msg;
     try{ urSetStatus(msg); }catch(e){}
     urRender(); urRenderSales(); urLoyRender();
@@ -3205,7 +3259,8 @@ async function urLoyAutoRead(){
     _urLoyAutoReading=true;
     const _y=Number(m.slice(0,4)), _mo=Number(m.slice(5,7));
     const from = m+'-01T00:00:00+08:00';
-    const to = new Date(_y,_mo,1).toISOString().slice(0,10)+'T00:00:00+08:00';
+    const _nm = _mo===12 ? (_y+1)+'-01' : _y+'-'+String(_mo+1).padStart(2,'0');
+    const to = _nm+'-01T00:00:00+08:00';
     let _all=[], _f=0;
     while(true){
       const _q = await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', from).lt('receipt_date', to).order('receipt_date').range(_f, _f+999);
@@ -3221,6 +3276,150 @@ async function urLoyAutoRead(){
   }catch(e){ /* senyap - papar cache lama je, jangan block panel */ }
   finally{ _urLoyAutoReading=false; }
 }
+// ===== IMPORT SALE MANUAL CSV -> SUPABASE (V105) =====
+// Support 2 format Loyverse: CSV Resit (kolum Date, satu baris = satu resit)
+// dan CSV Ringkasan Jam (kolum Time + Net sales, tarikh dari picker / nama fail).
+// Tarikh yang dah ada dalam Supabase akan SKIP - tak double.
+let _csvSaleParsed = null;
+function _csvSaleSplitLine(line){
+  const out=[]; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(inQ){
+      if(c==='"'){ if(line[i+1]==='"'){ cur+='"'; i++; } else inQ=false; }
+      else cur+=c;
+    } else {
+      if(c==='"') inQ=true;
+      else if(c===','){ out.push(cur); cur=''; }
+      else cur+=c;
+    }
+  }
+  out.push(cur);
+  return out.map(s=>s.trim());
+}
+function _csvSaleParseDate(s){
+  s=String(s||'').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return m[1]+'-'+m[2]+'-'+m[3];
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); // DD/MM/YYYY (Loyverse Malaysia)
+  return '';
+}
+function _csvSaleParseText(txt, fallbackDate){
+  txt = String(txt||'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  const lines = txt.split('\n').filter(l=>l.trim().length);
+  if(!lines.length) throw new Error('CSV kosong.');
+  const head = _csvSaleSplitLine(lines[0]).map(h=>h.toLowerCase());
+  const _col = (re)=>{ for(let i=0;i<head.length;i++){ if(re.test(head[i])) return i; } return -1; };
+  const dateCol = _col(/^(date|tarikh)/);
+  const timeCol = _col(/^time/);
+  const netCol = _col(/net sales|jualan bersih/);
+  const totCol = _col(/total collected|jumlah terkumpul/);
+  const grossCol = _col(/gross sales/);
+  const typeCol = _col(/receipt type|jenis resit/);
+  const statusCol = _col(/^status/);
+  const amtCol = netCol>=0 ? netCol : (totCol>=0 ? totCol : grossCol);
+  if(amtCol<0) throw new Error('CSV tak kenal - cari kolum Net sales / Total collected.');
+  const _num = (v)=>{ const n=Number(String(v||'').replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:NaN; };
+  if(dateCol>=0){
+    const rows=[];
+    for(let r=1;r<lines.length;r++){
+      const c = _csvSaleSplitLine(lines[r]);
+      if(c.length<=Math.max(dateCol,amtCol)) continue;
+      const d = _csvSaleParseDate(c[dateCol]);
+      if(!d) continue;
+      if(statusCol>=0){ const st=String(c[statusCol]||'').toLowerCase(); if(/void|cancel|batal/.test(st)) continue; }
+      let amt = _num(c[amtCol]);
+      if(!isFinite(amt)) continue;
+      if(typeCol>=0){ const tp=String(c[typeCol]||'').toLowerCase(); if(/refund/.test(tp) && amt>0) amt=-amt; }
+      rows.push({date:d, total:Math.round(amt*100)/100});
+    }
+    return {kind:'resit', rows};
+  }
+  if(timeCol>=0){
+    if(!fallbackDate) throw new Error('CSV ringkasan takde kolum tarikh - pilih tarikh kat bawah dulu.');
+    let sum=0, n=0;
+    for(let r=1;r<lines.length;r++){
+      const c=_csvSaleSplitLine(lines[r]);
+      if(c.length<=amtCol) continue;
+      const amt=_num(c[amtCol]);
+      if(!isFinite(amt)) continue;
+      sum+=amt; n++;
+    }
+    if(!n) throw new Error('Tiada baris Net sales dalam CSV ringkasan.');
+    return {kind:'ringkasan', rows:[{date:fallbackDate, total:Math.round(sum*100)/100}]};
+  }
+  throw new Error('CSV tak kenal - bukan CSV Resit (Date) atau Ringkasan (Time).');
+}
+async function csvSaleCheck(){
+  const st=document.getElementById('csvSaleStatus'), pv=document.getElementById('csvSalePreview'), imp=document.getElementById('csvSaleImportBtn');
+  try{
+    if(st) st.textContent='⏳ Baca CSV...';
+    if(imp) imp.style.display='none';
+    if(pv) pv.innerHTML='';
+    const fi=document.getElementById('csvSaleFile');
+    const file = fi && fi.files && fi.files[0];
+    if(!file) throw new Error('Pilih fail CSV dulu.');
+    let fbDate = (document.getElementById('csvSaleDate')||{}).value || '';
+    if(!fbDate){
+      const mm = file.name.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if(mm) fbDate = mm[1]+'-'+mm[2]+'-'+mm[3];
+    }
+    const txt = await file.text();
+    const parsed = _csvSaleParseText(txt, fbDate);
+    if(!parsed.rows.length) throw new Error('Tiada baris sale dalam CSV.');
+    const byDate={};
+    parsed.rows.forEach(r=>{ byDate[r.date]=(byDate[r.date]||0)+r.total; });
+    const dates = Object.keys(byDate).sort();
+    if(!supaClient) throw new Error('Kena login dulu.');
+    const present = new Set();
+    {
+      let f=0;
+      const from=dates[0]+'T00:00:00+08:00';
+      const to=dates[dates.length-1]+'T23:59:59+08:00';
+      while(true){
+        const q=await supaClient.from('loyverse_sales').select('receipt_date').gte('receipt_date',from).lte('receipt_date',to).range(f,f+999);
+        if(q.error) throw q.error;
+        (q.data||[]).forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(dd) present.add(dd); });
+        if(!q.data||q.data.length<1000) break; f+=1000;
+      }
+    }
+    const newDates = dates.filter(d=>!present.has(d));
+    const skipDates = dates.filter(d=>present.has(d));
+    _csvSaleParsed = {parsed, dates, byDate, newDates, skipDates};
+    const totAll = parsed.rows.reduce((s,r)=>s+Number(r.total||0),0);
+    const totNew = newDates.reduce((s,d)=>s+byDate[d],0);
+    if(pv) pv.innerHTML = 'Jenis: <b>'+(parsed.kind==='resit'?'CSV Resit (per-resit)':'CSV Ringkasan (1 hari)')+'</b><br>Fail: '+file.name+'<br>Baris sale: '+parsed.rows.length+' | Tarikh: '+dates[0]+' → '+dates[dates.length-1]+'<br>Jumlah CSV: RM '+totAll.toFixed(2)+'<br>✅ Tarikh baru (akan import): '+newDates.length+' hari, RM '+totNew.toFixed(2)+'<br>⏭️ Tarikh dah ada (skip): '+skipDates.length+' hari'+(skipDates.length? ' ('+skipDates.slice(0,5).join(', ')+(skipDates.length>5?'...':'')+')':'');
+    if(st) st.textContent='';
+    if(imp && newDates.length) imp.style.display='block';
+    if(!newDates.length && st) st.textContent='Semua tarikh dalam CSV ni dah ada dalam Supabase - takde apa nak import.';
+  }catch(e){
+    if(st) st.textContent='❌ '+(e.message||e);
+  }
+}
+async function csvSaleImport(){
+  const st=document.getElementById('csvSaleStatus');
+  try{
+    if(!_csvSaleParsed || !_csvSaleParsed.newDates.length) throw new Error('Semak CSV dulu - takde tarikh baru.');
+    if(!supaClient) throw new Error('Kena login dulu.');
+    if(!confirm('Import '+_csvSaleParsed.newDates.length+' hari sale baru ke Supabase? Tarikh yang dah ada tak disentuh.')) return;
+    const newSet = {};
+    _csvSaleParsed.newDates.forEach(d=>{ newSet[d]=1; });
+    const rowsToInsert = _csvSaleParsed.parsed.rows.filter(r=>newSet[r.date]).map(r=>({receipt_date:r.date, total:r.total}));
+    let done=0;
+    for(let i=0;i<rowsToInsert.length;i+=500){
+      const chunk=rowsToInsert.slice(i,i+500);
+      if(st) st.textContent='⏳ Import... '+Math.min(i+500,rowsToInsert.length)+'/'+rowsToInsert.length+' baris';
+      const q=await supaClient.from('loyverse_sales').insert(chunk);
+      if(q.error) throw new Error('Insert gagal: '+(q.error.message||q.error));
+      done+=chunk.length;
+    }
+    if(st) st.textContent='✅ Siap import: '+done+' baris, '+_csvSaleParsed.newDates.length+' hari baru masuk Supabase. Buka panel Untung Rugi - sale terus keluar.';
+    _csvSaleParsed=null;
+    const imp=document.getElementById('csvSaleImportBtn'); if(imp) imp.style.display='none';
+  }catch(e){ if(st) st.textContent='❌ '+(e.message||e); }
+}
+
 function urRender(){
   const m = urMonthVal();
   const salesList = urSales.filter(x=>urInMonth(x.date,m));
