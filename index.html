@@ -352,7 +352,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -2909,6 +2909,7 @@ function stokScanLoadQuagga(){
 }
 async function stokScanStopLive(){
   if(_stokScanTimer){ clearInterval(_stokScanTimer); _stokScanTimer=null; }
+  if(_stokScanQRTimer){ clearInterval(_stokScanQRTimer); _stokScanQRTimer=null; } _stokScanLastCode=''; _stokScanLastSeen=0;
   if(_stokScanStream){ _stokScanStream.getTracks().forEach(tr=>{ try{tr.stop();}catch(e){} }); _stokScanStream=null; }
   const v=document.getElementById('stokScanVideo'); if(v){ v.pause(); v.srcObject=null; v.style.display='none'; }
   try{ if(window.Quagga){ Quagga.offDetected(stokScanQuaggaDetected); Quagga.stop(); } }catch(e){}
@@ -2969,11 +2970,49 @@ async function stokScanStartNative(){
   }, 150);
   stokScanSetStatus('Kamera belakang (Native) - hala barcode ke dalam kotak');
 }
+var _stokScanLastCode='', _stokScanLastSeen=0, _stokScanQRTimer=null, _stokScanQRCanvas=null, _stokScanJsQRLoading=null;
+function stokScanHandleCode(code){
+  if(!code) return;
+  const now = Date.now();
+  // Kod sama selagi paket tu masih depan kamera (nampak lagi dalam 2 saat lepas) -> abaikan.
+  // Kena alih paket keluar & tunjuk balik baru kira lagi. Elak qty naik sendiri.
+  if(code === _stokScanLastCode && now - _stokScanLastSeen < 2000){ _stokScanLastSeen = now; return; }
+  if(now < _stokScanPauseUntil) return;
+  _stokScanPauseUntil = now + 800;
+  _stokScanLastCode = code; _stokScanLastSeen = now;
+  stokScanGot(code);
+}
 function stokScanQuaggaDetected(result){
   if(!result || !result.codeResult || !result.codeResult.code) return;
+  stokScanHandleCode(result.codeResult.code);
+}
+function stokScanLoadJsQR(){
+  if(window.jsQR) return Promise.resolve();
+  if(_stokScanJsQRLoading) return _stokScanJsQRLoading;
+  _stokScanJsQRLoading = new Promise((res, rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+    s.onload=()=>res(); s.onerror=()=>rej(new Error('Tak dapat load jsQR'));
+    document.head.appendChild(s);
+  });
+  return _stokScanJsQRLoading;
+}
+function stokScanCheckQR(){
+  if(!_stokScanRunning) return;
   if(Date.now() < _stokScanPauseUntil) return;
-  _stokScanPauseUntil = Date.now() + 800;
-  stokScanGot(result.codeResult.code);
+  try{
+    const qv=document.querySelector('#stokScanQuaggaWrap video');
+    if(!qv || !qv.videoWidth) return;
+    if(!window.jsQR) return;
+    if(!_stokScanQRCanvas) _stokScanQRCanvas=document.createElement('canvas');
+    const c=_stokScanQRCanvas, vw=qv.videoWidth, vh=qv.videoHeight;
+    const sc=Math.min(1, 800/Math.max(vw,vh));
+    c.width=Math.max(1, Math.round(vw*sc)); c.height=Math.max(1, Math.round(vh*sc));
+    const ctx=c.getContext('2d'); ctx.drawImage(qv,0,0,c.width,c.height);
+    const img=ctx.getImageData(0,0,c.width,c.height);
+    const found=window.jsQR(img.data, c.width, c.height, { inversionAttempts:'attemptBoth' });
+    if(found && found.data) stokScanHandleCode(String(found.data).trim());
+  }catch(e){}
 }
 async function stokScanStartQuagga(){
   _stokScanMode='quagga'; _stokScanFails=0; _stokScanPauseUntil=0;
@@ -2997,6 +3036,12 @@ async function stokScanStartQuagga(){
   Quagga.onDetected(stokScanQuaggaDetected);
   Quagga.start();
   _stokScanRunning=true;
+  // QR: Quagga tak reti QR, jsQR baca dari video yg sama tiap 400ms
+  try{
+    if(_stokScanQRTimer) clearInterval(_stokScanQRTimer);
+    stokScanLoadJsQR().catch(()=>{});
+    _stokScanQRTimer=setInterval(stokScanCheckQR, 400);
+  }catch(e){}
   // PAKSA video Quagga naik: Quagga cipta video sendiri, Safari kadang tak papar -
   // pegang video tu, paksa style + playsinline + play.
   try{
