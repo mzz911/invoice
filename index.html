@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -3168,13 +3168,15 @@ function stokTicketRenderCat(){
   sel.value=window._stokCat||'ALL';
 }
 function stokTicketCatChanged(v){ window._stokCat=v||'ALL'; stokTicketRenderList(); try{ stokCatRefresh(); }catch(e){} }
+function stokTicketSearchX(){ const b=document.getElementById('stokTicketSearchClear'); const i=document.getElementById('stokTicketSearch'); if(b) b.style.display = (i && i.value) ? 'block' : 'none'; }
+function stokTicketClearSearch(){ const i=document.getElementById('stokTicketSearch'); if(i) i.value=''; stokTicketSearchX(); stokTicketRenderList(); if(i) i.focus(); }
 function stokTicketToggleSearch(){
   const w=document.getElementById('stokTicketSearchWrap'); if(!w) return;
   const show = w.style.display==='none';
   w.style.display = show ? 'block' : 'none';
-  if(show){ const i=document.getElementById('stokTicketSearch'); if(i) i.focus(); }
-  else { const i=document.getElementById('stokTicketSearch'); if(i) i.value=''; stokTicketRenderList(); }
-  const lst=document.getElementById('stokTicketList'); if(lst) lst.style.top = show ? '147px' : '101px';
+  if(show){ const i=document.getElementById('stokTicketSearch'); if(i) i.focus(); stokTicketSearchX(); }
+  else { const i=document.getElementById('stokTicketSearch'); if(i) i.value=''; stokTicketRenderList(); stokTicketSearchX(); }
+  const lst=document.getElementById('stokTicketList'); if(lst) lst.style.top = show ? '149px' : '101px';
 }
 var _stokTicketColors=['#E8F5E9','#E3F2FD','#FFF3E0','#F3E5F5','#E0F2F1','#FFFDE7','#FCE4EC','#EFEBE9'];
 function stokTicketTileColor(name){
@@ -3185,15 +3187,15 @@ function stokTicketRenderList(){
   const el=document.getElementById('stokTicketList'); if(!el) return;
   const q=(document.getElementById('stokTicketSearch')||{}).value||'';
   const items=loySearch(q).slice(0,80);
-  if(!items.length){ el.innerHTML='<div style="padding:20px; text-align:center; color:#9CA3AF; font-size:13px;">Tak jumpa barang. Tukar kategori / cari lain.</div>'; return; }
+  if(!items.length){ el.innerHTML='<div style="padding:20px; text-align:center; color:#9CA3AF; font-size:14px;">Tak jumpa barang. Tukar kategori / cari lain.</div>'; return; }
   el.innerHTML = items.map((x,i)=>{
     const tim=stokIsTimbang(x);
     const nm=String(x.name||'').replace(/</g,'&lt;');
-    return '<div data-ticket-item="'+i+'" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid #F3F4F6; cursor:pointer;">'
-      + '<div style="width:44px; height:44px; border-radius:10px; background:'+stokTicketTileColor(x.name)+'; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#374151; flex-shrink:0;">'+(nm.charAt(0)||'?')+'</div>'
-      + '<div style="flex:1; min-width:0;"><div style="font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'+nm+'</div>'
-      + '<div style="font-size:11px; color:#9CA3AF;">'+(tim?'Harga sekilo':'Sebiji')+'</div></div>'
-      + '<div style="font-size:14px; font-weight:700; text-align:right;">RM '+Number(x.cost||0).toFixed(2)+'<div style="font-size:11px; color:#6B7280; font-weight:600;">/'+(tim?'KG':'PCS')+'</div>'+(Number(x.sell||0)>0?'<div style="font-size:11px; color:#16A34A; font-weight:700;">Jual RM '+Number(x.sell).toFixed(2)+'</div>':'')+'</div></div>';
+    return '<div data-ticket-item="'+i+'" style="display:flex; align-items:center; gap:12px; padding:12px 14px; border-bottom:1px solid #F3F4F6; cursor:pointer;">'
+      + '<div style="width:50px; height:50px; border-radius:10px; background:'+stokTicketTileColor(x.name)+'; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:#374151; flex-shrink:0;">'+(nm.charAt(0)||'?')+'</div>'
+      + '<div style="flex:1; min-width:0;"><div style="font-size:16px; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">'+nm+'</div>'
+      + '<div style="font-size:13px; color:#9CA3AF; margin-top:2px;">'+(tim?'Harga sekilo':'Sebiji')+'</div></div>'
+      + '<div style="font-size:18px; font-weight:700; text-align:right; flex-shrink:0;">RM '+Number(x.cost||0).toFixed(2)+'<div style="font-size:13px; color:#6B7280; font-weight:600;">/'+(tim?'KG':'PCS')+'</div>'+(Number(x.sell||0)>0?'<div style="font-size:13px; color:#16A34A; font-weight:700;">Jual RM '+Number(x.sell).toFixed(2)+'</div>':'')+'</div></div>';
   }).join('');
   el.querySelectorAll('[data-ticket-item]').forEach(row=>{
     row.onclick=()=>{
@@ -4680,7 +4682,10 @@ function _impJanoctAnalyse(text){
     <button onclick="stokTicketToggleSearch()" style="border:1px solid #E5E7EB; background:#fff; border-radius:8px; padding:9px 11px; font-size:17px;">🔍</button>
   </div>
   <div id="stokTicketSearchWrap" style="display:none; padding:0 10px 8px;">
-    <input id="stokTicketSearch" placeholder="Cari barang..." oninput="stokTicketRenderList()" style="width:100%; padding:10px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px; box-sizing:border-box;">
+    <div style="position:relative;">
+      <input id="stokTicketSearch" placeholder="Cari barang..." oninput="stokTicketRenderList(); stokTicketSearchX()" style="width:100%; padding:10px 40px 10px 10px; border:1px solid #E5E7EB; border-radius:8px; font-size:16px; box-sizing:border-box;">
+      <button id="stokTicketSearchClear" onclick="stokTicketClearSearch()" style="display:none; position:absolute; right:6px; top:50%; transform:translateY(-50%); width:28px; height:28px; border:0; border-radius:50%; background:#E5E7EB; color:#374151; font-size:15px; font-weight:700; line-height:1;">✕</button>
+    </div>
   </div>
   <div id="stokTicketList" style="position:absolute; top:101px; bottom:64px; left:0; right:0; overflow-y:auto; padding-bottom:20px;"></div>
   <div style="position:absolute; left:0; right:0; bottom:0; z-index:10;">
