@@ -2909,10 +2909,10 @@ function stokScanLoadQuagga(){
 }
 async function stokScanStopLive(){
   if(_stokScanTimer){ clearInterval(_stokScanTimer); _stokScanTimer=null; }
-  if(_stokScanRaf){ try{ cancelAnimationFrame(_stokScanRaf); }catch(e){} _stokScanRaf=0; } _stokScanBusy=false;
   if(_stokScanStream){ _stokScanStream.getTracks().forEach(tr=>{ try{tr.stop();}catch(e){} }); _stokScanStream=null; }
   const v=document.getElementById('stokScanVideo'); if(v){ v.pause(); v.srcObject=null; v.style.display='none'; }
   try{ if(window.Quagga){ Quagga.offDetected(stokScanQuaggaDetected); Quagga.stop(); } }catch(e){}
+  const qw=document.getElementById('stokScanQuaggaWrap'); if(qw) qw.innerHTML='';
   try{ if(_stokScanObj && _stokScanRunning){ await _stokScanObj.stop(); } }catch(e){}
   try{ if(_stokScanObj){ _stokScanObj.clear(); } }catch(e){}
   _stokScanObj=null; _stokScanRunning=false; _stokTorchOn=false;
@@ -2975,80 +2975,13 @@ function stokScanQuaggaDetected(result){
   _stokScanPauseUntil = Date.now() + 800;
   stokScanGot(result.codeResult.code);
 }
-var _stokScanRaf=0, _stokScanFrameCanvas=null, _stokScanBusy=false, _stokScanLastT=0;
-async function stokScanDecodeFrame(){
-  const v=document.getElementById('stokScanVideo');
-  if(!v || !v.videoWidth || !_stokScanRunning) return;
-  if(!_stokScanFrameCanvas) _stokScanFrameCanvas=document.createElement('canvas');
-  const c=_stokScanFrameCanvas, vw=v.videoWidth, vh=v.videoHeight;
-  const sc=Math.min(1, 900/Math.max(vw,vh));
-  c.width=Math.max(1, Math.round(vw*sc)); c.height=Math.max(1, Math.round(vh*sc));
-  const ctx=c.getContext('2d'); ctx.drawImage(v,0,0,c.width,c.height);
-  if(window.BarcodeDetector){
-    try{
-      const det=new window.BarcodeDetector({ formats: STOK_SCAN_FORMATS });
-      const codes=await det.detect(c);
-      if(codes && codes.length && codes[0].rawValue){
-        if(stokScanGot(codes[0].rawValue)) _stokScanPauseUntil=Date.now()+1000;
-        return;
-      }
-    }catch(e){}
-  }
-  try{
-    await stokScanLoadQuagga();
-    const url=c.toDataURL('image/jpeg',0.85);
-    const code=await new Promise((res)=>{
-      try{
-        Quagga.decodeSingle({ src:url, numOfWorkers:0, inputStream:{ size:900 }, decoder:{ readers: STOK_QUAGGA_READERS }, locate:true }, (result)=>{
-          res(result && result.codeResult && result.codeResult.code ? result.codeResult.code : null);
-        });
-      }catch(e){ res(null); }
-    });
-    if(code){
-      if(stokScanGot(code)) _stokScanPauseUntil=Date.now()+1000;
-      return;
-    }
-  }catch(e){}
-  _stokScanFails++;
-  if(_stokScanFails===40) stokScanSetStatus('⌛ Masih cuba... gerakkan dekat/jauh sikit, pegang steady, elak silau - atau tekan ⚡.');
-  else if(_stokScanFails===120) stokScanSetStatus('⌛ Masih tak dapat... cuba 📸 Ambil Gambar, atau taip nombor bawah barcode tu.');
-}
-async function stokScanStartLive(){
-  _stokScanMode='live'; _stokScanFails=0; _stokScanPauseUntil=0;
-  stokScanLoadQuagga().catch(()=>{});
-  const v=document.getElementById('stokScanVideo');
-  const rd=document.getElementById('stokScanReader'); if(rd) rd.style.display='none';
-  if(v){ v.style.display='block'; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.muted=true; v.setAttribute('autoplay',''); }
-  try{
-    _stokScanStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ exact:'environment' } }, audio:false });
-  }catch(e){
-    _stokScanStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false });
-  }
-  v.srcObject=_stokScanStream;
-  try{ await v.play(); }catch(e){}
-  _stokScanRunning=true;
-  setTimeout(()=>{ if(_stokScanRunning && v && !v.videoWidth) stokScanSetStatus('⚠️ Kamera masih hitam - tekan Cuba Lagi. Benarkan kamera untuk Safari kat Settings.'); }, 4000);
-  stokScanSetStatus('📷 Kamera hidup - hala barcode ke dalam kotak');
-  const tick=async (ts)=>{
-    if(!_stokScanRunning) return;
-    _stokScanRaf=requestAnimationFrame(tick);
-    if(_stokScanBusy) return;
-    if(ts-_stokScanLastT<140) return;
-    _stokScanLastT=ts;
-    if(!v.videoWidth) return;
-    if(Date.now() < _stokScanPauseUntil) return;
-    _stokScanBusy=true;
-    try{ await stokScanDecodeFrame(); }catch(e){}
-    _stokScanBusy=false;
-  };
-  _stokScanRaf=requestAnimationFrame(tick);
-}
 async function stokScanStartQuagga(){
   _stokScanMode='quagga'; _stokScanFails=0; _stokScanPauseUntil=0;
   await stokScanLoadQuagga();
   const v=document.getElementById('stokScanVideo'); if(v) v.style.display='none';
   const rd=document.getElementById('stokScanReader'); if(rd) rd.style.display='none';
-  const wrap=document.getElementById('stokScanVideoWrap');
+  const wrap=document.getElementById('stokScanQuaggaWrap');
+  if(wrap) wrap.innerHTML='';
   await new Promise((res, rej)=>{
     Quagga.init({
       inputStream: { name:'Live', type:'LiveStream', target: wrap,
@@ -3063,6 +2996,19 @@ async function stokScanStartQuagga(){
   });
   Quagga.onDetected(stokScanQuaggaDetected);
   Quagga.start();
+  // PAKSA video Quagga naik: Quagga cipta video sendiri, Safari kadang tak papar -
+  // pegang video tu, paksa style + playsinline + play.
+  try{
+    const qv=wrap.querySelector('video');
+    if(qv){
+      qv.style.cssText='position:absolute; inset:0; width:100%!important; height:100%!important; object-fit:cover; display:block;';
+      qv.setAttribute('playsinline',''); qv.setAttribute('muted',''); qv.muted=true; qv.setAttribute('autoplay','');
+      qv.play().catch(()=>{});
+      setTimeout(()=>{ if(_stokScanRunning && !qv.videoWidth) stokScanSetStatus('⚠️ Video Quagga masih hitam - tekan Cuba Lagi.'); }, 4000);
+    }
+    const qc=wrap.querySelector('canvas.drawingBuffer');
+    if(qc) qc.style.cssText='position:absolute; inset:0; width:100%!important; height:100%!important; pointer-events:none;';
+  }catch(e){}
   stokScanSetStatus('Kamera belakang (Quagga) - hala barcode ke dalam kotak');
 }
 async function stokScanStartZXing(){
@@ -3089,7 +3035,13 @@ async function stokScanOpen(){
   stokScanSetStatus('⏳ Buka kamera belakang...'); stokScanRefreshHud();
   try{
     await stokScanStopLive();
-    await stokScanStartLive();
+    if(window.BarcodeDetector){
+      try{ await stokScanStartNative(); }
+      catch(eN){ try{ await stokScanStartQuagga(); } catch(eQ){ await stokScanStartZXing(); } }
+    } else {
+      try{ await stokScanStartQuagga(); }
+      catch(eQ){ await stokScanStartZXing(); }
+    }
   }catch(e){
     stokScanSetStatus('❌ '+(e.message||e)+' - benarkan kamera untuk web ni kat Settings Safari.');
   }
@@ -3113,7 +3065,7 @@ function stokScanGot(decoded){
 async function stokScanToggleTorch(){
   try{
     _stokTorchOn = !_stokTorchOn;
-    if((_stokScanMode==='native' || _stokScanMode==='live') && _stokScanStream){
+    if(_stokScanMode==='native' && _stokScanStream){
       const track = _stokScanStream.getVideoTracks()[0];
       await track.applyConstraints({ advanced: [{ torch: _stokTorchOn }] });
     } else if(_stokScanMode==='quagga' && window.Quagga){
@@ -4444,9 +4396,10 @@ function _impJanoctAnalyse(text){
 <script>window.addEventListener('pagehide', function(){ try{ _ikFlushSave(); }catch(e){} }); window.addEventListener('beforeunload', function(){ try{ _ikFlushSave(); }catch(e){} });</script>
 
 <div id="stokScanModal" style="display:none; position:fixed; inset:0; z-index:9999; background:#000;">
-  <style>#stokScanReader video{width:100%!important; height:100%!important; object-fit:cover;} #stokScanVideoWrap video{width:100%!important; height:100%!important; object-fit:cover;} #stokScanVideoWrap canvas.drawingBuffer{position:absolute; inset:0; width:100%!important; height:100%!important;}</style>
+  <style>#stokScanReader video{width:100%!important; height:100%!important; object-fit:cover;} #stokScanVideoWrap video{width:100%!important; height:100%!important; object-fit:cover;} #stokScanVideoWrap canvas.drawingBuffer{position:absolute; inset:0; width:100%!important; height:100%!important;} #stokScanQuaggaWrap video{position:absolute; inset:0; width:100%!important; height:100%!important; object-fit:cover; display:block;} #stokScanQuaggaWrap canvas.drawingBuffer{position:absolute; inset:0; width:100%!important; height:100%!important; pointer-events:none;}</style>
   <div id="stokScanVideoWrap" style="position:absolute; inset:0;">
     <video id="stokScanVideo" playsinline="" muted="" autoplay="" style="display:none; width:100%; height:100%; object-fit:cover;"></video>
+    <div id="stokScanQuaggaWrap" style="position:absolute; inset:0;"></div>
   </div>
   <div id="stokScanReader" style="display:none; position:absolute; inset:0; width:100%; height:100%;"></div>
   <div style="z-index:10; position:absolute; top:0; left:0; right:0; height:52px; background:#43A047; display:flex; align-items:center; gap:2px; padding:0 6px; color:#fff;">
