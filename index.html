@@ -352,7 +352,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -2873,10 +2873,9 @@ function stokRenderPopular(){
   el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>';
 }
 // ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V114 - GAYA LOYVERSE) =====
-// V114: jangan harap facingMode je (Safari kadang bagi kamera depan 😂) -
-// senaraikan semua kamera, pilih yang BELAKANG secara eksplisit, ada butang 🔄 Kamera
-// kalau tersalah pilih. Gaya Loyverse: scan berterusan, barang terus masuk senarai.
-let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0, _stokTorchOn=false, _stokScanPauseUntil=0, _stokScanCams=[], _stokScanCamIdx=-1;
+// V115: kamera belakang JE - takde pilihan kamera depan langsung.
+// senaraikan semua kamera, pilih yang BELAKANG secara eksplisit. Gaya Loyverse: scan berterusan, barang terus masuk senarai.
+let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0, _stokTorchOn=false, _stokScanPauseUntil=0;
 function stokScanLoadLib(){
   if(window.Html5Qrcode) return Promise.resolve();
   if(_stokScanLibLoading) return _stokScanLibLoading;
@@ -2920,10 +2919,9 @@ async function stokScanPickBackCamera(){
   try{
     const cams = await Html5Qrcode.getCameras();
     if(cams && cams.length){
-      _stokScanCams = cams;
+      // Kamera belakang je - cari label back/rear, kalau tak jumpa ambik yang last
       let idx = cams.findIndex(c=>/back|rear|environment|belakang|world/i.test(c.label||''));
       if(idx<0) idx = cams.length-1;
-      _stokScanCamIdx = idx;
       return cams[idx].id;
     }
   }catch(e){}
@@ -2940,17 +2938,6 @@ async function stokScanOpen(){
     await stokScanStartLive(camId);
   }catch(e){
     stokScanSetStatus('❌ '+(e.message||e)+' - benarkan kamera untuk web ni kat Settings Safari.');
-  }
-}
-async function stokScanFlipCamera(){
-  if(!_stokScanCams || !_stokScanCams.length){ stokScanSetStatus('Satu kamera je jumpa kat phone ni.'); return; }
-  _stokScanCamIdx = (_stokScanCamIdx + 1) % _stokScanCams.length;
-  stokScanSetStatus('⏳ Tukar kamera...');
-  try{
-    await stokScanStopLive();
-    await stokScanStartLive(_stokScanCams[_stokScanCamIdx].id);
-  }catch(e){
-    stokScanSetStatus('❌ '+(e.message||e));
   }
 }
 function stokScanGot(decoded){
@@ -4286,7 +4273,6 @@ function _impJanoctAnalyse(text){
 <div style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px">
 <button class="btn btn-light" onclick="stokScanClose()" style="padding:8px 14px;border-radius:999px">✕ Tutup</button>
 <div style="display:flex;gap:8px">
-<button class="btn btn-light" onclick="stokScanFlipCamera()" style="padding:8px 14px;border-radius:999px">🔄 Kamera</button>
 <button class="btn btn-light" id="stokScanTorchBtn" onclick="stokScanToggleTorch()" style="padding:8px 14px;border-radius:999px">💡 Flash OFF</button>
 </div>
 </div>
