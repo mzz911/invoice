@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -264,17 +264,19 @@ window.supaDoLogin = async function(){
 <div class="closeRow"><button id="stokBack">← Kembali</button><b>🧊 Ambil Stok Kedai</b><button id="stokClose">✕ Tutup</button></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
-<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-light" id="stokScanBtn" onclick="stokScanOpen()" style="padding:10px 12px">📷 Scan</button><button class="btn btn-green" onclick="stokTicketOpen()" style="padding:10px 14px">🎫 Ticket</button><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div><div style="display:flex;gap:6px;margin-top:8px;align-items:center"><label style="font-size:12px;font-weight:800;color:#0E7490;flex:none">📂 Kategori</label><select id="stokCat" onchange="stokCatChanged(this.value)" style="flex:1;padding:9px 8px;border:1px solid #E5E7EB;border-radius:10px;font-weight:700;font-size:13px;background:#fff"><option value="ALL">✓ Semua Item</option></select></div>
-
-
-</div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><b style="font-size:14px">Hasil Cari</b><div id="stokResults" style="margin-top:6px;max-height:200px;overflow-y:auto;padding-right:4px"></div></div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Barang Diambil</b><span style="font-size:11px;color:#0E7490;font-weight:700" id="stokCountLabel">0 barang</span></div><div id="stokPickList" style="max-height:220px;overflow-y:auto;padding-right:4px"></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:800"><span>Total Kos</span><span id="stokTotalVal">RM 0.00</span></div></div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><input type="hidden" id="stokTujuan" value="kedai">
+<div style="margin-top:12px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><input type="hidden" id="stokTujuan" value="kedai">
 <div style="display:flex;gap:8px;margin-top:4px">
   <button type="button" id="stokTujuanKedai" onclick="stokTujuanSet('kedai')" style="flex:1;padding:12px 8px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#0E7490;color:#fff;border:2px solid #0E7490">🏪 Kedai</button>
   <button type="button" id="stokTujuanPeribadi" onclick="stokTujuanSet('peribadi')" style="flex:1;padding:12px 8px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#fff;color:#1F2937;border:2px solid #E5E7EB">🏠 Personal</button>
 </div><div id="stokTujuanHint" style="font-size:11px;color:#92400E;margin-top:4px">Stok Pakai Kedai = nota je, dah kira dalam invoice supplier.</div></div>
+
+
+
+</div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
+<button onclick="stokTicketOpenGuard()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#43A047;color:#fff;font-size:16px;font-weight:800;">＋ Tambah Barang</button>
+<div id="stokPanelTicketSummary" onclick="stokTicketOpenGuard()" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;cursor:pointer;"><span style="font-size:13px;color:#6B7280;">Belum ada barang</span><span style="font-size:13px;color:#0E7490;font-weight:700;">Tambah →</span></div></div>
+
 <div id="stokNamaRow" style="display:none;background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#9D174D">👤 Siapa Ambil?</label><input id="stokNama" type="text" placeholder="Nama adik-beradik" autocomplete="off" style="width:100%;margin-top:4px"><div id="stokNamaChips" style="margin-top:6px"></div><div style="font-size:11px;color:#6B7280;margin-top:4px">Hujung bulan dia bayar balik kat kedai — baki je jadi ambilan.</div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490">📝 Nota (pilihan)</label><input id="stokNote" type="text" placeholder="Contoh: ais untuk kedai" style="width:100%;margin-top:4px"></div>
 <button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490;position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.15)">Simpan Sebagai Stok Pakai Kedai</button>
@@ -352,7 +354,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -3093,9 +3095,27 @@ function stokTicketRefreshHud(){
     const db=document.getElementById('stokTicketDetailBadge'); if(db) db.textContent=String(stokTicketBadgeCount());
     const sv=document.getElementById('stokTicketSaveBtn'); if(sv) sv.textContent='SIMPAN RM '+Number(stokCalcTotal()).toFixed(2);
     const ds=document.getElementById('stokTicketDetailSaveBtn'); if(ds) ds.textContent='SIMPAN RM '+Number(stokCalcTotal()).toFixed(2);
+    try{ stokPanelSummaryRefresh(); }catch(e){}
     const det=document.getElementById('stokTicketDetail');
     if(det && det.style.display!=='none') stokTicketRenderDetail();
   }catch(e){}
+}
+function stokPanelSummaryRefresh(){
+  try{
+    const _sum=document.getElementById('stokPanelTicketSummary'); if(!_sum) return;
+    if(!stokPicked.length) _sum.innerHTML='<span style="font-size:13px;color:#6B7280;">Belum ada barang</span><span style="font-size:13px;color:#0E7490;font-weight:700;">Tambah →</span>';
+    else _sum.innerHTML='<span style="font-size:13px;font-weight:700;">🎫 '+stokTicketBadgeCount()+' barang</span><span style="font-size:13px;font-weight:800;">RM '+Number(stokCalcTotal()).toFixed(2)+' • Semak →</span>';
+  }catch(e){}
+}
+function stokTicketOpenGuard(){
+  try{
+    const tj=(document.getElementById('stokTujuan')||{}).value||'kedai';
+    if(tj==='peribadi'){
+      const nm=(document.getElementById('stokNama')||{}).value||'';
+      if(!nm.trim()){ alert('Pilih nama siapa ambil dulu — kat bawah Tujuan tu.'); const n=document.getElementById('stokNama'); if(n) n.focus(); return; }
+    }
+  }catch(e){}
+  stokTicketOpen();
 }
 function stokTicketOpen(){
   const m=document.getElementById('stokTicketScreen'); if(!m) return;
@@ -3339,6 +3359,7 @@ function stokAddPicked(name, cost, unit, qty){
 }
 function stokCalcTotal(){ return stokPicked.reduce((s,p)=>s+Number(p.qty||0)*Number(p.price||0),0); }
 function stokRenderPicked(){
+  try{ stokPanelSummaryRefresh(); }catch(e){}
   const el=document.getElementById('stokPickList'); if(!el) return;
   const cl=document.getElementById('stokCountLabel'); if(cl) cl.textContent = stokPicked.length+' barang';
   const tv=document.getElementById('stokTotalVal'); if(tv) tv.textContent = 'RM '+stokCalcTotal().toFixed(2);
