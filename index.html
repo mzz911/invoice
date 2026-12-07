@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -352,7 +352,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -379,14 +379,14 @@ window.supaDoLogin = async function(){
 <input id="dbUploadFile" type="file" accept=".json,application/json" style="display:none">
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">📥 IMPORT SALE MANUAL (CSV → SUPABASE)</div>
 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px">
-<div style="font-size:11px;color:#475569;margin-bottom:8px">CSV Resit Loyverse (ada kolum Date) atau CSV Ringkasan Jam (Time + Net sales). Tarikh yang dah ada dalam Supabase akan skip — tak double.</div>
+<div style="font-size:11px;color:#475569;margin-bottom:8px">CSV Resit Loyverse (ada kolum Date) atau CSV Ringkasan Jam (Time + Net sales). Tarikh yang dah ada dalam Supabase akan DIGANTI dengan data CSV ni — fail yang kau upload dikira paling latest.</div>
 <input type="file" id="csvSaleFile" accept=".csv,text/csv" style="width:100%;margin-bottom:8px" onchange="try{var m=this.files[0].name.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) document.getElementById('csvSaleDate').value=m[1]+'-'+m[2]+'-'+m[3];}catch(e){}">
 <label style="font-size:12px">Tarikh untuk CSV Ringkasan (kalau CSV takde kolum tarikh)</label>
 <input type="date" id="csvSaleDate" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin:4px 0 8px">
 <button class="btn btn-light" id="csvSaleCheckBtn" style="width:100%;padding:10px" onclick="csvSaleCheck()">🔍 Semak CSV Dulu</button>
 <div id="csvSalePreview" style="font-size:12px;margin-top:8px"></div>
 <button class="btn btn-green" id="csvSaleImportBtn" style="width:100%;padding:10px;margin-top:8px;opacity:0.5" disabled="" onclick="csvSaleImport()">📥 Import ke Supabase</button>
-<div style="font-size:11px;color:#64748B;margin-top:4px">Tekan Semak dulu — butang Import akan aktif bila ada tarikh baru. Atau tekan Import terus, dia akan Semak sendiri.</div>
+<div style="font-size:11px;color:#64748B;margin-top:4px">Tarikh yang dah ada akan DIGANTI dengan data CSV ni — fail yang kau upload dikira paling latest.</div>
 <div id="csvSaleStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div>
 </div>
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">📥 IMPORT CSV JAN–OKT</div>
@@ -3418,13 +3418,47 @@ function _csvSaleParseText(txt, fallbackDate){
   }
   throw new Error('CSV tak kenal - bukan CSV Resit (Date) atau Ringkasan (Time).');
 }
+function _csvNextDay(d){
+  const dt=new Date(d+'T00:00:00+08:00'); dt.setDate(dt.getDate()+1);
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+}
+async function _csvSaleInsertChunk(chunk, extraCols, _uuid){
+  let attempt=0, lastErr='';
+  while(attempt<3){
+    attempt++;
+    const payload = chunk.map(r=>{
+      const o={id:r.id, receipt_date:r.receipt_date, total:r.total};
+      for(const col in extraCols){ o[col]=extraCols[col](r); }
+      return o;
+    });
+    const q=await supaClient.from('loyverse_sales').insert(payload);
+    if(!q.error) return;
+    lastErr = q.error.message||String(q.error);
+    const mNull = lastErr.match(/null value in column "([^"]+)"/);
+    const mNoCol = lastErr.match(/Could not find the '([^']+)' column|column "([^"]+)" of relation .* does not exist/);
+    if(mNull){
+      const col=mNull[1];
+      if(col==='id'||col==='receipt_date'||col==='total') break;
+      if(/receipt|number|no/i.test(col)) extraCols[col]=(r)=> r._rn || _uuid();
+      else extraCols[col]=()=> _uuid();
+      continue;
+    }
+    if(mNoCol){
+      const col=mNoCol[1]||mNoCol[2];
+      if(extraCols[col]){ delete extraCols[col]; continue; }
+      break;
+    }
+    break;
+  }
+  throw new Error('Insert gagal: '+lastErr);
+}
 function csvSaleImportBtnSet(on){
   const b=document.getElementById('csvSaleImportBtn'); if(!b) return;
   b.disabled = !on;
   b.style.opacity = on ? '1' : '0.5';
 }
 async function csvSaleCheck(){
-  const st=document.getElementById('csvSaleStatus'), pv=document.getElementById('csvSalePreview'), imp=document.getElementById('csvSaleImportBtn');
+  const st=document.getElementById('csvSaleStatus'), pv=document.getElementById('csvSalePreview');
   try{
     if(st) st.textContent='⏳ Baca CSV...';
     csvSaleImportBtnSet(false);
@@ -3444,28 +3478,39 @@ async function csvSaleCheck(){
     parsed.rows.forEach(r=>{ byDate[r.date]=(byDate[r.date]||0)+r.total; });
     const dates = Object.keys(byDate).sort();
     if(!supaClient) throw new Error('Kena login dulu.');
-    const present = new Set();
+    // V109: tarikh yang dah ada pun baca JUMLAH LAMA dia - nak tunjuk beza lama vs baru (replace)
+    const present = new Set(); const oldByDate={};
     {
       let f=0;
       const from=dates[0]+'T00:00:00+08:00';
       const to=dates[dates.length-1]+'T23:59:59+08:00';
       while(true){
-        const q=await supaClient.from('loyverse_sales').select('receipt_date').gte('receipt_date',from).lte('receipt_date',to).range(f,f+999);
+        const q=await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date',from).lte('receipt_date',to).range(f,f+999);
         if(q.error) throw q.error;
-        (q.data||[]).forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(dd) present.add(dd); });
+        (q.data||[]).forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(dd){ present.add(dd); oldByDate[dd]=(oldByDate[dd]||0)+Number(r.total||0); } });
         if(!q.data||q.data.length<1000) break; f+=1000;
       }
     }
     const newDates = dates.filter(d=>!present.has(d));
     const skipDates = dates.filter(d=>present.has(d));
-    _csvSaleParsed = {parsed, dates, byDate, newDates, skipDates};
+    _csvSaleParsed = {parsed, dates, byDate, newDates, skipDates, oldByDate};
     const totAll = parsed.rows.reduce((s,r)=>s+Number(r.total||0),0);
     const totNew = newDates.reduce((s,d)=>s+byDate[d],0);
     const _lbl = parsed.kind==='ringkasan' ? 'CSV Ringkasan (1 hari)' : (parsed.rows.length===dates.length ? 'CSV Harian (1 baris sehari)' : 'CSV Resit (per-resit)');
-    if(pv) pv.innerHTML = 'Jenis: <b>'+_lbl+'</b><br>Fail: '+file.name+'<br>Baris sale: '+parsed.rows.length+' | Tarikh: '+dates[0]+' → '+dates[dates.length-1]+'<br>Jumlah CSV: RM '+totAll.toFixed(2)+'<br>✅ Tarikh baru (akan import): '+newDates.length+' hari, RM '+totNew.toFixed(2)+'<br>⏭️ Tarikh dah ada (skip): '+skipDates.length+' hari'+(skipDates.length? ' ('+skipDates.slice(0,5).join(', ')+(skipDates.length>5?'...':'')+')':'');
+    let _gantiTxt='';
+    if(skipDates.length){
+      const _oldTot = skipDates.reduce((s,d)=>s+(oldByDate[d]||0),0);
+      const _newTot = skipDates.reduce((s,d)=>s+byDate[d],0);
+      _gantiTxt = '<br>🔄 Tarikh dah ada (akan GANTI dengan CSV ni): '+skipDates.length+' hari, lama RM '+_oldTot.toFixed(2)+' → baru RM '+_newTot.toFixed(2);
+      skipDates.slice(0,5).forEach(d=>{
+        const _df = byDate[d]-(oldByDate[d]||0);
+        _gantiTxt += '<br>• '+d+': RM '+(oldByDate[d]||0).toFixed(2)+' → RM '+byDate[d].toFixed(2)+' ('+(_df>=0?'+':'')+_df.toFixed(2)+')';
+      });
+      if(skipDates.length>5) _gantiTxt += '<br>• ... dan '+(skipDates.length-5)+' hari lagi';
+    }
+    if(pv) pv.innerHTML = 'Jenis: <b>'+_lbl+'</b><br>Fail: '+file.name+'<br>Baris sale: '+parsed.rows.length+' | Tarikh: '+dates[0]+' → '+dates[dates.length-1]+'<br>Jumlah CSV: RM '+totAll.toFixed(2)+'<br>✅ Tarikh baru (akan import): '+newDates.length+' hari, RM '+totNew.toFixed(2)+_gantiTxt;
     if(st) st.textContent='';
-    if(newDates.length) csvSaleImportBtnSet(true);
-    if(!newDates.length && st) st.textContent='Semua tarikh dalam CSV ni dah ada dalam Supabase - takde apa nak import.';
+    if(newDates.length || skipDates.length) csvSaleImportBtnSet(true);
   }catch(e){
     if(st) st.textContent='❌ '+(e.message||e);
   }
@@ -3477,51 +3522,31 @@ async function csvSaleImport(){
       await csvSaleCheck();
       if(!_csvSaleParsed) throw new Error('Semak CSV dulu - takde tarikh baru.');
     }
-    if(!_csvSaleParsed.newDates.length) throw new Error('Semua tarikh dalam CSV ni dah ada dalam Supabase - takde apa nak import.');
+    const {parsed, dates, newDates, skipDates} = _csvSaleParsed;
+    if(!dates.length) throw new Error('Takde tarikh dalam CSV ni.');
     if(!supaClient) throw new Error('Kena login dulu.');
-    if(!confirm('Import '+_csvSaleParsed.newDates.length+' hari sale baru ke Supabase? Tarikh yang dah ada tak disentuh.')) return;
-    // V106: table loyverse_sales wajib ada kolum id (NOT NULL, takde auto-generate) -
-    // function Tarik isi id sendiri, import CSV kena jana id sendiri untuk setiap baris.
+    const _nBaru = newDates.length, _nGanti = skipDates.length;
+    if(!confirm('Import '+_nBaru+' hari baru'+(_nGanti? ' + GANTI '+_nGanti+' hari yang dah ada (data lama dipadam, data baru dari CSV ni masuk)' : '')+'?')) return;
     const _uuid = ()=>{ try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){} return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{ const r=Math.random()*16|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16); }); };
-    const newSet = {};
-    _csvSaleParsed.newDates.forEach(d=>{ newSet[d]=1; });
-    const rowsBase = _csvSaleParsed.parsed.rows.filter(r=>newSet[r.date]).map(r=>({id:_uuid(), receipt_date:r.date, total:r.total, _rn:r.receipt_no||''}));
-    const extraCols = {}; // kolum wajib lain yang table minta - diisi auto lepas error, lepas tu retry
+    const replaceSet = {};
+    skipDates.forEach(d=>{ replaceSet[d]=1; });
+    const extraCols = {};
     let done=0;
-    for(let i=0;i<rowsBase.length;i+=500){
-      const chunk=rowsBase.slice(i,i+500);
-      let attempt=0, inserted=false, lastErr='';
-      while(attempt<3 && !inserted){
-        attempt++;
-        const payload = chunk.map(r=>{
-          const o={id:r.id, receipt_date:r.receipt_date, total:r.total};
-          for(const col in extraCols){ o[col]=extraCols[col](r); }
-          return o;
-        });
-        if(st) st.textContent='⏳ Import... '+Math.min(i+500,rowsBase.length)+'/'+rowsBase.length+' baris'+(attempt>1?' (cuba lagi '+attempt+')':'');
-        const q=await supaClient.from('loyverse_sales').insert(payload);
-        if(!q.error){ inserted=true; break; }
-        lastErr = q.error.message||String(q.error);
-        const mNull = lastErr.match(/null value in column "([^"]+)"/);
-        const mNoCol = lastErr.match(/Could not find the '([^']+)' column|column "([^"]+)" of relation .* does not exist/);
-        if(mNull){
-          const col=mNull[1];
-          if(col==='id'||col==='receipt_date'||col==='total') break;
-          if(/receipt|number|no/i.test(col)) extraCols[col]=(r)=> r._rn || _uuid();
-          else extraCols[col]=()=> _uuid();
-          continue;
-        }
-        if(mNoCol){
-          const col=mNoCol[1]||mNoCol[2];
-          if(extraCols[col]){ delete extraCols[col]; continue; }
-          break;
-        }
-        break;
+    for(const d of dates){
+      const rowsD = parsed.rows.filter(r=>r.date===d).map(r=>({id:_uuid(), receipt_date:r.date, total:r.total, _rn:r.receipt_no||''}));
+      if(replaceSet[d]){
+        if(st) st.textContent='⏳ Ganti '+d+' — padam data lama...';
+        const _nx = _csvNextDay(d);
+        const del = await supaClient.from('loyverse_sales').delete().gte('receipt_date', d+'T00:00:00+08:00').lt('receipt_date', _nx+'T00:00:00+08:00');
+        if(del.error) throw new Error('Padam lama gagal ('+d+'): '+(del.error.message||del.error));
       }
-      if(!inserted) throw new Error('Insert gagal: '+lastErr);
-      done+=chunk.length;
+      for(let i=0;i<rowsD.length;i+=500){
+        if(st) st.textContent='⏳ Import '+d+'... '+Math.min(i+500,rowsD.length)+'/'+rowsD.length+' baris';
+        await _csvSaleInsertChunk(rowsD.slice(i,i+500), extraCols, _uuid);
+      }
+      done+=rowsD.length;
     }
-    if(st) st.textContent='✅ Siap import: '+done+' baris, '+_csvSaleParsed.newDates.length+' hari baru masuk Supabase. Buka panel Untung Rugi - sale terus keluar.';
+    if(st) st.textContent='✅ Siap: '+done+' baris masuk ('+_nBaru+' hari baru'+(_nGanti? ', '+_nGanti+' hari diganti' : '')+'). Buka panel Untung Rugi / Sales Harian - sale terus keluar.';
     _csvSaleParsed=null;
     csvSaleImportBtnSet(false);
   }catch(e){ if(st) st.textContent='❌ '+(e.message||e); }
