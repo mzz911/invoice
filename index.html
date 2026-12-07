@@ -264,7 +264,7 @@ window.supaDoLogin = async function(){
 <div class="closeRow"><button id="stokBack">← Kembali</button><b>🧊 Ambil Stok Kedai</b><button id="stokClose">✕ Tutup</button></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
-<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div><div style="display:flex;gap:6px;margin-top:8px;align-items:center"><label style="font-size:12px;font-weight:800;color:#0E7490;flex:none">📂 Kategori</label><select id="stokCat" onchange="stokCatChanged(this.value)" style="flex:1;padding:9px 8px;border:1px solid #E5E7EB;border-radius:10px;font-weight:700;font-size:13px;background:#fff"><option value="ALL">✓ Semua Item</option></select></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-light" id="stokScanBtn" onclick="stokScanOpen()" style="padding:10px 12px">📷 Scan</button><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div><div style="display:flex;gap:6px;margin-top:8px;align-items:center"><label style="font-size:12px;font-weight:800;color:#0E7490;flex:none">📂 Kategori</label><select id="stokCat" onchange="stokCatChanged(this.value)" style="flex:1;padding:9px 8px;border:1px solid #E5E7EB;border-radius:10px;font-weight:700;font-size:13px;background:#fff"><option value="ALL">✓ Semua Item</option></select></div>
 
 
 </div>
@@ -2872,6 +2872,45 @@ function stokRenderPopular(){
   }
   el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>';
 }
+// ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V111) =====
+// Pakai html5-qrcode (sama macam app Barcode Timbang) - baca EAN-13 / UPC / Code128 / QR.
+// Library load dari CDN bila pertama kali tekan Scan je.
+let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null;
+function stokScanLoadLib(){
+  if(window.Html5Qrcode) return Promise.resolve();
+  if(_stokScanLibLoading) return _stokScanLibLoading;
+  _stokScanLibLoading = new Promise((res, rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    s.onload=()=>res(); s.onerror=()=>rej(new Error('Tak dapat load scanner - check internet.'));
+    document.head.appendChild(s);
+  });
+  return _stokScanLibLoading;
+}
+async function stokScanOpen(){
+  const m=document.getElementById('stokScanModal'); if(m) m.style.display='block';
+  const st=document.getElementById('stokScanStatus'); if(st) st.textContent='⏳ Buka kamera...';
+  try{
+    await stokScanLoadLib();
+    if(_stokScanRunning) return;
+    _stokScanObj = new Html5Qrcode('stokScanReader');
+    await _stokScanObj.start({facingMode:'environment'}, {fps:10, qrbox:{width:280, height:170}}, (decoded)=>{
+      stokScanClose();
+      const inp=document.getElementById('stokSearch'); if(inp) inp.value=decoded;
+      stokShowForQuery(decoded);
+    }, ()=>{});
+    _stokScanRunning=true;
+    if(st) st.textContent='📷 Kamera dah buka - hala ke barcode / QR.';
+  }catch(e){
+    if(st) st.textContent='❌ '+(e.message||e)+' - benarkan kamera untuk web ni kat Settings Safari.';
+  }
+}
+async function stokScanClose(){
+  try{ if(_stokScanObj && _stokScanRunning){ await _stokScanObj.stop(); } }catch(e){}
+  try{ if(_stokScanObj){ _stokScanObj.clear(); } }catch(e){}
+  _stokScanObj=null; _stokScanRunning=false;
+  const m=document.getElementById('stokScanModal'); if(m) m.style.display='none';
+}
 function stokShowForQuery(q){
   q = String(q||'');
   if(!q.trim()){ stokRenderPopular(); return; }
@@ -4145,6 +4184,15 @@ function _impJanoctAnalyse(text){
 <button class="btn btn-light" id="importJanoctDone" style="width:100%;margin-top:8px">Tutup</button></div></div>
 
 <script>window.addEventListener('pagehide', function(){ try{ _ikFlushSave(); }catch(e){} }); window.addEventListener('beforeunload', function(){ try{ _ikFlushSave(); }catch(e){} });</script>
+
+<div id="stokScanModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99999;padding:16px">
+<div style="background:#fff;border-radius:16px;padding:12px;max-width:520px;margin:0 auto">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>📷 Scan Barcode / QR</b><button class="btn btn-light" onclick="stokScanClose()" style="padding:6px 12px">✕ Tutup</button></div>
+<div style="font-size:11px;color:#64748B;margin:6px 0">Hala kamera ke barcode / QR - dia akan cari barang tu sendiri.</div>
+<div id="stokScanReader" style="width:100%"></div>
+<div id="stokScanStatus" style="font-size:12px;color:#1E40AF;margin-top:8px"></div>
+</div>
+</div>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
 </body></html>
