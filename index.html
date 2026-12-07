@@ -447,7 +447,7 @@ window.supaDoLogin = async function(){
 <div id="urPanel-sales" style="display:none">
 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800">🔄 Tarik Sale Loyverse</div>
-<div style="font-size:11px;color:#475569;margin:4px 0 8px">Tarik resit bulan ni dari Loyverse → simpan Supabase. Rekod manual yang nota "Loyverse" bulan sama akan dibuang (elak kira 2x).</div>
+<div style="font-size:11px;color:#475569;margin:4px 0 8px">Tarik resit bulan ni dari Loyverse → simpan Supabase. Rekod manual yang nota "Loyverse" bulan sama akan dibuang (elak kira 2x).<br>📱 Buka panel ni auto-baca sale dari Supabase — tak payah tekan Tarik kat setiap phone. Tekan Tarik hanya bila nak resit terbaru dari Loyverse.</div>
 <button class="btn btn-green" id="urLoyPullBtn" onclick="urLoyPull()" style="width:100%;padding:10px">🔄 Tarik Sale Loyverse (bulan ni)</button>
 <div id="urLoyStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div>
 </div>
@@ -3194,6 +3194,33 @@ async function urLoyPull(){
     try{ urSetStatus(msg); }catch(e2){}
   }
 }
+// AUTO-BACA SALE LOYVERSE (V102): buka panel -> baca loyverse_sales dari Supabase je (2 kolum tarikh+jumlah, ~0.16MB).
+// TAK panggil Edge Function, TAK tarik Loyverse baru. Butang Tarik manual kekal untuk resit baru dari Loyverse.
+let _urLoyAutoReading=false;
+async function urLoyAutoRead(){
+  if(_urLoyAutoReading) return;
+  try{
+    if(typeof supaClient==='undefined' || !supaClient) return;
+    const m = urMonthVal();
+    _urLoyAutoReading=true;
+    const _y=Number(m.slice(0,4)), _mo=Number(m.slice(5,7));
+    const from = m+'-01T00:00:00+08:00';
+    const to = new Date(_y,_mo,1).toISOString().slice(0,10)+'T00:00:00+08:00';
+    let _all=[], _f=0;
+    while(true){
+      const _q = await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', from).lt('receipt_date', to).order('receipt_date').range(_f, _f+999);
+      if(_q.error) throw _q.error;
+      _all = _all.concat(_q.data||[]);
+      if(!_q.data || _q.data.length<1000) break;
+      _f += 1000;
+    }
+    const byDay={};
+    _all.forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(!dd) return; byDay[dd]=byDay[dd]||{date:dd, amount:0, count:0}; byDay[dd].amount += Number(r.total||0); byDay[dd].count++; });
+    urLoySales = Object.values(byDay).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    urLoyMonth = m; urLoySaveCache(m);
+  }catch(e){ /* senyap - papar cache lama je, jangan block panel */ }
+  finally{ _urLoyAutoReading=false; }
+}
 function urRender(){
   const m = urMonthVal();
   const salesList = urSales.filter(x=>urInMonth(x.date,m));
@@ -3471,6 +3498,7 @@ async function urOpen(tab){
   urTab(tab||'ur');
   urSetStatus('⏳ Tarik Sales + Gaji dari database...');
   try{ await urCloudPull('urSales','sales'); await urCloudPull('urGaji','gaji'); await urCloudPull('penyataBaki','baki'); await urCloudPull('zainonAdj','zainon'); try{ await stokBayarPullCloud(); }catch(e){} urSetStatus('✅ Sales + Gaji + Bayar Balik dari database.'); }catch(e){ urSetStatus(''); }
+  if((tab||'ur')==='ur'){ await urLoyAutoRead(); }
   urRender(); urRenderSales(); urRenderGaji();
 }
 try{
@@ -3478,8 +3506,8 @@ try{
   const _gb=document.getElementById('gajiBtn'); if(_gb) _gb.addEventListener('click', ()=>urOpen('gaji'));
   const _uBack=document.getElementById('urBack'); if(_uBack) _uBack.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
   const _uClose=document.getElementById('urClose'); if(_uClose) _uClose.addEventListener('click', ()=>{ document.getElementById('urModal').classList.remove('open'); });
-  ['ur','sales','gaji','penyata'].forEach(k=>{ const b=document.getElementById('urTabBtn-'+k); if(b) b.addEventListener('click', ()=>urTab(k)); });
-  const _mo=document.getElementById('urMonth'); if(_mo) _mo.addEventListener('change', ()=>{ urRender(); urRenderSales(); urRenderGaji(); try{ var _pp=document.getElementById('urPanel-penyata'); if(_pp && _pp.style.display!=='none') penyataRender(); }catch(e){} });
+  ['ur','sales','gaji','penyata'].forEach(k=>{ const b=document.getElementById('urTabBtn-'+k); if(b) b.addEventListener('click', ()=>{ urTab(k); if(k==='ur'){ urLoyAutoRead().then(()=>{ urRender(); urLoyRender(); }); } }); });
+  const _mo=document.getElementById('urMonth'); if(_mo) _mo.addEventListener('change', ()=>{ urRender(); urRenderSales(); urRenderGaji(); urLoyAutoRead().then(()=>{ urRender(); urLoyRender(); }); try{ var _pp=document.getElementById('urPanel-penyata'); if(_pp && _pp.style.display!=='none') penyataRender(); }catch(e){} });
   const _sa=document.getElementById('urSalesAdd'); if(_sa) _sa.addEventListener('click', ()=>{
     const dt=document.getElementById('urSalesDate').value; const am=Number(document.getElementById('urSalesAmt').value||0); const nt=document.getElementById('urSalesNote').value||'Loyverse';
     if(!dt){ alert('Pilih tarikh dulu.'); return; }
