@@ -241,7 +241,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
@@ -264,7 +264,7 @@ window.supaDoLogin = async function(){
 <div class="closeRow"><button id="stokBack">← Kembali</button><b>🧊 Ambil Stok Kedai</b><button id="stokClose">✕ Tutup</button></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
-<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-light" id="stokScanBtn" onclick="stokScanOpen()" style="padding:10px 12px">📷 Scan</button><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div><div style="display:flex;gap:6px;margin-top:8px;align-items:center"><label style="font-size:12px;font-weight:800;color:#0E7490;flex:none">📂 Kategori</label><select id="stokCat" onchange="stokCatChanged(this.value)" style="flex:1;padding:9px 8px;border:1px solid #E5E7EB;border-radius:10px;font-weight:700;font-size:13px;background:#fff"><option value="ALL">✓ Semua Item</option></select></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="stokSearch" type="text" placeholder="Scan / taip barcode / nama barang" style="flex:1"><button class="btn btn-light" id="stokScanBtn" onclick="stokScanOpen()" style="padding:10px 12px">📷 Scan</button><button class="btn btn-green" onclick="stokTicketOpen()" style="padding:10px 14px">🎫 Ticket</button><button class="btn btn-green" id="stokSearchBtn" style="padding:10px 14px">Cari</button></div><div style="display:flex;gap:6px;margin-top:8px;align-items:center"><label style="font-size:12px;font-weight:800;color:#0E7490;flex:none">📂 Kategori</label><select id="stokCat" onchange="stokCatChanged(this.value)" style="flex:1;padding:9px 8px;border:1px solid #E5E7EB;border-radius:10px;font-weight:700;font-size:13px;background:#fff"><option value="ALL">✓ Semua Item</option></select></div>
 
 
 </div>
@@ -352,7 +352,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -2925,7 +2925,7 @@ function stokScanTotalQty(){ return stokPicked.reduce((s,p)=>s+Number(p.qty||0),
 function stokScanRefreshHud(){
   try{
     const badge=document.getElementById('stokScanTicketBadge');
-    if(badge) badge.textContent = String(stokScanTotalQty());
+    if(badge) badge.textContent = String(stokTicketBadgeCount());
     const ch=document.getElementById('stokScanChargeBtn');
     if(ch) ch.textContent = 'CHARGE RM ' + Number(typeof stokCalcTotal==='function' ? stokCalcTotal() : 0).toFixed(2);
   }catch(e){}
@@ -2938,6 +2938,7 @@ function stokScanShowPicked(){
 function stokScanSaveTicket(){
   if(!stokPicked.length){ stokScanSetStatus('Belum ada barang - scan dulu.'); return; }
   stokScanClose();
+  try{ stokTicketClose(); }catch(e){}
   if(typeof stokSave==='function') stokSave();
 }
 function stokScanFlashOk(){
@@ -3076,6 +3077,148 @@ async function stokScanStartZXing(){
   _stokScanRunning=true;
   stokScanSetStatus('Kamera belakang (ZXing) - hala barcode ke dalam kotak');
 }
+function stokIsTimbang(it){
+  const s = ((it && it.cat)||'') + ' ' + ((it && it.name)||'');
+  return /timbang/i.test(s);
+}
+function stokTicketBadgeCount(){
+  const total = stokPicked.reduce((s,p)=>s+Number(p.qty||0),0);
+  if(!stokPicked.length) return 0;
+  const f = Math.floor(total);
+  return f < 1 ? 1 : f;
+}
+function stokTicketRefreshHud(){
+  try{
+    const b=document.getElementById('stokTicketBadge'); if(b) b.textContent=String(stokTicketBadgeCount());
+    const db=document.getElementById('stokTicketDetailBadge'); if(db) db.textContent=String(stokTicketBadgeCount());
+    const sv=document.getElementById('stokTicketSaveBtn'); if(sv) sv.textContent='SIMPAN RM '+Number(stokCalcTotal()).toFixed(2);
+    const ds=document.getElementById('stokTicketDetailSaveBtn'); if(ds) ds.textContent='SIMPAN RM '+Number(stokCalcTotal()).toFixed(2);
+    const det=document.getElementById('stokTicketDetail');
+    if(det && det.style.display!=='none') stokTicketRenderDetail();
+  }catch(e){}
+}
+function stokTicketOpen(){
+  const m=document.getElementById('stokTicketScreen'); if(!m) return;
+  m.style.display='block';
+  stokTicketRenderCat(); stokTicketRenderList(); stokTicketRefreshHud();
+}
+function stokTicketClose(){
+  const m=document.getElementById('stokTicketScreen'); if(m) m.style.display='none';
+  stokKeypadClose(); stokTicketHideDetail();
+}
+function stokTicketRenderCat(){
+  const sel=document.getElementById('stokTicketCat'); if(!sel) return;
+  const list=stokCatList(); const total=loyFlatten().length;
+  sel.innerHTML='<option value="ALL">✓ Semua Item ('+total+')</option>' + list.map(o=>'<option value="'+stokCatEsc(o.cat)+'">'+stokCatEsc(o.cat)+' ('+o.n+')</option>').join('');
+  sel.value=window._stokCat||'ALL';
+}
+function stokTicketCatChanged(v){ window._stokCat=v||'ALL'; stokTicketRenderList(); try{ stokCatRefresh(); }catch(e){} }
+function stokTicketToggleSearch(){
+  const w=document.getElementById('stokTicketSearchWrap'); if(!w) return;
+  const show = w.style.display==='none';
+  w.style.display = show ? 'block' : 'none';
+  if(show){ const i=document.getElementById('stokTicketSearch'); if(i) i.focus(); }
+  else { const i=document.getElementById('stokTicketSearch'); if(i) i.value=''; stokTicketRenderList(); }
+  const lst=document.getElementById('stokTicketList'); if(lst) lst.style.top = show ? '196px' : '150px';
+}
+var _stokTicketColors=['#E8F5E9','#E3F2FD','#FFF3E0','#F3E5F5','#E0F2F1','#FFFDE7','#FCE4EC','#EFEBE9'];
+function stokTicketTileColor(name){
+  let h=0; for(let i=0;i<String(name||'').length;i++) h=(h*31 + String(name).charCodeAt(i))>>>0;
+  return _stokTicketColors[h % _stokTicketColors.length];
+}
+function stokTicketRenderList(){
+  const el=document.getElementById('stokTicketList'); if(!el) return;
+  const q=(document.getElementById('stokTicketSearch')||{}).value||'';
+  const items=loySearch(q).slice(0,80);
+  if(!items.length){ el.innerHTML='<div style="padding:20px; text-align:center; color:#9CA3AF; font-size:13px;">Tak jumpa barang. Tukar kategori / cari lain.</div>'; return; }
+  el.innerHTML = items.map((x,i)=>{
+    const tim=stokIsTimbang(x);
+    const nm=String(x.name||'').replace(/</g,'&lt;');
+    return '<div data-ticket-item="'+i+'" style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid #F3F4F6; cursor:pointer;">'
+      + '<div style="width:44px; height:44px; border-radius:10px; background:'+stokTicketTileColor(x.name)+'; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#374151; flex-shrink:0;">'+(nm.charAt(0)||'?')+'</div>'
+      + '<div style="flex:1; min-width:0;"><div style="font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'+nm+'</div>'
+      + '<div style="font-size:11px; color:#9CA3AF;">'+(tim?'Harga sekilo':'Sebiji')+'</div></div>'
+      + '<div style="font-size:14px; font-weight:700; text-align:right;">RM '+Number(x.cost||0).toFixed(2)+'<div style="font-size:11px; color:#6B7280; font-weight:600;">/'+(tim?'KG':'PCS')+'</div></div></div>';
+  }).join('');
+  el.querySelectorAll('[data-ticket-item]').forEach(row=>{
+    row.onclick=()=>{
+      const x=items[Number(row.getAttribute('data-ticket-item'))]; if(!x) return;
+      if(stokIsTimbang(x)) stokTicketOpenKeypad({name:x.name, cost:x.cost, unit:'kg', cat:x.cat}, 'add');
+      else { stokAddPicked(x.name, x.cost, 'unit', 1); stokTicketRefreshHud(); if(navigator.vibrate) navigator.vibrate(40); }
+    };
+  });
+}
+var _stokKeypad=null;
+function stokTicketOpenKeypad(item, mode, editIdx){
+  if(!document.getElementById('stokTicketScreen') || document.getElementById('stokTicketScreen').style.display==='none') stokTicketOpen();
+  const tim = (item.unit==='kg') || stokIsTimbang(item);
+  _stokKeypad={item:item, mode:mode||'add', editIdx:(editIdx==null?-1:editIdx), val:'0', unit: tim?'kg':'unit'};
+  const kp=document.getElementById('stokKeypad'); if(!kp) return;
+  document.getElementById('stokKeypadTitle').textContent=item.name||'';
+  document.getElementById('stokKeypadLabel').textContent = tim ? 'Berat (KG)' : 'Kuantiti';
+  document.getElementById('stokKeypadHint').textContent = tim ? ('Harga sekilo RM '+Number(item.cost||0).toFixed(2)+' — key in berat, contoh 1.2 = 1.2kg') : ('Harga sebiji RM '+Number(item.cost||0).toFixed(2));
+  kp.style.display='block';
+  stokKeypadShow();
+}
+function stokKeypadShow(){
+  const v=document.getElementById('stokKeypadVal'); if(v) v.textContent=_stokKeypad?(_stokKeypad.val||'0'):'0';
+}
+function stokKeypadDigit(d){
+  if(!_stokKeypad) return;
+  let v=_stokKeypad.val||'0';
+  if(d==='.'){ if(v.includes('.')) return; v = v + '.'; }
+  else { if(v==='0') v=d; else if(v.replace(/[^0-9]/g,'').length>=6) return; else v=v+d; }
+  if(v.length>8) return;
+  _stokKeypad.val=v; stokKeypadShow();
+}
+function stokKeypadBack(){
+  if(!_stokKeypad) return;
+  let v=String(_stokKeypad.val||'0');
+  v=v.slice(0,-1); if(!v) v='0';
+  _stokKeypad.val=v; stokKeypadShow();
+}
+function stokKeypadClose(){ _stokKeypad=null; const kp=document.getElementById('stokKeypad'); if(kp) kp.style.display='none'; }
+function stokKeypadOk(){
+  if(!_stokKeypad) return;
+  const k=_stokKeypad; const qty=parseFloat(k.val||'0')||0;
+  const it=k.item;
+  if(k.mode==='edit'){
+    if(k.editIdx>=0){
+      if(qty<=0) stokPicked.splice(k.editIdx,1);
+      else stokPicked[k.editIdx].qty=qty;
+    }
+  } else if(qty>0){
+    stokAddPicked(it.name, it.cost, k.unit, qty);
+  }
+  stokKeypadClose(); stokRenderPicked(); stokTicketRefreshHud(); stokTicketRenderList();
+}
+function stokTicketShowDetail(){
+  const d=document.getElementById('stokTicketDetail'); if(!d) return;
+  d.style.display='block'; stokTicketRenderDetail(); stokTicketRefreshHud();
+}
+function stokTicketHideDetail(){ const d=document.getElementById('stokTicketDetail'); if(d) d.style.display='none'; }
+function stokTicketRenderDetail(){
+  const el=document.getElementById('stokTicketDetailList'); if(!el) return;
+  if(!stokPicked.length){ el.innerHTML='<div style="padding:30px 10px; text-align:center; color:#9CA3AF; font-size:13px;">Ticket kosong — tekan barang kat senarai / scan.</div>'; return; }
+  el.innerHTML = stokPicked.map((p,i)=>{
+    const tim=(p.unit==='kg');
+    const qtxt = tim ? ('x ' + Number(p.qty||0).toFixed(3) + ' KG') : ('x ' + Number(p.qty||0));
+    return '<div data-ticket-line="'+i+'" style="display:flex; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid #F3F4F6; cursor:pointer;">'
+      + '<div style="flex:1;"><div style="font-size:14px; font-weight:600;">'+String(p.name||'').replace(/</g,'&lt;')+'</div>'
+      + '<div style="font-size:12px; color:#6B7280;">'+qtxt+' • RM '+Number(p.price||0).toFixed(2)+' / '+(tim?'KG':'PCS')+'</div></div>'
+      + '<div style="font-size:14px; font-weight:800;">RM '+(Number(p.qty||0)*Number(p.price||0)).toFixed(2)+'</div>'
+      + '<button data-ticket-del="'+i+'" style="background:none; border:0; font-size:16px; padding:4px 6px;">✕</button></div>';
+  }).join('')
+  + '<div style="display:flex; justify-content:space-between; padding:14px 0; font-size:16px; font-weight:800;"><span>Total</span><span>RM '+Number(stokCalcTotal()).toFixed(2)+'</span></div>';
+  el.querySelectorAll('[data-ticket-del]').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); stokPicked.splice(Number(b.getAttribute('data-ticket-del')),1); stokRenderPicked(); stokTicketRenderDetail(); stokTicketRefreshHud(); }; });
+  el.querySelectorAll('[data-ticket-line]').forEach(row=>{ row.onclick=()=>{ const i=Number(row.getAttribute('data-ticket-line')); const p=stokPicked[i]; if(!p) return; stokTicketOpenKeypad({name:p.name, cost:p.price, unit:p.unit||'unit'}, 'edit', i); const _k=_stokKeypad; if(_k){ _k.val=String(p.qty||0); stokKeypadShow(); } }; });
+}
+function stokTicketClear(){ if(!stokPicked.length) return; if(!confirm('Kosongkan semua barang dalam Ticket?')) return; stokPicked=[]; stokRenderPicked(); stokTicketRenderDetail(); stokTicketRefreshHud(); }
+function stokTicketSave(){
+  if(!stokPicked.length){ alert('Ticket kosong — tekan barang dulu.'); return; }
+  stokTicketHideDetail(); stokKeypadClose();
+  if(typeof stokSave==='function') stokSave();
+}
 async function stokScanOpen(){
   const m=document.getElementById('stokScanModal'); if(m) m.style.display='block';
   const rb=document.getElementById('stokScanRestartBtn'); if(rb) rb.style.display='none';
@@ -3097,10 +3240,16 @@ function stokScanGot(decoded){
   try{
     const res = (typeof loySearch==='function') ? loySearch(decoded) : [];
     if(res && res.length===1){
-      stokAddPicked(res[0].name, res[0].cost);
+      const _it=res[0];
+      if(stokIsTimbang(_it)){
+        stokScanClose();
+        stokTicketOpenKeypad({name:_it.name, cost:_it.cost, unit:'kg', cat:_it.cat}, 'add');
+        return true;
+      }
+      stokAddPicked(_it.name, _it.cost, 'unit', 1);
       try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){}
       stokScanFlashOk();
-      stokScanSetStatus('✅ '+res[0].name+' ditambah - '+stokScanTotalQty()+' barang'); stokScanRefreshHud();
+      stokScanSetStatus('✅ '+res[0].name+' ditambah - '+stokTicketBadgeCount()+' barang'); stokScanRefreshHud();
       return true;
     }
   }catch(e){}
@@ -3182,9 +3331,10 @@ function stokShowForQuery(q){
   if(!q.trim()){ stokRenderPopular(); return; }
   stokRenderResults(loySearch(q));
 }
-function stokAddPicked(name, cost){
-  const found = stokPicked.find(p=>p.name===name && Number(p.price)===Number(cost));
-  if(found){ found.qty = Number(found.qty||0)+1; } else { stokPicked.push({name, qty:1, unit:'unit', price:Number(cost||0)}); }
+function stokAddPicked(name, cost, unit, qty){
+  unit = unit||'unit'; qty = (qty==null||isNaN(qty)) ? 1 : Number(qty);
+  const found = stokPicked.find(p=>p.name===name && Number(p.price)===Number(cost) && (p.unit||'unit')===unit);
+  if(found){ found.qty = Number(found.qty||0)+qty; } else { stokPicked.push({name, qty:qty, unit:unit, price:Number(cost||0)}); }
   stokRenderPicked();
 }
 function stokCalcTotal(){ return stokPicked.reduce((s,p)=>s+Number(p.qty||0)*Number(p.price||0),0); }
@@ -3193,7 +3343,7 @@ function stokRenderPicked(){
   const cl=document.getElementById('stokCountLabel'); if(cl) cl.textContent = stokPicked.length+' barang';
   const tv=document.getElementById('stokTotalVal'); if(tv) tv.textContent = 'RM '+stokCalcTotal().toFixed(2);
   if(!stokPicked.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada barang diambil.</div>'; return; }
-  el.innerHTML = stokPicked.map((p,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div style="flex:1"><div style="font-size:13px;font-weight:700">'+String(p.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos RM <input data-stok-cost="'+i+'" type="number" step="0.01" min="0" value="'+Number(p.price||0).toFixed(2)+'" style="width:80px;padding:2px 4px"> / unit</div></div><div style="display:flex;align-items:center;gap:4px"><button class="btn btn-light" data-stok-dec="'+i+'" style="padding:4px 10px">−</button><input data-stok-qty="'+i+'" type="number" step="any" min="0.01" value="'+Number(p.qty||0)+'" style="width:64px;text-align:center;padding:4px"><button class="btn btn-light" data-stok-inc="'+i+'" style="padding:4px 10px">+</button></div><div style="font-weight:800;font-size:13px;min-width:80px;text-align:right">RM '+(Number(p.qty||0)*Number(p.price||0)).toFixed(2)+'</div><button class="btn btn-light" data-stok-del="'+i+'" style="padding:4px 8px">✕</button></div>').join('');
+  el.innerHTML = stokPicked.map((p,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6"><div style="flex:1"><div style="font-size:13px;font-weight:700">'+String(p.name||'').replace(/</g,'&lt;')+'</div><div style="font-size:11px;color:#6B7280">Kos RM <input data-stok-cost="'+i+'" type="number" step="0.01" min="0" value="'+Number(p.price||0).toFixed(2)+'" style="width:80px;padding:2px 4px"> / '+(p.unit||'unit')+'</div></div><div style="display:flex;align-items:center;gap:4px"><button class="btn btn-light" data-stok-dec="'+i+'" style="padding:4px 10px">−</button><input data-stok-qty="'+i+'" type="number" step="any" min="0.01" value="'+Number(p.qty||0)+'" style="width:64px;text-align:center;padding:4px"><button class="btn btn-light" data-stok-inc="'+i+'" style="padding:4px 10px">+</button></div><div style="font-weight:800;font-size:13px;min-width:80px;text-align:right">RM '+(Number(p.qty||0)*Number(p.price||0)).toFixed(2)+'</div><button class="btn btn-light" data-stok-del="'+i+'" style="padding:4px 8px">✕</button></div>').join('');
   el.querySelectorAll('[data-stok-inc]').forEach(b=>{ b.onclick=()=>{ const _i=Number(b.getAttribute('data-stok-inc')); stokPicked[_i].qty = Number(stokPicked[_i].qty||0)+1; stokRenderPicked(); }; });
   el.querySelectorAll('[data-stok-dec]').forEach(b=>{ b.onclick=()=>{ const i=Number(b.getAttribute('data-stok-dec')); stokPicked[i].qty = Math.max(0, Number(stokPicked[i].qty||0)-1); if(stokPicked[i].qty<=0) stokPicked.splice(i,1); stokRenderPicked(); }; });
   el.querySelectorAll('[data-stok-del]').forEach(b=>{ b.onclick=()=>{ stokPicked.splice(Number(b.getAttribute('data-stok-del')),1); stokRenderPicked(); }; });
@@ -3243,7 +3393,7 @@ function stokSave(){
   const _tj = (document.getElementById('stokTujuan')||{}).value || 'kedai';
   const _nm = (document.getElementById('stokNama')||{}).value || '';
   if(_tj==='peribadi' && !_nm.trim()){ alert('Isi nama siapa ambil dulu — senang nak kira hutang hujung bulan.'); return; }
-  const inv = { id: Date.now().toString(), _editedAt: Date.now(), name:(_tj==='peribadi'?'Stok Ambil Peribadi':'Stok Pakai Kedai'), inv: nextSK(), price: Math.round(total*100)/100, date: (dateEl && dateEl.value) || (typeof today==='function'?today():new Date().toISOString().slice(0,10)), cat:(_tj==='peribadi'?'personal':'kegunaan kedai'), note: (_tj==='peribadi'?'Ambil Stok Peribadi - Loyverse':'Ambil Stok Kedai - Loyverse') + ((noteEl && noteEl.value) ? (' - '+noteEl.value) : ''), isSelfBilled:true, isStokKedai:true, stokTujuan:_tj, stokNama:(_tj==='peribadi'?_nm.trim():''), selfItems: stokPicked.map(p=>({name:p.name, qty:Number(p.qty||0), unit:'unit', price:Number(p.price||0)})), img:'', pdf:'', pages:[], hasPdf:false, paid:true, pv:'', payDate:'', payMethod:'Stok Kedai', split:null, paymentImg:'', paymentPdf:'' };
+  const inv = { id: Date.now().toString(), _editedAt: Date.now(), name:(_tj==='peribadi'?'Stok Ambil Peribadi':'Stok Pakai Kedai'), inv: nextSK(), price: Math.round(total*100)/100, date: (dateEl && dateEl.value) || (typeof today==='function'?today():new Date().toISOString().slice(0,10)), cat:(_tj==='peribadi'?'personal':'kegunaan kedai'), note: (_tj==='peribadi'?'Ambil Stok Peribadi - Loyverse':'Ambil Stok Kedai - Loyverse') + ((noteEl && noteEl.value) ? (' - '+noteEl.value) : ''), isSelfBilled:true, isStokKedai:true, stokTujuan:_tj, stokNama:(_tj==='peribadi'?_nm.trim():''), selfItems: stokPicked.map(p=>({name:p.name, qty:Number(p.qty||0), unit:(p.unit||'unit'), price:Number(p.price||0)})), img:'', pdf:'', pages:[], hasPdf:false, paid:true, pv:'', payDate:'', payMethod:'Stok Kedai', split:null, paymentImg:'', paymentPdf:'' };
   try{ invoices.unshift(inv); }catch(e){ alert('Simpan gagal: '+(e.message||e)); return; }
   try{ save(); }catch(e){}
   try{ render(); }catch(e){}
@@ -3254,6 +3404,7 @@ function stokSave(){
   try{ if(noteEl) noteEl.value=''; }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
   stokClose();
+  try{ stokTicketClose(); }catch(e){}
   try{ showToast('Simpan — RM '+total.toFixed(2)+' sebagai Kegunaan Kedai'); }catch(e){}
 }
 document.addEventListener('DOMContentLoaded', ()=>{
@@ -4451,6 +4602,70 @@ function _impJanoctAnalyse(text){
 
 <script>window.addEventListener('pagehide', function(){ try{ _ikFlushSave(); }catch(e){} }); window.addEventListener('beforeunload', function(){ try{ _ikFlushSave(); }catch(e){} });</script>
 
+<div id="stokTicketScreen" style="display:none; position:fixed; inset:0; z-index:9998; background:#fff;">
+  <div style="height:52px; background:#43A047; display:flex; align-items:center; gap:2px; padding:0 6px; color:#fff;">
+    <button onclick="stokTicketClose()" style="background:none; border:0; color:#fff; font-size:22px; padding:6px 8px;">←</button>
+    <button onclick="stokTicketShowDetail()" style="background:none; border:0; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; gap:6px; padding:6px;">Ticket <span id="stokTicketBadge" style="background:#fff; color:#2E7D32; min-width:22px; height:22px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; padding:0 5px;">0</span></button>
+    <div style="flex:1"></div>
+    <button onclick="stokTicketShowDetail()" style="background:none; border:0; color:#fff; font-size:19px; padding:6px 8px;">🔔</button>
+    <button onclick="stokScanOpen()" style="background:none; border:0; color:#fff; font-size:19px; padding:6px 8px;">📷</button>
+    <button onclick="stokTicketShowDetail()" style="background:none; border:0; color:#fff; font-size:20px; padding:6px 8px;">⋮</button>
+  </div>
+  <div style="display:flex; border-bottom:1px solid #E5E7EB;">
+    <button onclick="stokTicketShowDetail()" style="flex:1; border:0; background:#fff; padding:14px 0; font-size:15px; font-weight:700; color:#374151;">SEMAK TIKET</button>
+    <button id="stokTicketSaveBtn" onclick="stokTicketSave()" style="flex:1; border:0; background:#43A047; color:#fff; padding:14px 0; font-size:15px; font-weight:700;">SIMPAN RM 0.00</button>
+  </div>
+  <div style="display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid #F3F4F6;">
+    <select id="stokTicketCat" onchange="stokTicketCatChanged(this.value)" style="flex:1; padding:9px 8px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px; background:#fff;"></select>
+    <button onclick="stokScanOpen()" style="border:1px solid #E5E7EB; background:#fff; border-radius:8px; padding:9px 11px; font-size:17px;">▦▦</button>
+    <button onclick="stokTicketToggleSearch()" style="border:1px solid #E5E7EB; background:#fff; border-radius:8px; padding:9px 11px; font-size:17px;">🔍</button>
+  </div>
+  <div id="stokTicketSearchWrap" style="display:none; padding:0 10px 8px;">
+    <input id="stokTicketSearch" placeholder="Cari barang..." oninput="stokTicketRenderList()" style="width:100%; padding:10px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px; box-sizing:border-box;">
+  </div>
+  <div id="stokTicketList" style="position:absolute; top:150px; bottom:0; left:0; right:0; overflow-y:auto; padding-bottom:20px;"></div>
+  <div id="stokTicketDetail" style="display:none; position:absolute; inset:0; background:#fff; z-index:20;">
+    <div style="height:52px; background:#43A047; display:flex; align-items:center; gap:2px; padding:0 6px; color:#fff;">
+      <button onclick="stokTicketHideDetail()" style="background:none; border:0; color:#fff; font-size:22px; padding:6px 8px;">←</button>
+      <div style="font-size:16px; font-weight:700;">Ticket <span id="stokTicketDetailBadge" style="background:#fff; color:#2E7D32; min-width:22px; height:22px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; padding:0 5px;">0</span></div>
+      <div style="flex:1"></div>
+      <button onclick="stokTicketClear()" style="background:none; border:0; color:#fff; font-size:13px; font-weight:700; padding:6px 10px;">KOSONGKAN</button>
+    </div>
+    <div id="stokTicketDetailList" style="position:absolute; top:52px; bottom:52px; left:0; right:0; overflow-y:auto; padding:8px 14px;"></div>
+    <div style="position:absolute; left:0; right:0; bottom:0; display:flex; border-top:1px solid #E5E7EB;">
+      <button onclick="stokTicketHideDetail()" style="flex:1; border:0; background:#fff; padding:14px 0; font-size:15px; font-weight:700; color:#374151;">KEMBALI</button>
+      <button id="stokTicketDetailSaveBtn" onclick="stokTicketSave()" style="flex:1; border:0; background:#43A047; color:#fff; padding:14px 0; font-size:15px; font-weight:700;">SIMPAN RM 0.00</button>
+    </div>
+  </div>
+  <div id="stokKeypad" style="display:none; position:absolute; inset:0; background:#fff; z-index:30;">
+    <div style="display:flex; align-items:center; padding:10px 12px; border-bottom:1px solid #eee;">
+      <button onclick="stokKeypadClose()" style="background:none; border:0; font-size:20px; padding:4px 8px;">✕</button>
+      <div id="stokKeypadTitle" style="font-weight:700; font-size:15px; margin-left:4px;">BARANG</div>
+    </div>
+    <div style="padding:16px 16px 0;">
+      <div id="stokKeypadLabel" style="font-size:13px; color:#6B7280;">Berat (KG)</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div id="stokKeypadVal" style="font-size:38px; font-weight:800; flex:1; min-height:48px;">0</div>
+        <button onclick="stokKeypadBack()" style="background:#F3F4F6; border:0; border-radius:8px; font-size:20px; padding:8px 14px;">⌫</button>
+      </div>
+      <div id="stokKeypadHint" style="font-size:12px; color:#6B7280; margin-top:4px;"></div>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid #eee;">
+      <button onclick="stokKeypadDigit('1')" style="border:0; border-right:1px solid #eee; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">1</button>
+      <button onclick="stokKeypadDigit('2')" style="border:0; border-right:1px solid #eee; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">2</button>
+      <button onclick="stokKeypadDigit('3')" style="border:0; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">3</button>
+      <button onclick="stokKeypadDigit('4')" style="border:0; border-right:1px solid #eee; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">4</button>
+      <button onclick="stokKeypadDigit('5')" style="border:0; border-right:1px solid #eee; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">5</button>
+      <button onclick="stokKeypadDigit('6')" style="border:0; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">6</button>
+      <button onclick="stokKeypadDigit('7')" style="border:0; border-right:1px solid #eee; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">7</button>
+      <button onclick="stokKeypadDigit('8')" style="border:0; border-right:1px solid #eee; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">8</button>
+      <button onclick="stokKeypadDigit('9')" style="border:0; border-bottom:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">9</button>
+      <button onclick="stokKeypadDigit('.')" style="border:0; border-right:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">.</button>
+      <button onclick="stokKeypadDigit('0')" style="border:0; border-right:1px solid #eee; background:#fff; padding:20px 0; font-size:22px;">0</button>
+      <button onclick="stokKeypadOk()" style="border:0; background:#E8F5E9; color:#2E7D32; padding:20px 0; font-size:20px; font-weight:800;">OK</button>
+    </div>
+  </div>
+</div>
 <div id="stokScanModal" style="display:none; position:fixed; inset:0; z-index:9999; background:#000;">
   <style>#stokScanReader video{width:100%!important; height:100%!important; object-fit:cover;} #stokScanVideoWrap video{width:100%!important; height:100%!important; object-fit:cover;} #stokScanVideoWrap canvas.drawingBuffer{position:absolute; inset:0; width:100%!important; height:100%!important;} #stokScanQuaggaWrap video{position:absolute; inset:0; width:100%!important; height:100%!important; object-fit:cover; display:block;} #stokScanQuaggaWrap canvas.drawingBuffer{position:absolute; inset:0; width:100%!important; height:100%!important; pointer-events:none;}</style>
   <div id="stokScanVideoWrap" style="position:absolute; inset:0;">
