@@ -352,7 +352,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -2872,9 +2872,12 @@ function stokRenderPopular(){
   }
   el.innerHTML='<div style="font-size:12px;color:#6B7280">Belum ada senarai barang. Pergi Setting → Senarai Barang Loyverse → Import CSV / Tarik dari Database.</div>';
 }
-// ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V114 - GAYA LOYVERSE) =====
-// V116: kamera belakang JE, paksa exact environment - Safari tak boleh senyap2 bagi kamera depan.
-// senaraikan semua kamera, pilih yang BELAKANG secara eksplisit. Gaya Loyverse: scan berterusan, barang terus masuk senarai.
+// ===== SCAN BARCODE / QR KAMERA - AMBIL STOK (V117 - GAYA LOYVERSE) =====
+// V117: PATAH BALIK ke cara kamera V111 yang dah sah jalan (kamera belakang elok).
+// Punca rosak: flag useBarCodeDetectorIfSupported (V112) tukar cara library ambik kamera,
+// kat iPhone dia terus ambik kamera depan - facingMode / exact pun dia tak peduli.
+// Jadi flag tu BUANG terus. Kamera ikut V111 sebijik: Html5Qrcode biasa + facingMode environment.
+// UI Loyverse + Flash + scan berterusan + Ambil Gambar semua kekal.
 let _stokScanObj=null, _stokScanRunning=false, _stokScanLibLoading=null, _stokScanFails=0, _stokTorchOn=false, _stokScanPauseUntil=0;
 function stokScanLoadLib(){
   if(window.Html5Qrcode) return Promise.resolve();
@@ -2899,10 +2902,11 @@ function stokScanFlashOk(){
   f.style.borderColor='#22C55E'; f.style.boxShadow='0 0 18px #22C55E';
   setTimeout(()=>{ f.style.borderColor='rgba(255,255,255,.9)'; f.style.boxShadow='none'; }, 400);
 }
-async function stokScanStartLive(camId){
+async function stokScanStartLive(){
   _stokScanFails=0; _stokScanPauseUntil=0;
-  _stokScanObj = new Html5Qrcode('stokScanReader', { experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
-  await _stokScanObj.start(camId, {fps:20, qrbox:{width:320, height:140}, videoConstraints:{width:{ideal:1920}, height:{ideal:1080}}}, (decoded)=>{
+  // Cara V111 sebijik - Html5Qrcode biasa, tanpa flag experimental, tanpa videoConstraints
+  _stokScanObj = new Html5Qrcode('stokScanReader');
+  await _stokScanObj.start({ facingMode: 'environment' }, { fps: 20, qrbox: { width: 320, height: 140 } }, (decoded)=>{
     if(Date.now() < _stokScanPauseUntil) return;
     _stokScanPauseUntil = Date.now() + 800;
     stokScanGot(decoded);
@@ -2912,20 +2916,7 @@ async function stokScanStartLive(camId){
     else if(_stokScanFails===160) stokScanSetStatus('⌛ Masih tak dapat... cuba 📸 Ambil Gambar, atau taip nombor bawah barcode tu.');
   });
   _stokScanRunning=true;
-  stokScanSetStatus('Hala barcode ke dalam kotak');
-}
-async function stokScanPickBackCamera(){
-  // Cari kamera belakang secara eksplisit - jangan harap facingMode je
-  try{
-    const cams = await Html5Qrcode.getCameras();
-    if(cams && cams.length){
-      // Kamera belakang je - cari label back/rear, kalau tak jumpa ambik yang last
-      let idx = cams.findIndex(c=>/back|rear|environment|belakang|world/i.test(c.label||''));
-      if(idx<0) idx = cams.length-1;
-      return cams[idx].id;
-    }
-  }catch(e){}
-  return { facingMode: 'environment' };
+  stokScanSetStatus('Kamera belakang - hala barcode ke dalam kotak');
 }
 async function stokScanOpen(){
   const m=document.getElementById('stokScanModal'); if(m) m.style.display='block';
@@ -2934,16 +2925,7 @@ async function stokScanOpen(){
   try{
     await stokScanLoadLib();
     await stokScanStopLive();
-    // V116: PAKSA kamera belakang - exact, Safari WAJIB bagi belakang atau fail.
-    // Tak boleh senyap2 bagi kamera depan macam facingMode biasa / label kosong.
-    try{
-      await stokScanStartLive({ facingMode: { exact: 'environment' } });
-    }catch(e1){
-      // Fallback je kalau browser lama tak support exact: cari label back dalam senarai
-      const camId = await stokScanPickBackCamera();
-      await stokScanStartLive(camId);
-    }
-    stokScanSetStatus('Kamera belakang - hala barcode ke dalam kotak');
+    await stokScanStartLive();
   }catch(e){
     stokScanSetStatus('❌ '+(e.message||e)+' - benarkan kamera untuk web ni kat Settings Safari.');
   }
@@ -2979,7 +2961,7 @@ async function stokScanFromPhoto(file){
   try{
     await stokScanLoadLib();
     await stokScanStopLive();
-    if(!_stokScanObj) _stokScanObj = new Html5Qrcode('stokScanReader', { experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+    if(!_stokScanObj) _stokScanObj = new Html5Qrcode('stokScanReader');
     const code = await _stokScanObj.scanFile(file, true);
     if(stokScanGot(code)) stokScanOpen();
   }catch(e){
