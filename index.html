@@ -2986,8 +2986,8 @@ async function stokScanStartQuagga(){
     Quagga.init({
       inputStream: { name:'Live', type:'LiveStream', target: wrap,
         constraints: { facingMode:'environment', width:{ideal:1920}, height:{ideal:1080} },
-        area: { top:'20%', right:'7%', left:'7%', bottom:'35%' } },
-      locator: { patchSize:'medium', halfSample:true },
+        area: { top:'24%', right:'5%', left:'5%', bottom:'24%' } },
+      locator: { patchSize:'medium', halfSample:false },
       numOfWorkers: 2,
       frequency: 10,
       decoder: { readers: STOK_QUAGGA_READERS },
@@ -3023,7 +3023,7 @@ async function stokScanStartZXing(){
     stokScanGot(decoded);
   }, ()=>{
     _stokScanFails++;
-    if(_stokScanFails===60) stokScanSetStatus('⌛ Masih cuba... gerakkan dekat/jauh sikit, pegang steady, elak silau - atau tekan ⚡.');
+    if(_stokScanFails===60) stokScanSetStatus('⌛ Masih cuba... dekatkan sikit supaya barcode besar dalam kotak, pegang steady, elak silau - atau tekan ⚡.');
     else if(_stokScanFails===160) stokScanSetStatus('⌛ Masih tak dapat... cuba 📸 Ambil Gambar, atau taip nombor bawah barcode tu.');
   });
   _stokScanRunning=true;
