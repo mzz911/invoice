@@ -76,12 +76,12 @@ body.ik-land-flip .wrap{position:fixed !important;left:50% !important;top:50% !i
 .tab{flex:1;border:0;background:transparent;padding:7px 4px;border-radius:999px;font-weight:700;cursor:pointer;color:#6B7280;font-size:12px}.tab.active{background:#5B21B6;color:#fff} .tab-action{flex:1.2;padding:14px;font-size:14px;border-radius:12px;font-weight:700;border:0;cursor:pointer;box-shadow:0 2px 8px rgba(91,33,182,.35)} .tab-action:not(.active){background:#EDE9FE;color:#5B21B6} .tab-action.active{background:#5B21B6;color:#fff}
 .modeRow{display:flex;gap:6px;margin:8px 0}
 .mode{flex:1;border:0;padding:22px 4px;border-radius:14px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
-.mode-inv{background:#EDE9FE;color:#5B21B6}
-.mode-inv.active{background:#5B21B6;color:#fff}
-.mode-stok{background:#CCFBF1;color:#0F766E}
-.mode-stok.active{background:#0E7490;color:#fff}
-.mode-per{background:#EDE9FE;color:#5B21B6}
-.mode-per.active{background:#8B5CF6;color:#fff}
+.mode-inv{background:#F5F3FF;color:#7C3AED}
+.mode-inv.active{background:#DDD6FE;color:#5B21B6}
+.mode-stok{background:#ECFDF5;color:#059669}
+.mode-stok.active{background:#BBF7D0;color:#065F46}
+.mode-per{background:#FDF2F8;color:#DB2777}
+.mode-per.active{background:#FBCFE8;color:#9D174D}
 #addRow{display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30}
 .group{background:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;margin:14px 0 8px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .card{background:#fff;border-radius:16px;padding:12px;display:flex;gap:10px;margin:8px 0;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
@@ -267,7 +267,7 @@ window.supaDoLogin = async function(){
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
 
-<div class="modeRow" id="modeRow"><button class="mode mode-inv active" data-mode="invoice">● INVOICE</button><button class="mode mode-stok" data-mode="stok">AMBIL STOK</button><button class="mode mode-per" data-mode="personal">PERSONAL</button></div> <div class="tabs" id="invTabs" style="display: flex;"><button class="tab active" data-tab="all">Semua</button><button class="tab" data-tab="paid">Dah Bayar</button><button class="tab" data-tab="unpaid">Belum Bayar</button><button class="tab" data-tab="hold">🚨 Urgent</button></div> <div id="addRow"><button class="btn btn-green" id="addBtnTop" style="flex:1;padding:11px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah Invoice</button><button class="btn" id="stokBtnTop" style="flex:1;padding:11px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35);display:none">+ 🧊 Ambil Stok</button></div> 
+<div class="modeRow" id="modeRow"><button class="mode mode-inv active" data-mode="invoice">● INVOICE</button><button class="mode mode-stok" data-mode="stok">AMBIL STOK</button><button class="mode mode-per" data-mode="personal">PERSONAL</button></div> <div class="tabs" id="invTabs" style="display: flex;"><button class="tab active" data-tab="all">Semua</button><button class="tab" data-tab="paid">Dah Bayar</button><button class="tab" data-tab="unpaid">Belum Bayar</button><button class="tab" data-tab="hold">🚨 Urgent</button></div> <div id="addRow"><button class="btn btn-green" id="addBtnTop" style="flex:1;padding:11px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah</button><button class="btn" id="stokBtnTop" style="flex:1;padding:11px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35);display:none">＋ Tambah</button></div> 
 
 <div id="list"><p style="text-align:center;color:#666">Tiada invoice</p></div>
 </div>
