@@ -255,7 +255,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
@@ -375,7 +375,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -511,19 +511,13 @@ window.supaDoLogin = async function(){
 <div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Untung Rugi ikut duit</b> — Jualan − Belian/Belanja dah bayar − Gaji. <b>Tak kira stok</b> (barang beli kira habis bulan tu walaupun belum jual). Hutang Supplier = semua invoice belum bayar (semua bulan).</div>
 </div>
 <div id="urPanel-sales" style="display:none">
-<div id="urTodayLive" style="background:#ECFDF5;border:1px solid #6EE7B7;border-radius:12px;padding:12px;margin-bottom:10px"></div>
 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800">🔍 Filter Sale</div>
 <select id="urSaleMonthFilter" onchange="urSaleFilterLoad()" style="width:100%;padding:10px;border:1px solid #BFDBFE;border-radius:10px;margin-top:8px"></select>
 <div id="urSaleFilterTotal" style="font-size:12px;color:#1E40AF;margin-top:6px"></div>
 </div>
 <div id="urLoyList"></div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
-<div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Sales Harian (dari Loyverse)</div>
-<div style="display:flex;gap:6px;margin-bottom:6px"><input type="date" id="urSalesDate" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input type="number" id="urSalesAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
-<input id="urSalesNote" placeholder="Nota (cth: Loyverse)" style="width:100%;padding:8px;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:8px">
-<button class="btn btn-green" id="urSalesAdd" style="width:100%;padding:10px">+ Tambah Sales</button>
-</div>
+
 <div id="urSalesList"></div>
 </div>
 
@@ -4306,7 +4300,7 @@ function urSaleFilterInit(){
     }
   }
   sel.innerHTML=opts;
-  sel.value='ALL'; urSaleFilter='ALL';
+  const cur=curY+'-'+String(curM).padStart(2,'0'); sel.value=cur; urSaleFilter=cur;
   _urSaleFilterInitDone=true;
 }
 // CACHE Sales Harian ikut bulan: bulan lepas data kekal, jangan tarik ulang dari database.
@@ -4388,8 +4382,8 @@ function _urSettledGet(){ try{ return localStorage.getItem('ur_settled_until')||
 function _urSettledSet(v){ try{ localStorage.setItem('ur_settled_until', v); }catch(e){} }
 function _urFmtTime(ts){ try{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
 function urTodayRender(){
-  const el=document.getElementById('urTodayLive'); if(!el) return;
   const _sl=document.getElementById('urSettledLabel'); if(_sl) _sl.textContent=_urSettledGet();
+  const el=document.getElementById('urTodayLive'); if(!el) return;
   const t=_urTodayStr();
   if(!_urTodayData){
     el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:12px;font-weight:800;color:#065F46">🔴 HARI NI — LIVE • '+t+'</div><div style="font-size:11px;color:#047857">Belum sync lagi — kedai belum tutup</div></div><button class="btn btn-green" onclick="urPullToday(true)" style="padding:8px 12px">↻ Tarik Hari Ni</button></div>';
