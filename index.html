@@ -261,7 +261,7 @@ window.supaDoLogin = async function(){
 <div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📊 Report</button><button class="btn btn-light" id="settingBtn" style="flex:1" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️ Setting</button></div>
 <div class="row"><button class="btn btn-light" id="urBtn" style="flex:1">📊 Untung Rugi</button><button class="btn btn-light" id="gajiBtn" style="flex:1">👷 Gaji Pekerja</button></div>
 <div class="tabs"><button class="tab active" data-tab="all">Semua</button><button class="tab" data-tab="paid">Dah Bayar</button><button class="tab" data-tab="unpaid">Belum Bayar</button><button class="tab" data-tab="hold">🚨 Urgent</button><button class="tab" data-tab="stok">🧊 Ambil Stok</button><button class="tab" data-tab="personal">👤 Personal</button></div>
-<div style="display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30"><button class="btn btn-green" id="addBtnTop" style="flex:2;padding:14px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah Invoice</button><button class="btn" id="sbBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#D97706;color:#fff;box-shadow:0 2px 8px rgba(217,119,6,.35)">🧾 Self Billed</button><button class="btn" id="stokBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35)">🧊 Ambil Stok</button></div>
+<div style="display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30"><button class="btn btn-green" id="addBtnTop" style="flex:2;padding:14px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah Invoice</button><button class="btn" id="stokBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35)">🧊 Ambil Stok</button></div>
 
 <div id="list"><p style="text-align:center;color:#666">Tiada invoice</p></div>
 </div>
@@ -290,7 +290,14 @@ window.supaDoLogin = async function(){
 <button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490;position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.15)">Simpan Sebagai Stok Pakai Kedai</button>
 </div></div>
 
-<!-- ADD / EDIT -->
+
+  <!-- PILIH JENIS TAMBAH - V229 -->
+  <div class="modal" id="addTypeModal"><div class="sheet" style="background:#F1F2F6">
+    <div class="closeRow"><button id="addTypeBack">← Kembali</button><b>Tambah Apa?</b><button id="addTypeClose">✕ Tutup</button></div>
+    <button class="btn" id="addTypeInvoice" style="width:100%;padding:16px;text-align:left;background:#fff;border:2px solid #4C1D95;margin-bottom:10px;box-shadow:0 2px 8px rgba(76,29,149,.15)"><div style="font-size:16px;font-weight:800;color:#4C1D95">🧾 Invoice Biasa <span style="font-size:11px;background:#4C1D95;color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle">✓ Default</span></div><div style="font-size:12px;color:#6B7280;margin-top:3px">Invoice supplier biasa — ada gambar, PV, bayar cash / bank</div></button>
+    <button class="btn" id="addTypeSB" style="width:100%;padding:16px;text-align:left;background:#fff;border:2px solid #FDE68A;margin-bottom:6px;box-shadow:0 2px 8px rgba(217,119,6,.12)"><div style="font-size:16px;font-weight:800;color:#92400E">🧾 Self Billed</div><div style="font-size:12px;color:#6B7280;margin-top:3px">Belian kampung tanpa invoice — isi senarai barang, jadi nota</div></button>
+  </div></div>
+  <!-- ADD / EDIT -->
 <div class="modal add-v2" id="addModal"><div class="sheet" style="background:#F1F2F6">
 <div class="closeRow"><button id="addBack">← Kembali</button><b id="addTitle">Tambah Invoice</b><button id="addClose">✕ Tutup</button></div>
 <input id="fImg" type="file" accept="image/*,application/pdf,.pdf,.heic,.heif,.webp" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input id="fImgCamera" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input id="fImgFiles" type="file" accept="image/*,application/pdf,.pdf,.heic,.heif,.webp" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -2493,7 +2500,7 @@ document.getElementById('fName').oninput=showSupSuggest;
 // SELF BILLED - BUTANG ASING + TARIKH ASING
 try{
   const _sbTop=document.getElementById('sbBtnTop');
-  if(_sbTop) _sbTop.onclick=()=>{
+  window.ikOpenAddSB=()=>{
     editId=null; sbItems=[]; try{ _sbNotaDone=false; _sbNotaSig=''; sbRefreshDoneBtn(); }catch(e){} pendingImg=''; pendingPdf=''; _pendingPdfIsOriginal=false; pendingPages=[]; _pendingPageAction=null; setThumb(''); updatePagesUI(); rebuildCatList();
     document.getElementById('addTitle').textContent='Tambah Self Billed';
     document.getElementById('fName').value=''; document.getElementById('fInv').value=nextSB(); document.getElementById('fPrice').value=''; document.getElementById('fNote').value='';
@@ -2504,6 +2511,7 @@ try{
     const _sbT=document.getElementById('fSelfBilled'); if(_sbT) _sbT.checked=true; sbSetToggle(true, true); document.getElementById('fInv').value=nextSB(); sbRenderItems();
     document.getElementById('addModal').classList.add('open'); setTimeout(()=>{ try{ document.getElementById('fName').focus(); }catch(e){} },150);
   };
+  if(_sbTop) _sbTop.onclick=window.ikOpenAddSB;
   const _fSBDate=document.getElementById('fSBDate'); if(_fSBDate) _fSBDate.onchange=()=>{ try{ const _fd=document.getElementById('fDate'); if(_fd && _fSBDate.value) _fd.value=_fSBDate.value; }catch(e){} };
 }catch(e){}
 // SELF BILLED wiring
@@ -5774,6 +5782,23 @@ function _impJanoctAnalyse(text){
     <button id="stokScanRestartBtn" onclick="stokScanOpen()" style="display:none; width:100%; padding:13px; border:0; background:#22C55E; color:#fff; font-size:15px; font-weight:700;">🔄 Cuba Lagi</button>
   </div>
 </div>
+
+<script>
+// V229 - Tambah Invoice buka picker (Invoice Biasa default / Self Billed). Guna handler lama, tak ubah logik.
+(function(){
+  var addBtn=document.getElementById('addBtnTop'); if(!addBtn) return;
+  var openNormal=addBtn.onclick;
+  var closeC=function(){ var m=document.getElementById('addTypeModal'); if(m) m.classList.remove('open'); };
+  addBtn.onclick=function(){ var m=document.getElementById('addTypeModal'); if(m) m.classList.add('open'); };
+  var b1=document.getElementById('addTypeInvoice');
+  if(b1) b1.onclick=function(){ closeC(); if(openNormal) openNormal(); };
+  var b2=document.getElementById('addTypeSB');
+  if(b2) b2.onclick=function(){ closeC(); if(window.ikOpenAddSB) window.ikOpenAddSB(); };
+  var bc=document.getElementById('addTypeClose'); if(bc) bc.onclick=closeC;
+  var bb=document.getElementById('addTypeBack'); if(bb) bb.onclick=closeC;
+  var mm=document.getElementById('addTypeModal'); if(mm) mm.onclick=function(e){ if(e.target===mm) closeC(); };
+})();
+</script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
 </body></html>
