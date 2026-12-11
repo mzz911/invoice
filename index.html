@@ -375,7 +375,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -491,7 +491,7 @@ window.supaDoLogin = async function(){
 <div id="urStatus" style="font-size:11px;color:#6B7280;text-align:center;margin-bottom:8px"></div>
 
 <div id="urPanel-ur">
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:800">Bulan:</span><input type="month" id="urMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:8px;display:flex;align-items:center;gap:6px;margin-bottom:10px"><span style="font-size:13px;font-weight:800;flex-shrink:0">Bulan:</span><button onclick="urMonthStep(-1)" style="border:1px solid #E5E7EB;background:#F3F4F6;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0">◀</button><div onclick="urMonthPick()" style="flex:1;text-align:center;min-width:0"><div id="urMonthLabel" style="font-size:15px;font-weight:800">—</div></div><button onclick="urMonthStep(1)" style="border:1px solid #E5E7EB;background:#F3F4F6;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0">▶</button></div><input type="month" id="urMonth" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;border:0;right:0;bottom:0">
 <div id="urSummary"></div>
 <div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Sales − Invoice supplier dah bayar − Gaji</b>. Invoice Ambil Stok (SK-) <b>tak ditolak</b> sebab barang dia dah kira dalam invoice supplier — kalau tolak, kos kira dua kali. Rekod Personal pun tak masuk.</div>
 </div>
@@ -538,7 +538,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Nama pekerja</div>
 <input type="text" id="urGajiName" placeholder="Taip nama pekerja..." autocomplete="off" oninput="urGajiNameInput()" onblur="setTimeout(urGajiNameHideSug,150)" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%;margin-bottom:6px">
 <div id="urGajiNameSug" style="display:none;margin-bottom:6px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden"></div>
-<div style="display:flex;gap:6px;margin-bottom:6px"><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Jenis gaji</div><select id="urGajiType" onchange="urGajiOnType()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Hari / Jam / Kasar</div><input type="number" id="urGajiQty" inputmode="decimal" step="0.01" min="0" placeholder="Gaji Kasar (RM)" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div></div><div id="urGajiJamRow" style="display:none;margin-bottom:6px"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Kadar RM / jam</div><input type="number" id="urGajiJamRate" inputmode="decimal" step="0.01" min="0" placeholder="Kadar RM / jam" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div><div id="urGajiPreview" style="margin-bottom:6px"></div><div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn btn-green" id="urGajiAdd" style="flex:1;padding:11px">+ Tambah Gaji</button><button class="btn btn-light" id="urGajiCancel" onclick="urGajiCancelEdit()" style="display:none;padding:11px">Batal</button></div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Jenis gaji</div><select id="urGajiType" onchange="urGajiOnType()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Hari / Jam / Kasar</div><input type="number" id="urGajiQty" inputmode="decimal" step="0.01" min="0" placeholder="Gaji Kasar (RM)" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div></div><div id="urGajiJamRow" style="display:none;margin-bottom:6px"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Kadar RM / jam</div><input type="number" id="urGajiJamRate" inputmode="decimal" step="0.01" min="0" placeholder="Kadar RM / jam" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div><div id="urGajiPreview" style="margin-bottom:6px"></div><div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn btn-green" id="urGajiAdd" onclick="urGajiAddClick()" style="flex:1;padding:11px">+ Tambah Gaji</button><button class="btn btn-light" id="urGajiCancel" onclick="urGajiCancelEdit()" style="display:none;padding:11px">Batal</button></div>
 <div style="font-size:11px;color:#6B7280;margin-top:6px">Isi ikut jenis gaji — Kasar / Hari / Jam auto kira. Tap rekod dalam Senarai untuk slip gaji, swipe kiri untuk padam.</div>
 </div>
 </div>
@@ -4157,7 +4157,9 @@ try{ const _m = JSON.parse(localStorage.getItem('ik_ur_meta')||'{}'); urLocalAt 
 function urSaveLocal(){ try{ localStorage.setItem('ik_ur_sales', JSON.stringify(urSales)); localStorage.setItem('ik_ur_gaji', JSON.stringify(urGaji)); localStorage.setItem('ik_zainon_adj', JSON.stringify(zainonAdj||{})); localStorage.setItem('ik_ur_meta', JSON.stringify(urLocalAt)); }catch(e){} }
 function urEsc(s){ return String(s||'').replace(/</g,'&lt;'); }
 function urFmt(n){ return 'RM ' + Number(n||0).toFixed(2); }
-function urMonthVal(){ const el=document.getElementById('urMonth'); if(el && el.value) return el.value; const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
+function urMonthVal(){ const el=document.getElementById('urMonth'); const v=(el && el.value)?el.value:(function(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); })(); try{ const lb=document.getElementById('urMonthLabel'); if(lb) lb.textContent=urSaleFilterLabel(v); }catch(e){} return v; }
+function urMonthStep(d){ const i=document.getElementById('urMonth'); const m=(i&&i.value)||urMonthVal(); const n=new Date(); const cur=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); let y=Number(m.slice(0,4)), mo=Number(m.slice(5,7))+d; if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } let nm=y+'-'+String(mo).padStart(2,'0'); if(nm<'2026-01') nm='2026-01'; if(nm>cur) nm=cur; if(i){ i.value=nm; try{ i.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} } urMonthVal(); }
+function urMonthPick(){ const i=document.getElementById('urMonth'); if(!i) return; try{ if(i.showPicker) i.showPicker(); else i.click(); }catch(e){ try{ i.focus(); i.click(); }catch(e2){} } }
 function urInMonth(ds, m){ return String(ds||'').slice(0,7)===m; }
 function urSetStatus(t){ const el=document.getElementById('urStatus'); if(el) el.textContent=t||''; }
 async function urCloudSave(key, items, which){
@@ -5311,7 +5313,7 @@ try{
     document.getElementById('urSalesAmt').value=''; document.getElementById('urSalesNote').value='';
     urRenderSales(); urRender();
   });
-  const _ga=document.getElementById('urGajiAdd'); if(_ga) _ga.addEventListener('click', ()=>{
+  function urGajiAddClick(){ try{ if(!Array.isArray(urGaji)) urGaji=[];
     const _gmV=document.getElementById('urGajiMonth').value; const dt=_gmV?_gmV+'-01':'';
     const nm=urGajiNormName(document.getElementById('urGajiName').value||'');
     const tp=document.getElementById('urGajiType').value||'Gaji Tetap';
@@ -5331,8 +5333,7 @@ try{
     urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji').then(rr=>{ urSetStatus(rr.ok?'✅ Gaji disimpan + sync database.':'⚠️ Gaji simpan dalam phone ni je — database: '+rr.err); });
     urGajiCancelEdit();
     try{ urGajiTab('senarai'); }catch(e){}
-    urRenderGaji(); urRender();
-  });
+    urRenderGaji(); urRender(); }catch(e){ alert('Gaji tak dapat ditambah: '+(e&&e.message||e)); } }
 }catch(e){}
 
 
