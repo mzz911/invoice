@@ -255,7 +255,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+</head>
 <body>
 <div class="wrap">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
@@ -375,7 +375,7 @@ window.supaDoLogin = async function(){
 <div style="font-size:12px;color:#166534;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:8px;text-align:center">✅ Data simpan kat Supabase (cloud). Clear History pun tak hilang — login balik je.</div>
 
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:4px">☁️ SUPABASE / AKAUN</div>
-<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login — tekan Sync / buka app untuk login</div>
+<div id="supaStatusLabel" style="font-size:12px;color:#1E40AF;text-align:center;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px">☁️ Supabase: belum login</div>
 <button class="btn btn-green" id="supaLoginBtn2" style="padding:14px;text-align:left" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaShowLogin('Login untuk tarik data dari cloud.')}catch(e){alert('Login: '+e)}">🔑 Login Supabase — Tekan Sini Kalau Belum Login</button>
 <button class="btn btn-light" id="supaLogoutBtn" style="padding:14px;text-align:left">🚪 Logout Supabase</button>
 <button class="btn btn-light" id="supaCheckBezaBtn" style="padding:14px;text-align:left;background:#EFF6FF;border:1px solid #BFDBFE" onclick="try{document.getElementById('settingModal').classList.remove('open'); supaCheckBeza(true)}catch(e){alert('Check: '+e)}">🔍 Check Beza Sync — Tengok Invoice Mana Tak Sama (Phone vs Cloud)</button>
@@ -403,7 +403,7 @@ window.supaDoLogin = async function(){
 <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px">
 <div style="font-size:11px;color:#475569;margin-bottom:8px">Compress semua gambar + PDF lama yg dah tersimpan — gambar jadi max 1200px JPEG, PDF jadi versi compressed. Jimat storage + egress. Biar app buka sampai siap, boleh tekan Berhenti bila-bila.</div>
 <button class="btn btn-light" id="ikOldCompressBtn" style="padding:14px;text-align:left">🗜️ Compress Semua Gambar Lama</button>
-<button class="btn btn-light" id="ikOldCompressStopBtn" style="padding:14px;text-align:left;display:none">⏹️ Berhenti</button>
+<button class="btn btn-light" id="ikOldCompressStopBtn" style="padding:14px;text-align:left;display:none">⏹️ Berhenti</button><div style="background:#fff;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-top:10px"><div style="font-size:11px;color:#475569;margin-bottom:8px">Storage phone dah penuh (quota exceeded) — tambah / simpan boleh sangkut. Bersihkan cache yang boleh bina balik sendiri. Data invoice, gaji, sales TAK disentuh.</div><div id="ikCacheInfo" style="font-size:12px;color:#374151;margin-bottom:8px">…</div><button class="btn btn-light" id="ikCacheCleanBtn" onclick="ikCacheClean()" style="padding:14px;text-align:left">🧹 Bersihkan Cache</button><div id="ikCacheStatus" style="font-size:11px;color:#6B7280;margin-top:6px"></div></div>
 <div id="ikOldCompressStatus" style="font-size:11px;color:#475569;margin-top:6px"></div>
 </div>
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px"><div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">🔄 PUTAR SKRIN (SUNMI / LANDSCAPE)</div>
@@ -5322,7 +5322,7 @@ try{
     if(!nm){ alert('Isi nama pekerja dulu.'); return; }
     if(!(q>0)){ alert(/hari/i.test(tp)?'Isi bilangan hari.':/jam/i.test(tp)?'Isi bilangan jam.':'Isi Gaji Kasar (RM).'); return; }
     const r=urGajiCalcForm();
-    if(/jam/i.test(tp)){ if(!(r.rate>0)){ alert('Isi kadar RM / jam dulu.'); return; } localStorage.setItem('urGajiJamRate', String(r.rate)); }
+    if(/jam/i.test(tp)){ if(!(r.rate>0)){ alert('Isi kadar RM / jam dulu.'); return; } try{ localStorage.setItem('urGajiJamRate', String(r.rate)); }catch(e){} }
     const _rec={date:dt, name:nm, type:tp, qty:(/hari/i.test(tp)||/jam/i.test(tp))?q:1, rate:r.rate, gross:Math.round(r.gross*100)/100, amount:Math.round(r.net*100)/100, kwsp:r.c.kwsp, socso:r.c.socso, eis:r.c.eis, skbbk:r.c.skbbk||0, kwspEmp:r.c.kwspEmp, socsoEmp:r.c.socsoEmp, eisEmp:r.c.eisEmp};
     if(urGajiEditId){
       const _i=urGaji.findIndex(x=>String(x.id)===String(urGajiEditId));
@@ -5335,6 +5335,10 @@ try{
     try{ urGajiTab('senarai'); }catch(e){}
     urRenderGaji(); urRender(); }catch(e){ alert('Gaji tak dapat ditambah: '+(e&&e.message||e)); } }
 }catch(e){}
+
+function ikCacheInfo(){ try{ var total=0, rows=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); var v=localStorage.getItem(k)||''; total+=k.length+v.length; rows.push({k:k,n:(k.length+v.length)}); } rows.sort(function(a,b){return b.n-a.n;}); var el=document.getElementById('ikCacheInfo'); if(el) el.innerHTML='Storage local: ~'+(total/1048576).toFixed(2)+' MB • Paling besar: '+rows.slice(0,3).map(function(r){return r.k+' ('+(r.n/1048576).toFixed(2)+' MB)';}).join(', '); return {total:total,rows:rows}; }catch(e){ return null; } }
+function ikCacheClean(){ var st=document.getElementById('ikCacheStatus'); try{ var freed=0, keys=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k==='ik-signed-cache'||k==='ik_ur_loysales'||k.indexOf('ur_sale_cache_')===0) keys.push(k); } keys.forEach(function(k){ try{ freed+=(k.length+(localStorage.getItem(k)||'').length); localStorage.removeItem(k); }catch(e){} }); try{ if(typeof _signedCache!=='undefined') _signedCache={}; }catch(e){} ikCacheInfo(); if(st) st.textContent='Siap — dibebaskan ~'+(freed/1048576).toFixed(2)+' MB. Refresh app untuk kesan penuh.'; try{ showToast('Cache dibersihkan ~'+(freed/1048576).toFixed(2)+' MB'); }catch(e){} }catch(e){ if(st) st.textContent='Gagal: '+(e.message||e); } }
+try{ var _sb2=document.getElementById('settingBtn'); if(_sb2) _sb2.addEventListener('click', function(){ setTimeout(ikCacheInfo, 80); }); }catch(e){}
 
 
 // ===== HUTANG AMBIL PERIBADI (V46) =====
