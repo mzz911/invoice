@@ -72,17 +72,8 @@ body.ik-land-flip .wrap{position:fixed !important;left:50% !important;top:50% !i
 .btn{border:0;border-radius:14px;padding:11px 14px;font-weight:700;cursor:pointer}
 .btn-green{background:linear-gradient(135deg,#4C1D95,#6D28D9);color:#fff}.btn-dark{background:#111827;color:#fff}.btn-light{background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .btn-small{padding:8px 11px;font-size:12px;border-radius:999px}
-.tabs{display:flex;background:#fff;border:0;border-radius:999px;padding:4px;gap:4px;margin:6px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.tab{flex:1;border:0;background:transparent;padding:7px 4px;border-radius:999px;font-weight:700;cursor:pointer;color:#6B7280;font-size:12px}.tab.active{background:#5B21B6;color:#fff} .tab-action{flex:1.2;padding:14px;font-size:14px;border-radius:12px;font-weight:700;border:0;cursor:pointer;box-shadow:0 2px 8px rgba(91,33,182,.35)} .tab-action:not(.active){background:#EDE9FE;color:#5B21B6} .tab-action.active{background:#5B21B6;color:#fff}
-.modeRow{display:flex;gap:6px;margin:8px 0}
-.mode{flex:1;border:0;padding:22px 4px;border-radius:14px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
-.mode-inv{background:#EDE9FE;color:#6D28D9}
-.mode-inv.active{background:#7C3AED;color:#fff}
-.mode-stok{background:#DCFCE7;color:#15803D}
-.mode-stok.active{background:#22C55E;color:#fff}
-.mode-per{background:#FCE7F3;color:#BE185D}
-.mode-per.active{background:#EC4899;color:#fff}
-#addRow{display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30}
+.tabs{display:flex;background:#fff;border:0;border-radius:999px;padding:4px;gap:4px;margin:8px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tab{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:999px;font-weight:700;cursor:pointer;color:#6B7280;font-size:13px}.tab.active{background:#5B21B6;color:#fff}
 .group{background:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;margin:14px 0 8px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .card{background:#fff;border-radius:16px;padding:12px;display:flex;gap:10px;margin:8px 0;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 #pvBody.pv-onepage .card{padding:6px 10px;margin:3px 0;border-radius:10px}
@@ -258,16 +249,19 @@ window.supaDoLogin = async function(){
 </head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
+<header><div><h1>Invoice Kedai</h1><div class="sub">Kedai • Invoice • PV • Bayar</div></div></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
-<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-11</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
-<div id="homeTodayInv" onclick="try{gotoTab(\'all\')}catch(e){}" style="display:block;cursor:pointer;background:#F5F3FF;border:1px solid #C4B5FD;border-radius:14px;padding:8px 12px;margin:0 0 4px;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#5B21B6">📋 Invoice hari ni • <span id="homeTodayInvDate" style="white-space:nowrap">—</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayInvTotal" style="font-size:14px;color:#5B21B6">—</b> • <span id="homeTodayInvCount" style="font-size:10px;color:#6D28D9"></span></span></div><div style="font-size:10px;color:#6D28D9;margin-top:2px"><span id="homeTodayInvSub">—</span></div></div>
-<div id="homeTodayOut" onclick="try{gotoTab(\'paid\')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">—</span></b><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B;white-space:nowrap">—</b></div><div style="font-size:11px;color:#B91C1C;margin-top:2px"><span id="homeTodayOutSub">—</span></div><span id="homeTodayOutCount" style="display:none"></span></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
+<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:10px 12px;margin:0 0 6px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><span><b style="font-size:13px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate">2026-12-11</span></b><br><span id="homeTodayTime" style="font-size:11px;color:#047857">Tekan untuk tarik sale terkini</span></span><span style="text-align:right"><b id="homeTodaySalesVal" style="font-size:16px;color:#065F46">—</b><br><span id="homeTodayCount" style="font-size:11px;color:#047857"></span></span></div>
+<div id="homeTodayInv" onclick="try{gotoTab('all')}catch(e){}" style="display:flex;cursor:pointer;align-items:center;justify-content:space-between;gap:8px;background:#F5F3FF;border:1px solid #C4B5FD;border-radius:14px;padding:10px 12px;margin:0 0 6px;box-shadow:0 1px 4px rgba(0,0,0,.06)"><span><b style="font-size:13px;color:#5B21B6">📋 Invoice hari ni • <span id="homeTodayInvDate">—</span></b><br><span id="homeTodayInvSub" style="font-size:11px;color:#6D28D9">—</span></span><span style="text-align:right"><b id="homeTodayInvTotal" style="font-size:16px;color:#5B21B6">—</b><br><span id="homeTodayInvCount" style="font-size:11px;color:#6D28D9"></span></span></div>
+<div id="homeTodayInvPersonal" onclick="try{gotoTab('personal')}catch(e){}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF7ED;border:1px solid #FDBA74;border-radius:14px;padding:10px 12px;margin:0 0 6px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><span><b style="font-size:13px;color:#9A3412">🏠 Personal hari ni • <span id="homeTodayInvPersonalDate">—</span></b><br><span id="homeTodayInvPersonalSub" style="font-size:11px;color:#C2410C">—</span></span><span style="text-align:right"><b id="homeTodayInvPersonalTotal" style="font-size:16px;color:#9A3412">—</b><br><span id="homeTodayInvPersonalCount" style="font-size:11px;color:#C2410C"></span></span></div>
+<div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
-
-<div class="modeRow" id="modeRow"><button class="mode mode-inv active" data-mode="invoice">● INVOICE</button><button class="mode mode-stok" data-mode="stok">AMBIL STOK</button><button class="mode mode-per" data-mode="personal">PERSONAL</button></div> <div class="tabs" id="invTabs" style="display: flex;"><button class="tab active" data-tab="all">Semua</button><button class="tab" data-tab="paid">Dah Bayar</button><button class="tab" data-tab="unpaid">Belum Bayar</button><button class="tab" data-tab="hold">🚨 Urgent</button></div> <div id="addRow"><button class="btn btn-green" id="addBtnTop" style="flex:1;padding:11px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah</button><button class="btn" id="stokBtnTop" style="flex:1;padding:11px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35);display:none">＋ Tambah</button></div> 
+<div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📊 Report</button><button class="btn btn-light" id="settingBtn" style="flex:1" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️ Setting</button></div>
+<div class="row"><button class="btn btn-light" id="urBtn" style="flex:1">📊 Untung Rugi</button><button class="btn btn-light" id="gajiBtn" style="flex:1">👷 Gaji Pekerja</button></div>
+<div class="tabs"><button class="tab active" data-tab="all">Semua</button><button class="tab" data-tab="paid">Dah Bayar</button><button class="tab" data-tab="unpaid">Belum Bayar</button><button class="tab" data-tab="hold">🚨 Urgent</button><button class="tab" data-tab="stok">🧊 Ambil Stok</button><button class="tab" data-tab="personal">👤 Personal</button></div>
+<div style="display:flex;gap:8px;margin:8px 0;position:sticky;top:0;z-index:30"><button class="btn btn-green" id="addBtnTop" style="flex:2;padding:14px;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)">＋ Tambah Invoice</button><button class="btn" id="sbBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#D97706;color:#fff;box-shadow:0 2px 8px rgba(217,119,6,.35)">🧾 Self Billed</button><button class="btn" id="stokBtnTop" style="flex:1.2;padding:14px;font-size:14px;background:#0E7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35)">🧊 Ambil Stok</button></div>
 
 <div id="list"><p style="text-align:center;color:#666">Tiada invoice</p></div>
 </div>
@@ -296,14 +290,7 @@ window.supaDoLogin = async function(){
 <button class="btn btn-green" id="stokSaveBtn" style="width:100%;padding:14px;font-size:16px;font-weight:800;background:#0E7490;position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 12px rgba(0,0,0,.15)">Simpan Sebagai Stok Pakai Kedai</button>
 </div></div>
 
-
-  <!-- PILIH JENIS TAMBAH - V229 -->
-  <div class="modal" id="addTypeModal"><div class="sheet" style="background:#F1F2F6">
-    <div class="closeRow"><button id="addTypeBack">← Kembali</button><b>Tambah Apa?</b><button id="addTypeClose">✕ Tutup</button></div>
-    <button class="btn" id="addTypeInvoice" style="width:100%;padding:16px;text-align:left;background:#fff;border:2px solid #4C1D95;margin-bottom:10px;box-shadow:0 2px 8px rgba(76,29,149,.15)"><div style="font-size:16px;font-weight:800;color:#4C1D95">🧾 Invoice Biasa <span style="font-size:11px;background:#4C1D95;color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle">✓ Default</span></div><div style="font-size:12px;color:#6B7280;margin-top:3px">Invoice supplier biasa — ada gambar, PV, bayar cash / bank</div></button>
-    <button class="btn" id="addTypeSB" style="width:100%;padding:16px;text-align:left;background:#fff;border:2px solid #FDE68A;margin-bottom:6px;box-shadow:0 2px 8px rgba(217,119,6,.12)"><div style="font-size:16px;font-weight:800;color:#92400E">🧾 Self Billed</div><div style="font-size:12px;color:#6B7280;margin-top:3px">Belian kampung tanpa invoice — isi senarai barang, jadi nota</div></button>
-  </div></div>
-  <!-- ADD / EDIT -->
+<!-- ADD / EDIT -->
 <div class="modal add-v2" id="addModal"><div class="sheet" style="background:#F1F2F6">
 <div class="closeRow"><button id="addBack">← Kembali</button><b id="addTitle">Tambah Invoice</b><button id="addClose">✕ Tutup</button></div>
 <input id="fImg" type="file" accept="image/*,application/pdf,.pdf,.heic,.heif,.webp" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input id="fImgCamera" type="file" accept="image/*" capture="environment" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input id="fImgFiles" type="file" accept="image/*,application/pdf,.pdf,.heic,.heif,.webp" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -403,7 +390,7 @@ window.supaDoLogin = async function(){
 <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px">
 <div style="font-size:11px;color:#475569;margin-bottom:8px">Compress semua gambar + PDF lama yg dah tersimpan — gambar jadi max 1200px JPEG, PDF jadi versi compressed. Jimat storage + egress. Biar app buka sampai siap, boleh tekan Berhenti bila-bila.</div>
 <button class="btn btn-light" id="ikOldCompressBtn" style="padding:14px;text-align:left">🗜️ Compress Semua Gambar Lama</button>
-<button class="btn btn-light" id="ikOldCompressStopBtn" style="padding:14px;text-align:left;display:none">⏹️ Berhenti</button><div style="background:#fff;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-top:10px"><div style="font-size:11px;color:#475569;margin-bottom:8px">Storage phone dah penuh (quota exceeded) — tambah / simpan boleh sangkut. Bersihkan cache yang boleh bina balik sendiri. Data invoice, gaji, sales TAK disentuh.</div><div id="ikCacheInfo" style="font-size:12px;color:#374151;margin-bottom:8px">…</div><button class="btn btn-light" id="ikCacheCleanBtn" onclick="ikCacheClean()" style="padding:14px;text-align:left">🧹 Bersihkan Cache</button><div id="ikCacheStatus" style="font-size:11px;color:#6B7280;margin-top:6px"></div></div>
+<button class="btn btn-light" id="ikOldCompressStopBtn" style="padding:14px;text-align:left;display:none">⏹️ Berhenti</button>
 <div id="ikOldCompressStatus" style="font-size:11px;color:#475569;margin-top:6px"></div>
 </div>
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px"><div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">🔄 PUTAR SKRIN (SUNMI / LANDSCAPE)</div>
@@ -491,7 +478,7 @@ window.supaDoLogin = async function(){
 <div id="urStatus" style="font-size:11px;color:#6B7280;text-align:center;margin-bottom:8px"></div>
 
 <div id="urPanel-ur">
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:8px;display:flex;align-items:center;gap:6px;margin-bottom:10px"><span style="font-size:13px;font-weight:800;flex-shrink:0">Bulan:</span><button onclick="urMonthStep(-1)" style="border:1px solid #E5E7EB;background:#F3F4F6;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0">◀</button><div onclick="urMonthPick()" style="flex:1;text-align:center;min-width:0"><div id="urMonthLabel" style="font-size:15px;font-weight:800">—</div></div><button onclick="urMonthStep(1)" style="border:1px solid #E5E7EB;background:#F3F4F6;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0">▶</button></div><input type="month" id="urMonth" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;border:0;right:0;bottom:0">
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:800">Bulan:</span><input type="month" id="urMonth" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
 <div id="urSummary"></div>
 <div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Sales − Invoice supplier dah bayar − Gaji</b>. Invoice Ambil Stok (SK-) <b>tak ditolak</b> sebab barang dia dah kira dalam invoice supplier — kalau tolak, kos kira dua kali. Rekod Personal pun tak masuk.</div>
 </div>
@@ -511,44 +498,53 @@ window.supaDoLogin = async function(){
 <div style="font-size:11px;color:#6B7280;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px">Cara kira: <b>Untung Rugi ikut duit</b> — Jualan − Belian/Belanja dah bayar − Gaji. <b>Tak kira stok</b> (barang beli kira habis bulan tu walaupun belum jual). Hutang Supplier = semua invoice belum bayar (semua bulan).</div>
 </div>
 <div id="urPanel-sales" style="display:none">
+<div id="urTodayLive" style="background:#ECFDF5;border:1px solid #6EE7B7;border-radius:12px;padding:12px;margin-bottom:10px"></div>
 <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800">🔍 Filter Sale</div>
-<div style="display:flex;align-items:center;gap:6px;margin-top:8px"><button onclick="urSaleMonthStep(-1)" style="border:1px solid #BFDBFE;background:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0;color:#1E40AF">◀</button><div onclick="urSaleMonthPick()" style="flex:1;text-align:center;min-width:0;background:#fff;border:1px solid #BFDBFE;border-radius:10px;padding:8px 4px"><div id="urSaleMonthLabel" style="font-size:15px;font-weight:800;color:#1E40AF;white-space:nowrap">—</div></div><button onclick="urSaleMonthStep(1)" style="border:1px solid #BFDBFE;background:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0;color:#1E40AF">▶</button><button id="urSaleMonthAllBtn" onclick="urSaleMonthAll()" style="border:1px solid #BFDBFE;background:#fff;height:36px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;color:#1E40AF;flex-shrink:0">Semua</button></div><input type="month" id="urSaleMonthFilter" onchange="urSaleFilterLoad()" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;border:0;right:0;bottom:0">
+<select id="urSaleMonthFilter" onchange="urSaleFilterLoad()" style="width:100%;padding:10px;border:1px solid #BFDBFE;border-radius:10px;margin-top:8px"></select>
 <div id="urSaleFilterTotal" style="font-size:12px;color:#1E40AF;margin-top:6px"></div>
 </div>
-<div id="urSalesChart"></div>
 <div id="urLoyList"></div>
-
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="font-size:13px;font-weight:800;margin-bottom:8px">+ Rekod Sales Harian (dari Loyverse)</div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><input type="date" id="urSalesDate" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"><input type="number" id="urSalesAmt" inputmode="decimal" step="0.01" min="0" placeholder="Jumlah RM" style="padding:8px;border:1px solid #E5E7EB;border-radius:10px;flex:1"></div>
+<input id="urSalesNote" placeholder="Nota (cth: Loyverse)" style="width:100%;padding:8px;border:1px solid #E5E7EB;border-radius:10px;margin-bottom:8px">
+<button class="btn btn-green" id="urSalesAdd" style="width:100%;padding:10px">+ Tambah Sales</button>
+</div>
 <div id="urSalesList"></div>
 </div>
 
 <div id="urPanel-gaji" style="display:none">
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:8px;display:flex;align-items:center;gap:6px;margin-bottom:10px;position:relative"><button onclick="urGajiMonthStep(-1)" style="border:0;background:#F3F4F6;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0">◀</button><div onclick="urGajiMonthPick()" style="flex:1;text-align:center;min-width:0"><div id="urGajiMonthLabel" style="font-size:18px;font-weight:800">—</div><div id="urGajiMonthCount" style="font-size:11px;color:#6B7280"></div></div><button onclick="urGajiMonthStep(1)" style="border:0;background:#F3F4F6;width:36px;height:36px;border-radius:50%;font-size:16px;flex-shrink:0">▶</button><input type="month" id="urGajiMonth" onchange="urGajiMonthChange()" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;border:0;right:0;bottom:0"></div>
-<div style="display:flex;background:#fff;border-radius:999px;padding:4px;margin-bottom:10px"><button class="btn btn-light" id="urGajiTabBtn-senarai" onclick="urGajiTab('senarai')" style="flex:1;padding:11px;font-weight:800;border:0;border-radius:999px;background:#111827;color:#fff">📋 Senarai</button><button class="btn btn-light" id="urGajiTabBtn-sambilan" onclick="urGajiTab('sambilan')" style="flex:1;padding:11px;font-weight:800;border:0;border-radius:999px;background:transparent;color:#6B7280">＋ Gaji</button></div>
+<div style="background:linear-gradient(135deg,#4C1D95,#7C3AED);border-radius:14px;padding:14px;margin-bottom:10px;color:#fff">
+<div style="font-size:11px;opacity:.85;letter-spacing:1px">BULAN GAJI</div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><div id="urGajiMonthLabel" style="font-size:20px;font-weight:800;flex:1">—</div><input type="month" id="urGajiMonth" onchange="urGajiMonthChange()" style="padding:9px 10px;border:0;border-radius:10px;font-size:14px;font-weight:700;background:#fff;color:#1F2937"></div>
+<div style="font-size:11px;opacity:.85;margin-top:4px">Pilih bulan — senarai, tetap &amp; +gaji semua ikut bulan ni.</div>
+</div>
+<div style="display:flex;gap:6px;margin-bottom:10px">
+<button class="btn btn-light" id="urGajiTabBtn-senarai" onclick="urGajiTab('senarai')" style="flex:1;padding:11px;font-weight:800">📋 Senarai</button>
+<button class="btn btn-light" id="urGajiTabBtn-tetap" onclick="urGajiTab('tetap')" style="flex:1;padding:11px;font-weight:800">👷 Tetap · 9</button>
+<button class="btn btn-light" id="urGajiTabBtn-sambilan" onclick="urGajiTab('sambilan')" style="flex:1;padding:11px;font-weight:800">＋ Gaji</button>
+</div>
 <div id="urGajiTab-senarai">
-<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select id="urGajiFilter" style="padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:10px;flex:1;font-size:14px;font-weight:700;min-width:0"><option value="">Semua pekerja</option></select><div id="urGajiFilterCount" style="font-size:12px;color:#6B7280;white-space:nowrap"></div></div>
+<div style="font-size:12px;font-weight:800;margin:2px 0 6px">Tengok siapa:</div><div style="display:flex;gap:6px;margin-bottom:8px"><select id="urGajiFilter" style="padding:10px 12px;border:1.5px solid #E5E7EB;border-radius:10px;flex:1;font-size:14px;font-weight:700"><option value="">Semua pekerja</option></select></div>
 <div id="urGajiTotal" style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px"></div>
 <div id="urGajiList"></div>
 </div>
-
+<div id="urGajiTab-tetap" style="display:none">
+<div style="font-size:13px;font-weight:800;margin-bottom:4px">Gaji Pekerja Tetap · <span id="urGajiTetapMonthLabel">—</span></div>
+<div style="font-size:11px;color:#6B7280;margin-bottom:8px">Nilai ikut rekod terakhir setiap pekerja — boleh ubah hari / kasar dulu sebelum Tambah Semua. Yang dah ada bulan ni akan dilangkau.</div>
+<div id="urGajiTetapList"></div>
+<button class="btn btn-green" id="urGajiTetapAddAllBtn" onclick="urGajiTetapAddAll()" style="width:100%;padding:12px;font-weight:800;margin-top:4px">✓ Tambah Semua Pekerja Tetap</button>
+</div>
 <div id="urGajiTab-sambilan" style="display:none">
-<div style="display:flex;background:#F3F4F6;border-radius:999px;padding:4px;margin-bottom:10px"><button id="urGajiSambilanOpt-satu" onclick="urGajiSambilanOpt('satu')" style="flex:1;border:0;border-radius:999px;padding:9px;font-weight:800;background:#111827;color:#fff">＋ Tambah Satu</button><button id="urGajiSambilanOpt-auto" onclick="urGajiSambilanOpt('auto')" style="flex:1;border:0;border-radius:999px;padding:9px;font-weight:800;background:transparent;color:#6B7280">⚡ Auto · 9</button></div><div id="urGajiSambilan-satu"><div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">
 <div style="font-size:13px;font-weight:800;margin-bottom:4px">+ Gaji</div>
 <div style="font-size:11px;color:#6B7280;margin-bottom:8px">Taip nama — nama yang pernah ada akan keluar, pilih je. Nama baru akan terus masuk list pekerja lepas Tambah.</div>
 <div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Nama pekerja</div>
 <input type="text" id="urGajiName" placeholder="Taip nama pekerja..." autocomplete="off" oninput="urGajiNameInput()" onblur="setTimeout(urGajiNameHideSug,150)" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%;margin-bottom:6px">
 <div id="urGajiNameSug" style="display:none;margin-bottom:6px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden"></div>
-<div style="display:flex;gap:6px;margin-bottom:6px"><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Jenis gaji</div><select id="urGajiType" onchange="urGajiOnType()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Hari / Jam / Kasar</div><input type="number" id="urGajiQty" inputmode="decimal" step="0.01" min="0" placeholder="Gaji Kasar (RM)" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div></div><div id="urGajiJamRow" style="display:none;margin-bottom:6px"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Kadar RM / jam</div><input type="number" id="urGajiJamRate" inputmode="decimal" step="0.01" min="0" placeholder="Kadar RM / jam" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div><div id="urGajiPreview" style="margin-bottom:6px"></div><div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn btn-green" id="urGajiAdd" onclick="urGajiAddClick()" style="flex:1;padding:11px">+ Tambah Gaji</button><button class="btn btn-light" id="urGajiCancel" onclick="urGajiCancelEdit()" style="display:none;padding:11px">Batal</button></div>
+<div style="display:flex;gap:6px;margin-bottom:6px"><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Jenis gaji</div><select id="urGajiType" onchange="urGajiOnType()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"><option value="Gaji Tetap">Gaji Tetap</option><option value="Ikut Hari">Ikut Hari</option><option value="Ikut Jam">Ikut Jam</option></select></div><div style="flex:1"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Hari / Jam / Kasar</div><input type="number" id="urGajiQty" inputmode="decimal" step="0.01" min="0" placeholder="Gaji Kasar (RM)" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div></div><div id="urGajiJamRow" style="display:none;margin-bottom:6px"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">Kadar RM / jam</div><input type="number" id="urGajiJamRate" inputmode="decimal" step="0.01" min="0" placeholder="Kadar RM / jam" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"></div><div id="urGajiKwspBaseRow" style="display:none;margin-bottom:6px"><div style="font-size:11px;font-weight:700;color:#374151;margin-bottom:4px">KWSP majikan atas gaji (RM) — kosong = tiada</div><input type="number" id="urGajiKwspBase" inputmode="decimal" step="0.01" min="0" placeholder="cth 1700" oninput="urGajiPreview()" style="padding:10px;border:1px solid #E5E7EB;border-radius:10px;width:100%"><label style="display:flex;gap:8px;align-items:center;font-size:12px;color:#374151;margin-top:8px"><input type="checkbox" id="urGajiTanggungPenuh" onchange="urGajiPreview()" style="width:16px;height:16px"> Majikan tanggung semua caruman — pekerja + majikan (KWSP + SOCSO + EIS)</label></div><div id="urGajiPreview" style="margin-bottom:6px"></div><div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn btn-green" id="urGajiAdd" style="flex:1;padding:11px">+ Tambah Gaji</button><button class="btn btn-light" id="urGajiCancel" onclick="urGajiCancelEdit()" style="display:none;padding:11px">Batal</button></div>
 <div style="font-size:11px;color:#6B7280;margin-top:6px">Isi ikut jenis gaji — Kasar / Hari / Jam auto kira. Tap rekod dalam Senarai untuk slip gaji, swipe kiri untuk padam.</div>
-</div>
-</div>
-<div id="urGajiSambilan-auto" style="display:none">
-
-<div style="font-size:13px;font-weight:800;margin-bottom:4px">Gaji Pekerja Auto · <span id="urGajiTetapMonthLabel">—</span></div>
-<div style="font-size:11px;color:#6B7280;margin-bottom:8px">Nilai ikut rekod terakhir setiap pekerja — boleh ubah hari / kasar dulu sebelum Tambah Semua. Yang dah ada bulan ni akan dilangkau.</div>
-<div id="urGajiTetapList"></div>
-<button class="btn btn-green" id="urGajiTetapAddAllBtn" onclick="urGajiTetapAddAll()" style="width:100%;padding:12px;font-weight:800;margin-top:4px">✓ Tambah Semua Pekerja Auto</button>
-
 </div>
 </div>
 </div>
@@ -879,8 +875,7 @@ function _fltMonthLabel(m){ try{ if(!m) return ''; const _mo=['Jan','Feb','Mac',
   // SK = NOTA Ambil Stok sahaja, bukan invoice. Jangan campur dalam Semua / Dah Bayar / Belum Bayar — kalau campur, total + report kira dia macam belanja betul (double-count).
   return list.filter(x=>!x.isStokKedai && x.cat!=='personal'); }
 let _pinSavedId=''; let _pinSavedPv=''; let _pinJustSet=false; let _pinSavedIds=new Set(); function _pinMark(ids){ try{ (ids||[]).forEach(id=>{ if(id) _pinSavedIds.add(String(id)); }); }catch(e){} } function _pinHas(id){ try{ return _pinSavedIds.has(String(id)); }catch(e){ return false; } } function _pinHasAny(items){ try{ return (items||[]).some(x=>_pinSavedIds.has(String(x.id))); }catch(e){ return false; } }
-function gotoTab(name){ tab=name; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===name)); selected.clear(); try{ syncMode(name); }catch(e){} render(); }
-function syncMode(name){ try{ const inv=['all','paid','unpaid','hold','batal'].includes(name); if(inv) window._lastInvTab=name; if(name==='stok') window._stokNamaFilter='semua'; const mode=inv?'invoice':name; document.querySelectorAll('.mode').forEach(m=>m.classList.toggle('active', m.dataset.mode===mode)); const it=document.getElementById('invTabs'); if(it) it.style.display=inv?'flex':'none'; const add=document.getElementById('addBtnTop'); if(add) add.style.display=(name==='stok')?'none':''; const stk=document.getElementById('stokBtnTop'); if(stk) stk.style.display=(name==='stok')?'':'none'; }catch(e){} }
+function gotoTab(name){ tab=name; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===name)); selected.clear(); render(); }
 
 // PILL CARA BAYAR - dulu semua cara bayar pakai pill kuning sama (pill cash) / tulisan kelabu kecik, Cash dgn Bank nampak sama. Sekarang: Cash = kuning + 💵, Bank = biru + 🏦, QR = ungu + 📱, Split = oren + 🔀. Kad kekal putih, cuma pill je beza warna.
 function payPillHTML(m){ if(m==='Cash') return '<span class="pill pay-cash">💵 Cash</span>'; if(m==='Bank Transfer') return '<span class="pill pay-bank">🏦 Bank Transfer</span>'; if(m==='QR / E-Wallet') return '<span class="pill pay-qr">📱 QR / E-Wallet</span>'; if(m==='Split Payment') return '<span class="pill pay-split">🔀 Split</span>'; if(m) return '<span class="pill cash">'+m+'</span>'; return ''; }
@@ -2147,9 +2142,7 @@ function updateClearSearch(){ const inp=document.getElementById('q'); const btn=
 const _qEl=document.getElementById('q'); const _liveSearch=e=>{ query=e.target.value; render(); const _sug=document.getElementById('searchSuggest'); if(_sug) _sug.style.display='none'; updateClearSearch(); }; _qEl.oninput=_liveSearch; _qEl.addEventListener('keyup', _liveSearch); _qEl.addEventListener('compositionend', _liveSearch);
 document.getElementById('clearSearch').onclick=(e)=>{ e.preventDefault(); e.stopPropagation(); const inp=document.getElementById('q'); inp.value=''; query=''; const box=document.getElementById('searchSuggest'); if(box) box.style.display='none'; updateClearSearch(); render(); inp.blur(); };
 document.addEventListener('click',e=>{ const box=document.getElementById('searchSuggest'); if(box && !e.target.closest('#searchSuggest') && e.target.id!=='q') box.style.display='none'; });
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ const _ss=document.getElementById('searchSuggest'); if(_ss) _ss.style.display='none'; tab=t.dataset.tab; if(tab==='stok') window._stokNamaFilter='semua'; document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); selected.clear(); try{ syncMode(tab); }catch(e){} render(); });
-document.querySelectorAll('.mode').forEach(m=>m.onclick=()=>{ const md=m.dataset.mode; if(md==='invoice') gotoTab(window._lastInvTab||'all'); else gotoTab(md); });
-document.addEventListener('DOMContentLoaded', ()=>{ try{ syncMode(typeof tab!=='undefined'?tab:'all'); }catch(e){} });
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ const _ss=document.getElementById('searchSuggest'); if(_ss) _ss.style.display='none'; tab=t.dataset.tab; if(tab==='stok') window._stokNamaFilter='semua'; document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); selected.clear(); render(); });
 document.getElementById('filterBtn').onclick=()=>{ // V90 - Butang Filter jadi ON/OFF: filter tengah ON (nampak Filter (1)) -> tekan = clear terus, tak buka panel. Filter OFF -> tekan = buka panel macam biasa.
   try{ const _active=[filters.cat,filters.status,filters.pay,filters.month,filters.from||filters.to,filters.dateBy].filter(Boolean).length; if(_active){ autoResetFilters(); try{ showToast('Filter dibuang - tunjuk semua'); }catch(e){} return; } }catch(e){}
   try{ document.getElementById('fltMonth').value=filters.month||''; document.getElementById('fltFrom').value=filters.from||''; document.getElementById('fltTo').value=filters.to||''; document.getElementById('fltDateBy').value=filters.dateBy||''; }catch(e){} document.getElementById('filterModal').classList.add('open'); };
@@ -2500,7 +2493,7 @@ document.getElementById('fName').oninput=showSupSuggest;
 // SELF BILLED - BUTANG ASING + TARIKH ASING
 try{
   const _sbTop=document.getElementById('sbBtnTop');
-  window.ikOpenAddSB=()=>{
+  if(_sbTop) _sbTop.onclick=()=>{
     editId=null; sbItems=[]; try{ _sbNotaDone=false; _sbNotaSig=''; sbRefreshDoneBtn(); }catch(e){} pendingImg=''; pendingPdf=''; _pendingPdfIsOriginal=false; pendingPages=[]; _pendingPageAction=null; setThumb(''); updatePagesUI(); rebuildCatList();
     document.getElementById('addTitle').textContent='Tambah Self Billed';
     document.getElementById('fName').value=''; document.getElementById('fInv').value=nextSB(); document.getElementById('fPrice').value=''; document.getElementById('fNote').value='';
@@ -2511,7 +2504,6 @@ try{
     const _sbT=document.getElementById('fSelfBilled'); if(_sbT) _sbT.checked=true; sbSetToggle(true, true); document.getElementById('fInv').value=nextSB(); sbRenderItems();
     document.getElementById('addModal').classList.add('open'); setTimeout(()=>{ try{ document.getElementById('fName').focus(); }catch(e){} },150);
   };
-  if(_sbTop) _sbTop.onclick=window.ikOpenAddSB;
   const _fSBDate=document.getElementById('fSBDate'); if(_fSBDate) _fSBDate.onchange=()=>{ try{ const _fd=document.getElementById('fDate'); if(_fd && _fSBDate.value) _fd.value=_fSBDate.value; }catch(e){} };
 }catch(e){}
 // SELF BILLED wiring
@@ -4157,9 +4149,7 @@ try{ const _m = JSON.parse(localStorage.getItem('ik_ur_meta')||'{}'); urLocalAt 
 function urSaveLocal(){ try{ localStorage.setItem('ik_ur_sales', JSON.stringify(urSales)); localStorage.setItem('ik_ur_gaji', JSON.stringify(urGaji)); localStorage.setItem('ik_zainon_adj', JSON.stringify(zainonAdj||{})); localStorage.setItem('ik_ur_meta', JSON.stringify(urLocalAt)); }catch(e){} }
 function urEsc(s){ return String(s||'').replace(/</g,'&lt;'); }
 function urFmt(n){ return 'RM ' + Number(n||0).toFixed(2); }
-function urMonthVal(){ const el=document.getElementById('urMonth'); const v=(el && el.value)?el.value:(function(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); })(); try{ const lb=document.getElementById('urMonthLabel'); if(lb) lb.textContent=urSaleFilterLabel(v); }catch(e){} return v; }
-function urMonthStep(d){ const i=document.getElementById('urMonth'); const m=(i&&i.value)||urMonthVal(); const n=new Date(); const cur=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); let y=Number(m.slice(0,4)), mo=Number(m.slice(5,7))+d; if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } let nm=y+'-'+String(mo).padStart(2,'0'); if(nm<'2026-01') nm='2026-01'; if(nm>cur) nm=cur; if(i){ i.value=nm; try{ i.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} } urMonthVal(); }
-function urMonthPick(){ const i=document.getElementById('urMonth'); if(!i) return; try{ if(i.showPicker) i.showPicker(); else i.click(); }catch(e){ try{ i.focus(); i.click(); }catch(e2){} } }
+function urMonthVal(){ const el=document.getElementById('urMonth'); if(el && el.value) return el.value; const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
 function urInMonth(ds, m){ return String(ds||'').slice(0,7)===m; }
 function urSetStatus(t){ const el=document.getElementById('urStatus'); if(el) el.textContent=t||''; }
 async function urCloudSave(key, items, which){
@@ -4206,7 +4196,7 @@ function penyataCalc(m){
   const zainonAdjM = zainonAdjFor(m);
   const sales = salesKas - zainonAdjM;
   const gajiList = urGaji.filter(x=>urInMonth(x.date,m));
-  const gaji = gajiList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const gaji = gajiList.reduce((s,x)=>{ var b=urGajiBreak(x,m); return s+Number(x.amount||0)+(b?Number(b.c.kwspEmp||0)+Number(b.c.socsoEmp||0)+Number(b.c.eisEmp||0)+(b.tanggung?Number(b.c.kwsp||0)+Number(b.c.socso||0)+Number(b.c.eis||0):0):0); },0);
   const invs = (typeof invoices!=='undefined'?invoices:[]);
   const keluar = invs.filter(x=>x.paid && urInMonth(x.date,m) && !x.isStokKedai && x.cat!=='personal');
   const keluarTotal = keluar.reduce((s,x)=>s+signedPrice(x),0);
@@ -4285,11 +4275,23 @@ function urSaleFilterLabel(m){
   const y=Number(String(m).slice(0,4)), mo=Number(String(m).slice(5,7));
   return (mo>=1 && mo<=12 ? _mn[mo-1] : '')+' '+y;
 }
-function urSaleFilterInit(){ if(_urSaleFilterInitDone) return; const sel=document.getElementById('urSaleMonthFilter'); if(!sel) return; const n=new Date(); const cur=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); if(!urSaleFilter || urSaleFilter==='ALL') urSaleFilter=cur; sel.value=(urSaleFilter==='ALL'?'':urSaleFilter); urSaleMonthLabel(); _urSaleFilterInitDone=true; }
-function urSaleMonthLabel(){ const lb=document.getElementById('urSaleMonthLabel'); if(lb) lb.textContent=urSaleFilterLabel(urSaleFilter); const btn=document.getElementById('urSaleMonthAllBtn'); if(btn){ const on=urSaleFilter==='ALL'; btn.style.background=on?'#1E40AF':'#fff'; btn.style.color=on?'#fff':'#1E40AF'; } }
-function urSaleMonthStep(d){ const n=new Date(); const cur=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); const base=(urSaleFilter && urSaleFilter!=='ALL')?urSaleFilter:cur; let y=Number(base.slice(0,4)), mo=Number(base.slice(5,7))+d; if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } let nm=y+'-'+String(mo).padStart(2,'0'); if(nm<'2026-01') nm='2026-01'; if(nm>cur) nm=cur; const sel=document.getElementById('urSaleMonthFilter'); if(sel) sel.value=nm; urSaleFilter=nm; urSaleMonthLabel(); urSaleFilterLoad(); }
-function urSaleMonthPick(){ const i=document.getElementById('urSaleMonthFilter'); if(!i) return; try{ if(i.showPicker) i.showPicker(); else i.click(); }catch(e){ try{ i.focus(); i.click(); }catch(e2){} } }
-function urSaleMonthAll(){ const sel=document.getElementById('urSaleMonthFilter'); if(sel) sel.value=''; urSaleFilter='ALL'; urSaleMonthLabel(); urSaleFilterLoad(); }
+function urSaleFilterInit(){
+  if(_urSaleFilterInitDone) return;
+  const sel=document.getElementById('urSaleMonthFilter'); if(!sel) return;
+  const _mn=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  const n=new Date(); const curY=n.getFullYear(), curM=n.getMonth()+1;
+  let opts='<option value="ALL">Semua (Jan 2026 – hari ni)</option>';
+  for(let y=2026;y<=curY;y++){
+    const mEnd=(y===curY?curM:12);
+    for(let m=1;m<=mEnd;m++){
+      const v=y+'-'+String(m).padStart(2,'0');
+      opts+='<option value="'+v+'">'+_mn[m-1]+' '+y+'</option>';
+    }
+  }
+  sel.innerHTML=opts;
+  sel.value='ALL'; urSaleFilter='ALL';
+  _urSaleFilterInitDone=true;
+}
 // CACHE Sales Harian ikut bulan: bulan lepas data kekal, jangan tarik ulang dari database.
 // Papar cache terus (skrin laju), bulan semasa refresh senyap kat belakang.
 var _urSaleCache={}; var _urSaleLoading={};
@@ -4311,7 +4313,7 @@ async function _urSaleFetchPages(from, to){
 async function urSaleFilterLoad(_force){
   urSaleFilterInit();
   const sel=document.getElementById('urSaleMonthFilter');
-  urSaleFilter = sel ? (sel.value||'ALL') : 'ALL'; urSaleMonthLabel();
+  urSaleFilter = sel ? sel.value : 'ALL';
   const _k=urSaleFilter||'ALL';
   const _cached=_urSaleCacheGet(_k);
   const _isCur=_urSaleIsCur(_k);
@@ -4348,35 +4350,10 @@ function urSaleFilterTotalUpdate(){
   const el=document.getElementById('urSaleFilterTotal'); if(!el) return;
   const _lbl = urSaleFilter==='ALL' ? 'Semua (Jan 2026 – hari ni)' : urSaleFilterLabel(urSaleFilter);
   const loyTot=(urSaleFilterSales||[]).reduce((s,x)=>s+Number(x.amount||0),0);
-      el.innerHTML='📊 '+_lbl+': <b>'+(urSaleFilterSales||[]).length+' hari Loyverse RM '+loyTot.toFixed(2)+'</b>';
-  try{ urSalesChartRender(); }catch(e){}
+  const manList=(typeof urSales!=='undefined'?urSales:[]).filter(x=> urSaleFilter==='ALL' ? true : urInMonth(x.date, urSaleFilter));
+  const manTot=manList.reduce((s,x)=>s+Number(x.amount||0),0);
+  el.innerHTML='📊 '+_lbl+': <b>'+(urSaleFilterSales||[]).length+' hari Loyverse RM '+loyTot.toFixed(2)+'</b> | '+manList.length+' manual RM '+manTot.toFixed(2);
 }
-
-function urSalesChartRender(){
-  const el=document.getElementById('urSalesChart'); if(!el) return;
-  const raw=(urSaleFilterSales||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-  if(!raw.length){ el.innerHTML=''; return; }
-  const _mnS=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
-  let bars=[], title='';
-  if(urSaleFilter==='ALL'){
-    const byM={}; raw.forEach(x=>{ const k=String(x.date||'').slice(0,7); if(!byM[k]) byM[k]={amt:0,days:0,resit:0}; byM[k].amt+=Number(x.amount||0); byM[k].days++; byM[k].resit+=Number(x.count||0); });
-    Object.keys(byM).sort().forEach(k=>{ const y=Number(k.slice(0,4)), m=Number(k.slice(5,7)); bars.push({lbl:_mnS[m-1]+' '+String(y).slice(2), amt:byM[k].amt, info:_mnS[m-1]+' '+y+' — '+urFmt(byM[k].amt)+' • '+byM[k].days+' hari • '+byM[k].resit+' resit'}); });
-    title='Graf Sales — Ikut Bulan';
-  } else {
-    const y=Number(String(urSaleFilter).slice(0,4)), m=Number(String(urSaleFilter).slice(5,7));
-    const byD={}; raw.forEach(x=>{ const d=Number(String(x.date||'').slice(8,10)); byD[d]={amt:Number(x.amount||0), resit:Number(x.count||0)}; });
-    const lastD=Math.max.apply(null, Object.keys(byD).map(Number));
-    for(let d=1; d<=lastD; d++){ const v=byD[d]||{amt:0,resit:0}; bars.push({lbl:String(d), amt:v.amt, info:d+' '+_mnS[m-1]+' '+y+' — '+urFmt(v.amt)+' • '+v.resit+' resit'}); }
-    title='Graf Sales Sebulan — '+urSaleFilterLabel(urSaleFilter);
-  }
-  let mx=0, mi=0; bars.forEach((b,i)=>{ if(b.amt>mx){ mx=b.amt; mi=i; } });
-  if(mx<=0){ el.innerHTML=''; return; }
-  const cols=bars.map((b,i)=>{ const h=Math.max(3, Math.round(b.amt/mx*100)); const col=i===mi?'#22C55E':'#3B82F6'; return '<div data-ci="'+i+'" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:110px;min-width:0"><div style="height:'+h+'%;background:'+col+';border-radius:4px 4px 0 0"></div></div>'; }).join('');
-  const labs=bars.map(b=>'<div style="flex:1;text-align:center;font-size:9px;color:#6B7280;min-width:0;overflow:hidden">'+b.lbl+'</div>').join('');
-  el.innerHTML='<div style="background:#fff;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-size:13px;font-weight:800;margin-bottom:2px">📈 '+title+'</div><div id="urSalesChartInfo" style="font-size:11px;color:#1E40AF;margin-bottom:8px">'+bars[mi].info+' (tertinggi)</div><div style="display:flex;align-items:flex-end;gap:3px">'+cols+'</div><div style="display:flex;gap:3px;margin-top:4px">'+labs+'</div><div style="font-size:10px;color:#9CA3AF;margin-top:6px">Tekan bar untuk tengok jumlah hari tu.</div></div>';
-  el.querySelectorAll('[data-ci]').forEach(n=>{ n.onclick=()=>{ const inf=document.getElementById('urSalesChartInfo'); if(inf) inf.textContent=bars[Number(n.getAttribute('data-ci'))].info; }; });
-}
-
 function urLoyRender(){
   const el=document.getElementById('urLoyList'); if(!el) return;
   const list = urSaleFilterSales||[];
@@ -4394,8 +4371,8 @@ function _urSettledGet(){ try{ return localStorage.getItem('ur_settled_until')||
 function _urSettledSet(v){ try{ localStorage.setItem('ur_settled_until', v); }catch(e){} }
 function _urFmtTime(ts){ try{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
 function urTodayRender(){
-  const _sl=document.getElementById('urSettledLabel'); if(_sl) _sl.textContent=_urSettledGet();
   const el=document.getElementById('urTodayLive'); if(!el) return;
+  const _sl=document.getElementById('urSettledLabel'); if(_sl) _sl.textContent=_urSettledGet();
   const t=_urTodayStr();
   if(!_urTodayData){
     el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:12px;font-weight:800;color:#065F46">🔴 HARI NI — LIVE • '+t+'</div><div style="font-size:11px;color:#047857">Belum sync lagi — kedai belum tutup</div></div><button class="btn btn-green" onclick="urPullToday(true)" style="padding:8px 12px">↻ Tarik Hari Ni</button></div>';
@@ -4414,7 +4391,7 @@ function homeTodayRender(){
   if(c) c.textContent=_urTodayData.count+' resit';
   if(tm) tm.textContent='Setakat '+_urFmtTime(_urTodayData.syncedAt)+(_urTodayData.state==='loading'?' • ⏳ Tarik...':'');
 }
-function homeTodayInvRender(){ try{ const d=document.getElementById('homeTodayInvDate'); if(!d) return; const t=today(); d.textContent=t; const _sp=o=>{ const v=Number(o?.price||0); return String(o?.inv||'').trim().toUpperCase().startsWith('CN') ? -Math.abs(v) : v; }; const shop=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x && x.cat!=='personal' && !x.isPersonal && !x.isStokKedai); const baru=shop.filter(x=>x.date===t); const pv=shop.filter(x=>x.paid && x.pv && x.payDate===t); const _union=new Map(); [...baru, ...pv].forEach(x=>{ if(x && x.id!=null && !_union.has(x.id)) _union.set(x.id, x); }); const _u=[..._union.values()]; const sumUnion=_u.reduce((s,x)=>s+_sp(x),0); const sub=document.getElementById('homeTodayInvSub'); if(sub) sub.textContent=baru.length+' baru • '+pv.length+' PV'; const tot=document.getElementById('homeTodayInvTotal'); if(tot) tot.textContent=fmt(sumUnion); const cnt=document.getElementById('homeTodayInvCount'); if(cnt) cnt.textContent=_u.length+' invoice'; const pd=document.getElementById('homeTodayOutDate'); if(pd){ pd.textContent=t; const out=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x && x.paid && x.payDate===t && x.cat!=='personal' && !x.isPersonal && !x.isStokKedai); const oCash=out.filter(x=>!x.payMethod || x.payMethod==='Cash'); const oBank=out.filter(x=>x.payMethod==='Bank Transfer'); const oCashSum=oCash.reduce((s,x)=>s+_sp(x),0); const oBankSum=oBank.reduce((s,x)=>s+_sp(x),0); const oSub=document.getElementById('homeTodayOutSub'); if(oSub) oSub.textContent='💵 Cash '+fmt(oCashSum)+' • 🏦 Bank '+fmt(oBankSum); const oTot=document.getElementById('homeTodayOutTotal'); if(oTot) oTot.textContent=fmt(oCashSum+oBankSum); const oCnt=document.getElementById('homeTodayOutCount'); if(oCnt) oCnt.textContent=(oCash.length+oBank.length)+' invoice'; } }catch(e){} }
+function homeTodayInvRender(){ try{ const d=document.getElementById('homeTodayInvDate'); if(!d) return; const t=today(); d.textContent=t; const _sp=o=>{ const v=Number(o?.price||0); return String(o?.inv||'').trim().toUpperCase().startsWith('CN') ? -Math.abs(v) : v; }; const shop=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x && x.cat!=='personal' && !x.isPersonal && !x.isStokKedai); const baru=shop.filter(x=>x.date===t); const pv=shop.filter(x=>x.paid && x.pv && x.payDate===t); const _union=new Map(); [...baru, ...pv].forEach(x=>{ if(x && x.id!=null && !_union.has(x.id)) _union.set(x.id, x); }); const _u=[..._union.values()]; const sumUnion=_u.reduce((s,x)=>s+_sp(x),0); const sub=document.getElementById('homeTodayInvSub'); if(sub) sub.textContent=baru.length+' baru • '+pv.length+' PV'; const tot=document.getElementById('homeTodayInvTotal'); if(tot) tot.textContent=fmt(sumUnion); const cnt=document.getElementById('homeTodayInvCount'); if(cnt) cnt.textContent=_u.length+' invoice'; const pd=document.getElementById('homeTodayInvPersonalDate'); if(pd){ pd.textContent=t; const per=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x && x.cat==='personal' && !x.isStokKedai); const pBaru=per.filter(x=>x.date===t); const pPv=per.filter(x=>x.paid && x.pv && x.payDate===t); const _pu=new Map(); [...pBaru, ...pPv].forEach(x=>{ if(x && x.id!=null && !_pu.has(x.id)) _pu.set(x.id, x); }); const _puArr=[..._pu.values()]; const pSub=document.getElementById('homeTodayInvPersonalSub'); if(pSub) pSub.textContent=pBaru.length+' baru • '+pPv.length+' PV'; const pTot=document.getElementById('homeTodayInvPersonalTotal'); if(pTot) pTot.textContent=fmt(_puArr.reduce((s,x)=>s+_sp(x),0)); const pCnt=document.getElementById('homeTodayInvPersonalCount'); if(pCnt) pCnt.textContent=_puArr.length+' invoice'; } }catch(e){} }
 async function homeTodayRefresh(){ try{ const el=document.getElementById('homeTodayTime'); if(el) el.textContent='⏳ Tarik Loyverse...'; await urPullToday(true); }catch(e){} }
 document.addEventListener('DOMContentLoaded', ()=>{
   try{ homeTodayRender(); }catch(e){}
@@ -4870,7 +4847,7 @@ function urRender(){
   const zainonAdjM = zainonAdjFor(m);
   const sales = salesKas - zainonAdjM;
   const gajiList = urGaji.filter(x=>urInMonth(x.date,m));
-  const gaji = gajiList.reduce((s,x)=>s+Number(x.amount||0),0);
+  const gaji = gajiList.reduce((s,x)=>{ var b=urGajiBreak(x,m); return s+Number(x.amount||0)+(b?Number(b.c.kwspEmp||0)+Number(b.c.socsoEmp||0)+Number(b.c.eisEmp||0)+(b.tanggung?Number(b.c.kwsp||0)+Number(b.c.socso||0)+Number(b.c.eis||0):0):0); },0);
   const keluar = (typeof invoices!=='undefined'?invoices:[]).filter(x=>x.paid && urInMonth(x.date,m) && !x.isStokKedai && x.cat!=='personal');
   const keluarTotal = keluar.reduce((s,x)=>s+signedPrice(x),0);
   const byCat = {};
@@ -4901,7 +4878,7 @@ function urRenderSales(){ try{ urLoyRender(); }catch(e){}
   const el=document.getElementById('urSalesList'); if(!el) return;
   const m = urSaleFilter;
   const list = urSales.filter(x=> urSaleFilter==='ALL' ? true : urInMonth(x.date,m)).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-  if(!list.length){ el.innerHTML=''; return; }
+  if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">Belum ada sales manual '+(urSaleFilter==='ALL'?'semua bulan':urSaleFilterLabel(urSaleFilter))+'.</div>'; return; }
   el.innerHTML = list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:6px"><div><div style="font-size:13px;font-weight:700">'+urEsc(x.date||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(x.note||'Loyverse')+'</div></div><div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">'+urFmt(x.amount)+'</b><button class="btn btn-light" data-ur-del-sales="'+x.id+'" style="padding:4px 8px">✕</button></div></div>').join('');
   el.querySelectorAll('[data-ur-del-sales]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam rekod sales ni?')) return; urSales = urSales.filter(x=>String(x.id)!==b.getAttribute('data-ur-del-sales')); urSaveLocal(); urCloudSave('urSales', urSales, 'sales'); urRenderSales(); urRender(); }; });
 }
@@ -4940,7 +4917,7 @@ function urCalcAll(gross,emp,opts){var effAge=emp.ageGroup; if(emp.ic){ var g=ur
 function urPayEmpMatch(nm){var n=String(nm||'').trim().toUpperCase(); if(!n) return null; var f=urPayEmps.find(function(e){return e.name.toUpperCase().indexOf(n)>=0;}); if(f) return f; f=urPayEmps.find(function(e){return e.name.toUpperCase().split(/\s+/).indexOf(n)>=0;}); return f||null;}
 function urGajiBreak(x, mStr){
   if(/jam/i.test(x.type||'')){
-    if(x.gross!=null) return {gross:Number(x.gross||0), c:{kwsp:0,socso:0,eis:0,kwspEmp:0,socsoEmp:0,eisEmp:0,skbbk:0,keilatan:0}, net:Number(x.amount||0)};
+    if(x.gross!=null) return {gross:Number(x.gross||0), c:{kwsp:Number(x.kwsp||0),socso:Number(x.socso||0),eis:Number(x.eis||0),kwspEmp:Number(x.kwspEmp||0),socsoEmp:Number(x.socsoEmp||0),eisEmp:Number(x.eisEmp||0),skbbk:Number(x.skbbk||0),keilatan:0}, net:Number(x.amount||0), tanggung:(x.tanggungPenuh?1:0)};
     return null;
   }
   if(x.gross!=null && x.kwspEmp!=null) return {gross:Number(x.gross||0), c:{kwsp:Number(x.kwsp||0),socso:Number(x.socso||0),eis:Number(x.eis||0),kwspEmp:Number(x.kwspEmp||0),socsoEmp:Number(x.socsoEmp||0),eisEmp:Number(x.eisEmp||0),skbbk:Number(x.skbbk||0),keilatan:0}, net:Number(x.amount||0)};
@@ -4994,7 +4971,7 @@ function urGajiNameInput(){
   var hits=urGajiNameList().filter(function(n){ return n.toLowerCase().indexOf(q)>=0; }).slice(0,6);
   var exact=urGajiNameList().some(function(n){ return n.toLowerCase()===q; });
   var html='';
-  html+=hits.map(function(n){ var emp=urPayEmpMatch(n); return '<div onmousedown="urGajiNamePick(\''+n.replace(/'/g,"\\'")+'\')" style="padding:10px;border-bottom:1px solid #F3F4F6;cursor:pointer;font-size:14px;font-weight:600">'+urEsc(n)+(emp?'<span style="font-size:11px;color:#0E7490;font-weight:400"> • Auto</span>':'')+'</div>'; }).join('');
+  html+=hits.map(function(n){ var emp=urPayEmpMatch(n); return '<div onmousedown="urGajiNamePick(\''+n.replace(/'/g,"\\'")+'\')" style="padding:10px;border-bottom:1px solid #F3F4F6;cursor:pointer;font-size:14px;font-weight:600">'+urEsc(n)+(emp?'<span style="font-size:11px;color:#0E7490;font-weight:400"> • Tetap</span>':'')+'</div>'; }).join('');
   if(!exact) html+='<div onmousedown="urGajiNamePickNew()" style="padding:10px;cursor:pointer;font-size:13px;color:#7C3AED;font-weight:700">＋ Guna nama baru: &ldquo;'+urEsc(inp.value.trim())+'&rdquo;</div>';
   if(!html){ box.style.display='none'; box.innerHTML=''; }
   else { box.innerHTML=html; box.style.display='block'; }
@@ -5017,7 +4994,11 @@ function urGajiCalcForm(){
   if(/jam/i.test(tp)){
     var rate=Number(document.getElementById('urGajiJamRate').value||0);
     var gross=q*rate;
-    return {gross:gross, net:gross, c:{kwsp:0,socso:0,eis:0,kwspEmp:0,socsoEmp:0,eisEmp:0,skbbk:0,keilatan:0}, rate:rate, qty:q};
+    var _kb=document.getElementById('urGajiKwspBase'); var base=_kb?Number(_kb.value||0):0;
+    var _tg=document.getElementById('urGajiTanggungPenuh'); var tanggung=_tg?_tg.checked:false;
+    if(base>0 && tanggung){ var cc=urCalcAll(base, emp||{ageGroup:'bawah60',citizenship:'warganegara',kwspEmployeeRate:11,ic:'',lindung:true}, {kwsp:true,socso:true,eis:true,lindung:true,lindungActive:urIsLindungActive(mo,y),lindungOptIn:emp?emp.lindung!==false:true,month:mo,year:y}); return {gross:gross, net:gross, c:cc, rate:rate, qty:q, kwspBase:base, tanggungPenuh:true}; }
+    var kwspEmp=base>0?Math.round(base*(base>5000?0.12:0.13)*100)/100:0;
+    return {gross:gross, net:gross, c:{kwsp:0,socso:0,eis:0,kwspEmp:kwspEmp,socsoEmp:0,eisEmp:0,skbbk:0,keilatan:0}, rate:rate, qty:q, kwspBase:base, tanggungPenuh:false};
   }
   var rate, gross;
   if(/hari/i.test(tp)){ rate=urGajiRateFor(nm,tp); gross=q*rate; }
@@ -5028,10 +5009,10 @@ function urGajiCalcForm(){
 function urGajiOnType(){
   var tp=document.getElementById('urGajiType').value||'Gaji Tetap';
   var q=document.getElementById('urGajiQty');
-  var jr=document.getElementById('urGajiJamRow');
-  if(/hari/i.test(tp)){ q.placeholder='Hari (cth 26)'; jr.style.display='none'; }
-  else if(/jam/i.test(tp)){ q.placeholder='Jam (cth 8)'; jr.style.display='block'; var r=urGajiRateFor(urGajiFormName(), tp); if(r>0 && !document.getElementById('urGajiJamRate').value) document.getElementById('urGajiJamRate').value=r; }
-  else { q.placeholder='Gaji Kasar (RM)'; jr.style.display='none'; }
+  var jr=document.getElementById('urGajiJamRow');   var kr=document.getElementById('urGajiKwspBaseRow');
+  if(/hari/i.test(tp)){ q.placeholder='Hari (cth 26)'; jr.style.display='none'; if(kr) kr.style.display='none'; }
+  else if(/jam/i.test(tp)){ q.placeholder='Jam (cth 8)'; jr.style.display='block'; if(kr) kr.style.display='block'; var r=urGajiRateFor(urGajiFormName(), tp); if(r>0 && !document.getElementById('urGajiJamRate').value) document.getElementById('urGajiJamRate').value=r; }
+  else { q.placeholder='Gaji Kasar (RM)'; jr.style.display='none'; if(kr) kr.style.display='none'; }
   if(urGajiEditId && urGajiEditOrigType && tp!==urGajiEditOrigType){ q.value=''; }
   urGajiPreview();
 }
@@ -5041,7 +5022,7 @@ function urGajiPreview(){
   var q=Number(document.getElementById('urGajiQty').value||0);
   if(!(q>0)){ el.innerHTML=''; return; }
   var r=urGajiCalcForm();
-  if(/jam/i.test(tp)){ el.innerHTML='<div style="font-size:12px;color:#137333">Kasar: '+urFmt(r.gross)+' • Freelance — tiada KWSP / SOCSO / EIS. Bersih = '+urFmt(r.net)+'</div>'; return; }
+  if(/jam/i.test(tp)){ el.innerHTML='<div style="font-size:12px;color:#137333">Kasar: '+urFmt(r.gross)+' • Freelance — tiada potongan pekerja. Bersih = '+urFmt(r.net)+(r.tanggungPenuh?' • Semua caruman ditanggung kedai '+urFmt((r.c.kwsp+r.c.socso+r.c.eis)+(r.c.kwspEmp+r.c.socsoEmp+r.c.eisEmp))+' (pekerja '+urFmt(r.c.kwsp+r.c.socso+r.c.eis)+' + majikan '+urFmt(r.c.kwspEmp+r.c.socsoEmp+r.c.eisEmp)+')':(r.c.kwspEmp>0?' • KWSP majikan '+urFmt(r.c.kwspEmp)+' (atas '+urFmt(r.kwspBase||0)+')':''))+'</div>'; return; }
   var rateTxt = /hari/i.test(tp) ? (' • '+q+' hari × '+urFmt(r.rate)) : '';
   el.innerHTML='<div style="font-size:12px;color:#137333">Kasar: '+urFmt(r.gross)+rateTxt+' • Majikan '+urFmt(r.c.kwspEmp+r.c.socsoEmp+r.c.eisEmp)+' • Bersih: '+urFmt(r.net)+'</div>';
 }
@@ -5053,7 +5034,7 @@ function urGajiEdit(id){
   document.getElementById('urGajiType').value=x.type||'Gaji Tetap';
   if(/hari/i.test(x.type||'')||/jam/i.test(x.type||'')) document.getElementById('urGajiQty').value=(x.qty!=null?x.qty:'');
   else { var _br=urGajiBreak(x, String(x.date||'').slice(0,7)); document.getElementById('urGajiQty').value=(_br?_br.gross:(x.gross!=null?x.gross:x.amount)); }
-  if(/jam/i.test(x.type||'')) document.getElementById('urGajiJamRate').value=(x.rate!=null?x.rate:'');
+  if(/jam/i.test(x.type||'')) document.getElementById('urGajiJamRate').value=(x.rate!=null?x.rate:'');   var _kb2=document.getElementById('urGajiKwspBase'); if(_kb2) _kb2.value=(x.kwspBase!=null?x.kwspBase:'');   var _tg2=document.getElementById('urGajiTanggungPenuh'); if(_tg2) _tg2.checked=!!x.tanggungPenuh;
   urGajiOnType();
   try{ urGajiTab('sambilan'); }catch(e){}
   document.getElementById('urGajiAdd').textContent='✓ Simpan Edit';
@@ -5062,7 +5043,7 @@ function urGajiEdit(id){
 }
 function urGajiCancelEdit(){
   urGajiEditId=null; urGajiEditOrigType=null;
-  document.getElementById('urGajiName').value=''; urGajiNameHideSug(); document.getElementById('urGajiQty').value=''; document.getElementById('urGajiJamRate').value='';
+  document.getElementById('urGajiName').value=''; urGajiNameHideSug(); document.getElementById('urGajiQty').value=''; document.getElementById('urGajiJamRate').value='';   var _kb3=document.getElementById('urGajiKwspBase'); if(_kb3) _kb3.value='';   var _tg3=document.getElementById('urGajiTanggungPenuh'); if(_tg3) _tg3.checked=false;
   document.getElementById('urGajiAdd').textContent='+ Tambah Gaji';
   document.getElementById('urGajiCancel').style.display='none';
   urGajiOnType();
@@ -5088,7 +5069,7 @@ function urGajiSlip(id){
   var rows='';
   if(/jam/i.test(x.type||'')){
     rows = '<div style="display:flex;justify-content:space-between;padding:7px 0"><span>Gaji Kasar</span><b>'+urFmt(b?b.gross:Number(x.amount||0))+'</b></div>'
-      + '<div style="font-size:11px;color:#6B7280;padding:6px 0">Freelance — tiada KWSP / SOCSO / EIS.</div>'
+      + ((b&&b.tanggung)?'<div style="font-size:11px;color:#6B7280;margin-top:8px">CARUMAN PEKERJA — DITANGGUNG KEDAI'+(x.kwspBase?' (atas '+urFmt(Number(x.kwspBase||0))+')':'')+'</div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>KWSP (pekerja)</span><span>'+urFmt(b.c.kwsp)+'</span></div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>SOCSO (pekerja)</span><span>'+urFmt(b.c.socso)+'</span></div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>EIS (pekerja)</span><span>'+urFmt(b.c.eis)+'</span></div><div style="font-size:11px;color:#6B7280;margin-top:8px">CARUMAN MAJIKAN — DITANGGUNG KEDAI</div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>KWSP (majikan)</span><span>'+urFmt(b.c.kwspEmp)+'</span></div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>SOCSO (majikan)</span><span>'+urFmt(b.c.socsoEmp)+'</span></div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>EIS (majikan)</span><span>'+urFmt(b.c.eisEmp)+'</span></div><div style="font-size:11px;color:#6B7280;padding:6px 0">Freelance — gaji bersih ikut jam, semua caruman ditanggung kedai.</div>':(b&&b.c.kwspEmp>0)?'<div style="font-size:11px;color:#6B7280;margin-top:8px">CARUMAN MAJIKAN — DITANGGUNG KEDAI</div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>KWSP (majikan'+(x.kwspBase?' atas '+urFmt(Number(x.kwspBase||0)):'')+')</span><span>'+urFmt(b.c.kwspEmp)+'</span></div><div style="font-size:11px;color:#6B7280;padding:6px 0">Freelance — tiada potongan pekerja.</div>':'<div style="font-size:11px;color:#6B7280;padding:6px 0">Freelance — tiada KWSP / SOCSO / EIS.</div>')
       + '<div style="display:flex;justify-content:space-between;padding:9px 0;border-top:1px dashed #E5E7EB"><span style="font-weight:700">Gaji Bersih</span><b style="font-size:16px">'+urFmt(Number(x.amount||0))+'</b></div>';
   } else if(b){
     rows = '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #E5E7EB"><span>Gaji Kasar</span><b>'+urFmt(b.gross)+'</b></div>'
@@ -5124,21 +5105,17 @@ var urGajiTabCur='senarai', urGajiTetapDraft={};
 function urGajiTab(t){
   try{ urGajiNameHideSug(); }catch(e){}
   urGajiTabCur = t||'senarai';
-  ['senarai','sambilan'].forEach(function(k){
+  ['senarai','tetap','sambilan'].forEach(function(k){
     var d=document.getElementById('urGajiTab-'+k); if(d) d.style.display=(k===urGajiTabCur?'block':'none');
-    var b=document.getElementById('urGajiTabBtn-'+k); if(b){ b.style.background=(k===urGajiTabCur?'#111827':'transparent'); b.style.color=(k===urGajiTabCur?'#fff':'#6B7280'); }
+    var b=document.getElementById('urGajiTabBtn-'+k); if(b) b.style.outline=(k===urGajiTabCur?'3px solid #0E7490':'');
   });
-  if(urGajiTabCur==='sambilan'){ try{ urRenderGajiTetap(); }catch(e){} }
+  if(urGajiTabCur==='tetap'){ try{ urRenderGajiTetap(); }catch(e){} }
 }
 function urGajiMonthChange(){
   urGajiTetapDraft={};
   try{ urRenderGaji(); }catch(e){}
   try{ urRender(); }catch(e){}
 }
-
-function urGajiMonthStep(d){ var i=document.getElementById('urGajiMonth'); var m=(i&&i.value)||urMonthVal(); var y=Number(m.slice(0,4)), mo=Number(m.slice(5,7))+d; if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } var nm=y+'-'+String(mo).padStart(2,'0'); if(i) i.value=nm; urGajiMonthChange(); }
-function urGajiMonthPick(){ var i=document.getElementById('urGajiMonth'); if(!i) return; try{ if(i.showPicker) i.showPicker(); else i.click(); }catch(e){ try{ i.focus(); i.click(); }catch(e2){} } }
-function urGajiSambilanOpt(o){ var s=document.getElementById('urGajiSambilan-satu'), a=document.getElementById('urGajiSambilan-auto'); if(s) s.style.display=(o==='auto'?'none':'block'); if(a) a.style.display=(o==='auto'?'block':'none'); var b1=document.getElementById('urGajiSambilanOpt-satu'), b2=document.getElementById('urGajiSambilanOpt-auto'); if(b1){ b1.style.background=o==='auto'?'transparent':'#111827'; b1.style.color=o==='auto'?'#6B7280':'#fff'; } if(b2){ b2.style.background=o==='auto'?'#111827':'transparent'; b2.style.color=o==='auto'?'#fff':'#6B7280'; } if(o==='auto'){ try{ urRenderGajiTetap(); }catch(e){} } }
 function urGajiShortName(full){
   var w=String(full||'').trim().split(/\s+/);
   if(!w.length) return '';
@@ -5242,7 +5219,7 @@ function urGajiTetapAddAll(){
   if(!todo.length){ alert('Semua pekerja tetap dah ada gaji bulan '+urGajiMonthLabel(m)+'.'); return; }
   var totNet=0, totGross=0;
   todo.forEach(function(x){ var r=urGajiBuildRec(x.short, x.def.type, x.qty, (x.def.type==='Gaji Tetap'?x.qty:x.def.rate), m); totNet+=r.amount; totGross+=r.gross; });
-  if(!confirm('Tambah gaji untuk '+todo.length+' pekerja auto bulan '+urGajiMonthLabel(m)+'?\nKasar: '+urFmt(totGross)+' • Bersih: '+urFmt(totNet))){ return; }
+  if(!confirm('Tambah gaji untuk '+todo.length+' pekerja tetap bulan '+urGajiMonthLabel(m)+'?\nKasar: '+urFmt(totGross)+' • Bersih: '+urFmt(totNet))){ return; }
   todo.forEach(function(x){
     var r=urGajiBuildRec(x.short, x.def.type, x.qty, (x.def.type==='Gaji Tetap'?x.qty:x.def.rate), m);
     urGaji.push(Object.assign({id:Date.now()+''+Math.floor(Math.random()*1000)}, r));
@@ -5267,15 +5244,13 @@ function urRenderGaji(){
   const _gm=document.getElementById('urGajiMonth'); if(_gm && !_gm.value) _gm.value=m;
   try{ urRenderGajiTetap(); }catch(e){}
   const list = urGaji.filter(x=>urInMonth(x.date,m) && (!urGajiFilter || (x.name||'').toLowerCase()===String(urGajiFilter).toLowerCase())).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || String(a.name||'').localeCompare(String(b.name||'')));
-   var _mc=document.getElementById('urGajiMonthCount'); if(_mc) _mc.textContent=list.length+' rekod • '+urPayEmps.length+' pekerja';
-   var _fc=document.getElementById('urGajiFilterCount'); if(_fc) _fc.textContent=list.length+' rekod';
   const _br=list.map(x=>urGajiBreak(x,m));
   const _totKasar=_br.reduce((s,b)=>s+(b?b.gross:0),0);
-  const _totMaj=_br.reduce((s,b)=>s+(b?b.c.kwspEmp+b.c.socsoEmp+b.c.eisEmp:0),0);
+  const _totMaj=_br.reduce((s,b)=>s+(b?b.c.kwspEmp+b.c.socsoEmp+b.c.eisEmp+(b.tanggung?b.c.kwsp+b.c.socso+b.c.eis:0):0),0);
   const _totPek=_br.reduce((s,b)=>s+(b?b.c.kwsp+b.c.socso+b.c.eis:0),0);
-   const _tot=document.getElementById('urGajiTotal'); if(_tot){ const _net=list.reduce((s,x)=>s+Number(x.amount||0),0); const _bp=_totKasar>0?Math.max(0,Math.min(100,Math.round(_net/_totKasar*100))):0; const _pp=100-_bp; _tot.innerHTML='<div style="background:#ECFDF5;border:1px solid #6EE7B7;border-radius:16px;padding:14px;margin-bottom:8px"><div style="font-size:11px;letter-spacing:1px;color:#065F46;font-weight:800;text-align:center">BERSIH • NAK BAYAR — '+urEsc(urGajiMonthLabel(m))+'</div><div style="font-size:34px;font-weight:800;text-align:center;white-space:nowrap;margin-top:2px">'+urFmt(_net)+'</div><div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin:10px 0 8px"><div style="width:'+_bp+'%;background:#22C55E"></div><div style="width:'+_pp+'%;background:#F59E0B"></div></div><div style="font-size:11px;color:#065F46;text-align:center">Bersih '+_bp+'% • Caruman pekerja '+_pp+'% • + Kos majikan '+urFmt(_totMaj)+'</div><div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1;min-width:0;background:#fff;border-radius:12px;padding:10px;text-align:center"><div style="font-size:10px;letter-spacing:1px;color:#6B7280">KASAR</div><div style="font-size:15px;font-weight:800;white-space:nowrap;margin-top:2px">'+urFmt(_totKasar)+'</div></div><div style="flex:1;min-width:0;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px;text-align:center"><div style="font-size:10px;letter-spacing:1px;color:#92400E">CARUMAN</div><div style="font-size:15px;font-weight:800;white-space:nowrap;margin-top:2px">'+urFmt(_totMaj+_totPek)+'</div><div style="font-size:11px;color:#92400E">Majikan '+urFmt(_totMaj)+'</div><div style="font-size:11px;color:#92400E">Pekerja '+urFmt(_totPek)+'</div></div></div></div>'; }
+  const _tot=document.getElementById('urGajiTotal'); if(_tot) _tot.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><div style="font-size:13px;font-weight:800">Gaji — '+(urGajiFilter?urEsc(urGajiFilter)+' • ':'')+m+'</div><div style="font-size:11px;color:#6B7280">'+list.length+' rekod</div></div></div><div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:10px;text-align:center;margin-bottom:8px"><div style="font-size:10px;color:#166534">BERSIH • NAK BAYAR</div><div style="font-size:20px;font-weight:800;white-space:nowrap;margin-top:2px">'+urFmt(list.reduce((s,x)=>s+Number(x.amount||0),0))+'</div></div><div style="display:flex;gap:8px"><div style="flex:1;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px;text-align:center;min-width:0"><div style="font-size:10px;color:#6B7280">KASAR</div><div style="font-size:15px;font-weight:800;white-space:nowrap;margin-top:2px">'+urFmt(_totKasar)+'</div></div><div style="flex:1;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px;text-align:center;min-width:0"><div style="font-size:10px;color:#92400E">CARUMAN</div><div style="font-size:15px;font-weight:800;white-space:nowrap;margin-top:2px">'+urFmt(_totMaj+_totPek)+'</div><div style="font-size:11px;color:#92400E;white-space:nowrap">Majikan '+urFmt(_totMaj)+'</div><div style="font-size:11px;color:#92400E;white-space:nowrap">Pekerja '+urFmt(_totPek)+'</div></div></div>';
   if(!list.length){ el.innerHTML='<div style="font-size:12px;color:#6B7280;text-align:center;padding:10px">'+(urGajiFilter?'Tiada rekod untuk '+urEsc(urGajiFilter)+' bulan ni.':'Belum ada gaji bulan ni.')+'</div>'; return; }
-   el.innerHTML = list.map((x,ix)=>'<div style="position:relative;overflow:hidden;border-radius:14px;background:#fff;margin-bottom:8px"><button data-ur-gaji-del="'+x.id+'" style="position:absolute;right:0;top:0;bottom:0;width:88px;background:#D92D20;color:#fff;border:0;font-weight:700;font-size:14px">Padam</button><div data-ur-gaji-row="'+x.id+'" style="position:relative;background:#fff;transition:transform .18s ease;touch-action:pan-y"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #E5E7EB;border-radius:14px;padding:12px">'+'<div style="width:44px;height:44px;border-radius:50%;background:'+urGajiAvatarColor(x.name||'')+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0">'+urEsc(String(x.name||'').slice(0,1).toUpperCase())+'</div>'+'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">'+urEsc(x.name||'')+'<span style="display:inline-block;font-size:10px;font-weight:800;color:#1D4ED8;background:#DBEAFE;border-radius:99px;padding:2px 8px;margin-left:6px">'+urEsc(x.type||'Gaji Tetap')+'</span></div><div style="font-size:12px;color:#6B7280">'+urEsc(String(x.date||'').slice(0,7))+' • '+urGajiQtyTxt(x)+'</div>'+(/hari/i.test(x.type||'')?'<div style="height:5px;background:#E5E7EB;border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;background:#22C55E;width:'+Math.min(100,Math.round((Number(x.qty||0)/30)*100))+'%"></div></div>':'')+'</div><div style="flex-shrink:0;text-align:right"><div style="font-size:10px;color:#9CA3AF">BERSIH</div><b style="font-size:16px;white-space:nowrap">'+urFmt(x.amount)+'</b><div style="font-size:10px;color:#6B7280">'+(/jam/i.test(x.type||'')?'Freelance':'Kos majikan '+urFmt(_br[ix]?(_br[ix].c.kwspEmp+_br[ix].c.socsoEmp+_br[ix].c.eisEmp):0))+'</div></div></div></div></div>').join('');
+  el.innerHTML = list.map((x,ix)=>'<div style="position:relative;overflow:hidden;border-radius:10px;background:#fff;margin-bottom:6px"><button data-ur-gaji-del="'+x.id+'" style="position:absolute;right:0;top:0;bottom:0;width:88px;background:#D92D20;color:#fff;border:0;font-weight:700;font-size:14px">Padam</button><div data-ur-gaji-row="'+x.id+'" style="position:relative;background:#fff;transition:transform .18s ease;touch-action:pan-y"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #E5E7EB;border-radius:10px;padding:10px">'+'<div style="width:36px;height:36px;border-radius:50%;background:'+urGajiAvatarColor(x.name||'')+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0">'+urEsc(String(x.name||'').slice(0,1).toUpperCase())+'</div>'+'<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">'+urEsc(x.name||'')+'</div><div style="font-size:11px;color:#6B7280">'+urEsc(String(x.date||'').slice(0,7))+' • '+urEsc(x.type||'Gaji Tetap')+'</div>'+(_br[ix]?'<div style="font-size:11px;color:#137333">'+urGajiQtyTxt(x)+(/jam/i.test(x.type||'')?' • Freelance, tiada caruman':' • Majikan '+urFmt(_br[ix].c.kwspEmp+_br[ix].c.socsoEmp+_br[ix].c.eisEmp))+'</div>':'')+'</div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;text-align:right"><div><div style="font-size:10px;color:#6B7280">BERSIH</div><b style="font-size:14px;white-space:nowrap">'+urFmt(x.amount)+'</b></div><span style="font-size:16px;color:#999">›</span></div></div></div></div>').join('');
   if(!el.dataset.urGajiBound){ el.dataset.urGajiBound='1';
     el.addEventListener('touchstart', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeStart(e,r.getAttribute('data-ur-gaji-row')); }, {passive:true});
     el.addEventListener('touchmove', function(e){ var r=e.target.closest?e.target.closest('[data-ur-gaji-row]'):null; if(r) urGajiSwipeMove(e,r.getAttribute('data-ur-gaji-row')); }, {passive:false});
@@ -5313,7 +5288,7 @@ try{
     document.getElementById('urSalesAmt').value=''; document.getElementById('urSalesNote').value='';
     urRenderSales(); urRender();
   });
-  function urGajiAddClick(){ try{ if(!Array.isArray(urGaji)) urGaji=[];
+  const _ga=document.getElementById('urGajiAdd'); if(_ga) _ga.addEventListener('click', ()=>{
     const _gmV=document.getElementById('urGajiMonth').value; const dt=_gmV?_gmV+'-01':'';
     const nm=urGajiNormName(document.getElementById('urGajiName').value||'');
     const tp=document.getElementById('urGajiType').value||'Gaji Tetap';
@@ -5322,8 +5297,8 @@ try{
     if(!nm){ alert('Isi nama pekerja dulu.'); return; }
     if(!(q>0)){ alert(/hari/i.test(tp)?'Isi bilangan hari.':/jam/i.test(tp)?'Isi bilangan jam.':'Isi Gaji Kasar (RM).'); return; }
     const r=urGajiCalcForm();
-    if(/jam/i.test(tp)){ if(!(r.rate>0)){ alert('Isi kadar RM / jam dulu.'); return; } try{ localStorage.setItem('urGajiJamRate', String(r.rate)); }catch(e){} }
-    const _rec={date:dt, name:nm, type:tp, qty:(/hari/i.test(tp)||/jam/i.test(tp))?q:1, rate:r.rate, gross:Math.round(r.gross*100)/100, amount:Math.round(r.net*100)/100, kwsp:r.c.kwsp, socso:r.c.socso, eis:r.c.eis, skbbk:r.c.skbbk||0, kwspEmp:r.c.kwspEmp, socsoEmp:r.c.socsoEmp, eisEmp:r.c.eisEmp};
+    if(/jam/i.test(tp)){ if(!(r.rate>0)){ alert('Isi kadar RM / jam dulu.'); return; } localStorage.setItem('urGajiJamRate', String(r.rate)); }
+    const _rec={date:dt, name:nm, type:tp, qty:(/hari/i.test(tp)||/jam/i.test(tp))?q:1, rate:r.rate, gross:Math.round(r.gross*100)/100, amount:Math.round(r.net*100)/100, kwsp:r.c.kwsp, socso:r.c.socso, eis:r.c.eis, skbbk:r.c.skbbk||0, kwspEmp:r.c.kwspEmp, socsoEmp:r.c.socsoEmp, eisEmp:r.c.eisEmp, kwspBase:r.kwspBase||0, tanggungPenuh:r.tanggungPenuh?1:0};
     if(urGajiEditId){
       const _i=urGaji.findIndex(x=>String(x.id)===String(urGajiEditId));
       if(_i>=0) urGaji[_i]=Object.assign({}, urGaji[_i], _rec);
@@ -5333,12 +5308,9 @@ try{
     urSaveLocal(); urCloudSave('urGaji', urGaji, 'gaji').then(rr=>{ urSetStatus(rr.ok?'✅ Gaji disimpan + sync database.':'⚠️ Gaji simpan dalam phone ni je — database: '+rr.err); });
     urGajiCancelEdit();
     try{ urGajiTab('senarai'); }catch(e){}
-    urRenderGaji(); urRender(); }catch(e){ alert('Gaji tak dapat ditambah: '+(e&&e.message||e)); } }
+    urRenderGaji(); urRender();
+  });
 }catch(e){}
-
-function ikCacheInfo(){ try{ var total=0, rows=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); var v=localStorage.getItem(k)||''; total+=k.length+v.length; rows.push({k:k,n:(k.length+v.length)}); } rows.sort(function(a,b){return b.n-a.n;}); var el=document.getElementById('ikCacheInfo'); if(el) el.innerHTML='Storage local: ~'+(total/1048576).toFixed(2)+' MB • Paling besar: '+rows.slice(0,3).map(function(r){return r.k+' ('+(r.n/1048576).toFixed(2)+' MB)';}).join(', '); return {total:total,rows:rows}; }catch(e){ return null; } }
-function ikCacheClean(){ var st=document.getElementById('ikCacheStatus'); try{ var freed=0, keys=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k==='ik-signed-cache'||k==='ik_ur_loysales'||k.indexOf('ur_sale_cache_')===0) keys.push(k); } keys.forEach(function(k){ try{ freed+=(k.length+(localStorage.getItem(k)||'').length); localStorage.removeItem(k); }catch(e){} }); try{ if(typeof _signedCache!=='undefined') _signedCache={}; }catch(e){} ikCacheInfo(); if(st) st.textContent='Siap — dibebaskan ~'+(freed/1048576).toFixed(2)+' MB. Refresh app untuk kesan penuh.'; try{ showToast('Cache dibersihkan ~'+(freed/1048576).toFixed(2)+' MB'); }catch(e){} }catch(e){ if(st) st.textContent='Gagal: '+(e.message||e); } }
-try{ var _sb2=document.getElementById('settingBtn'); if(_sb2) _sb2.addEventListener('click', function(){ setTimeout(ikCacheInfo, 80); }); }catch(e){}
 
 
 // ===== HUTANG AMBIL PERIBADI (V46) =====
@@ -5806,23 +5778,6 @@ function _impJanoctAnalyse(text){
     <button id="stokScanRestartBtn" onclick="stokScanOpen()" style="display:none; width:100%; padding:13px; border:0; background:#22C55E; color:#fff; font-size:15px; font-weight:700;">🔄 Cuba Lagi</button>
   </div>
 </div>
-
-<script>
-// V229 - Tambah Invoice buka picker (Invoice Biasa default / Self Billed). Guna handler lama, tak ubah logik.
-(function(){
-  var addBtn=document.getElementById('addBtnTop'); if(!addBtn) return;
-  var openNormal=addBtn.onclick;
-  var closeC=function(){ var m=document.getElementById('addTypeModal'); if(m) m.classList.remove('open'); };
-  addBtn.onclick=function(){ var m=document.getElementById('addTypeModal'); if(m) m.classList.add('open'); };
-  var b1=document.getElementById('addTypeInvoice');
-  if(b1) b1.onclick=function(){ closeC(); if(openNormal) openNormal(); };
-  var b2=document.getElementById('addTypeSB');
-  if(b2) b2.onclick=function(){ closeC(); if(window.ikOpenAddSB) window.ikOpenAddSB(); };
-  var bc=document.getElementById('addTypeClose'); if(bc) bc.onclick=closeC;
-  var bb=document.getElementById('addTypeBack'); if(bb) bb.onclick=closeC;
-  var mm=document.getElementById('addTypeModal'); if(mm) mm.onclick=function(e){ if(e.target===mm) closeC(); };
-})();
-</script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
 </body></html>
