@@ -282,7 +282,7 @@ window.supaDoLogin = async function(){
 <header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
-<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-17</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
+<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-18</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
 <div id="homeTodayInv" onclick="try{gotoTab(\'all\')}catch(e){}" style="display:block;cursor:pointer;background:#F5F3FF;border:1px solid #C4B5FD;border-radius:14px;padding:8px 12px;margin:0 0 4px;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#5B21B6">📋 Invoice hari ni • <span id="homeTodayInvDate" style="white-space:nowrap">—</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayInvTotal" style="font-size:14px;color:#5B21B6">—</b> • <span id="homeTodayInvCount" style="font-size:10px;color:#6D28D9"></span></span></div><div style="font-size:10px;color:#6D28D9;margin-top:2px"><span id="homeTodayInvSub">—</span></div></div>
 <div id="homeTodayOut" onclick="try{gotoTab(\'paid\')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">—</span></b><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B;white-space:nowrap">—</b></div><div style="font-size:11px;color:#B91C1C;margin-top:2px"><span id="homeTodayOutSub">—</span></div><span id="homeTodayOutCount" style="display:none"></span></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
@@ -294,19 +294,19 @@ window.supaDoLogin = async function(){
 </div>
 
 
-<!-- AMBIL STOK KEDAI (LOYVERSE) -->
-<div class="modal" id="stokModal"><div class="sheet" style="background:#F1F2F6;padding:0 14px 14px;max-height:92vh;overflow:auto">
-<div class="closeRow"><button id="stokBack">← Kembali</button><b>🧊 Ambil Stok Kedai</b><button id="stokClose">✕ Tutup</button></div>
-<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
-<div style="margin-top:12px"><label style="color:#0E7490">🎯 Tujuan Ambil Stok</label><input type="hidden" id="stokTujuan" value="kedai">
-<div style="display:flex;gap:8px;margin-top:4px">
-  <button type="button" id="stokTujuanKedai" onclick="stokTujuanSet('kedai')" style="flex:1;padding:12px 8px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#0E7490;color:#fff;border:2px solid #0E7490">🏪 Kedai</button>
-  <button type="button" id="stokTujuanPeribadi" onclick="stokTujuanSet('peribadi')" style="flex:1;padding:12px 8px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#fff;color:#1F2937;border:2px solid #E5E7EB">🏠 Personal</button>
+<!-- PILIH JENIS AMBIL STOK - V258 STYLE 1 -->
+<div class="modal" id="stokTypeModal"><div class="sheet" style="background:#F1F2F6">
+<div class="closeRow"><button id="stokTypeBack">← Kembali</button><b>Ambil Stok Apa?</b><button id="stokTypeClose">✕ Tutup</button></div>
+<button class="btn" id="stokTypeKedai" style="width:100%;padding:22px 16px;text-align:left;background:#0E7490;color:#fff;border:0;border-radius:20px;margin-bottom:12px;box-shadow:0 6px 16px rgba(14,116,144,.35)"><div style="font-size:34px;line-height:1">🏪</div><div style="font-size:19px;font-weight:800;margin-top:10px">Kedai</div></button>
+<button class="btn" id="stokTypePersonal" style="width:100%;padding:22px 16px;text-align:left;background:#9D174D;color:#fff;border:0;border-radius:20px;box-shadow:0 6px 16px rgba(157,23,77,.35)"><div style="font-size:34px;line-height:1">🏠</div><div style="font-size:19px;font-weight:800;margin-top:10px">Personal</div></button>
 </div></div>
 
-
-
+<!-- AMBIL STOK KEDAI (LOYVERSE) -->
+<div class="modal" id="stokModal"><div class="sheet" style="background:#F1F2F6;padding:0 14px 14px;max-height:92vh;overflow:auto">
+<div class="closeRow"><button id="stokBack">← Kembali</button><b id="stokModalTitle">🧊 Ambil Stok Kedai</b><button id="stokClose">✕ Tutup</button></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><label style="color:#0E7490">📅 Tarikh</label><input id="stokDate" type="date" style="text-align:right;font-weight:700;color:#0E7490"></div>
+<input type="hidden" id="stokTujuan" value="kedai">
 </div>
 <div id="stokNamaRow" style="display:none;background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#9D174D">👤 Siapa Ambil?</label><input id="stokNama" type="text" placeholder="🔍 Cari nama / taip nama baru" autocomplete="off" oninput="showStokNamaSuggest(); stokTambahState();" style="width:100%;margin-top:4px"><div id="stokNamaSuggest" style="display:none;background:#fff;border:1px solid #E5E7EB;border-radius:10px;margin-top:6px;overflow:hidden;"></div><div id="stokNamaHint" style="font-size:12px;color:#92400e;font-weight:700;display:none;margin:6px 0 2px;cursor:pointer"></div><div id="stokNamaChips" style="margin-top:6px"></div></div>
 <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px"><label style="color:#0E7490"><div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:12px;margin-bottom:10px">
@@ -4050,8 +4050,9 @@ function stokRefreshCacheInfo(){
   }catch(e){}
 }
 let _loyLastPull = 0;
-async function stokOpen(){
-  try{ const _ts=document.getElementById('stokTujuan'); if(_ts) _ts.value='kedai'; const _th=document.getElementById('stokTujuanHint');  const _sb=document.getElementById('stokSaveBtn'); if(_sb) _sb.textContent='Simpan Sebagai Stok Pakai Kedai'; const _nmI=document.getElementById('stokNama'); if(_nmI) _nmI.value=''; const _nmR=document.getElementById('stokNamaRow'); if(_nmR) _nmR.style.display='none'; try{ stokNamaChipsRender(); }catch(_e){} try{ stokTujuanSet('kedai'); }catch(_e){} }catch(e){}
+async function stokOpen(){ document.getElementById('stokTypeModal').classList.add('open'); return; }
+async function stokOpenForm(_pick){
+  try{ const _ts=document.getElementById('stokTujuan'); if(_ts) _ts.value=(_pick||'kedai'); const _th=document.getElementById('stokTujuanHint');  const _sb=document.getElementById('stokSaveBtn'); if(_sb) _sb.textContent='Simpan Sebagai Stok Pakai Kedai'; const _nmI=document.getElementById('stokNama'); if(_nmI) _nmI.value=''; const _nmR=document.getElementById('stokNamaRow'); if(_nmR) _nmR.style.display='none'; try{ stokNamaChipsRender(); }catch(_e){} try{ stokTujuanSet(_pick||'kedai'); }catch(_e){} try{ const _tt=document.getElementById('stokModalTitle'); if(_tt) _tt.textContent=(_pick==='peribadi'?'🏠 Ambil Stok Personal':'🧊 Ambil Stok Kedai'); }catch(_e){} }catch(e){}
   try{ const dEl=document.getElementById('stokDate'); if(dEl && !dEl.value) dEl.value = (typeof today==='function'?today():new Date().toISOString().slice(0,10)); }catch(e){}
   try{ stokRenderPicked(); }catch(e){}
   let _pullRes = null;
@@ -4093,6 +4094,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
   try{ const _om=localStorage.getItem('ik_orient'); if(_om) _ikOrientMode=_om; if(_om==='landscape'||_om==='landscape-flip'){ const _h=()=>{ try{ ikSetOrient(_om); }catch(e){} document.removeEventListener('pointerdown', _h); }; document.addEventListener('pointerdown', _h); } try{ ikOrientBtnSync(); }catch(e){} }catch(e){}
   try{
     const b=document.getElementById('stokBtnTop'); if(b) b.onclick=()=>stokOpen();
+    const _stk=document.getElementById('stokTypeKedai'); if(_stk) _stk.onclick=()=>{ document.getElementById('stokTypeModal').classList.remove('open'); stokOpenForm('kedai'); };
+    const _stp=document.getElementById('stokTypePersonal'); if(_stp) _stp.onclick=()=>{ document.getElementById('stokTypeModal').classList.remove('open'); stokOpenForm('peribadi'); };
+    const _stb=document.getElementById('stokTypeBack'); if(_stb) _stb.onclick=()=>document.getElementById('stokTypeModal').classList.remove('open');
+    const _stc=document.getElementById('stokTypeClose'); if(_stc) _stc.onclick=()=>document.getElementById('stokTypeModal').classList.remove('open');
     const bk=document.getElementById('stokBack'); if(bk) bk.onclick=()=>stokClose();
     const cl=document.getElementById('stokClose'); if(cl) cl.onclick=()=>stokClose();
     const sb=document.getElementById('stokSearchBtn'); if(sb) sb.onclick=()=>{ stokShowForQuery(document.getElementById('stokSearch').value); };
