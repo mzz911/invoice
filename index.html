@@ -4063,7 +4063,8 @@ async function stokOpenForm(_pick){
   else if(!loyCache.length && _pullRes && _pullRes.ok) loySetStatus('❌ Senarai tak jumpa dalam phone ni, database pun kosong. Import CSV semula.');
   else loySetStatus('');
   try{ const _q = (document.getElementById('stokSearch')||{}).value || ''; stokShowForQuery(_q); }catch(e){}
-  document.getElementById('stokModal').classList.add('open'); try{ stokTambahState(); }catch(e){}
+  try{ var _td=document.getElementById('stokTicketDate'); var _sd=document.getElementById('stokDate'); if(_td && _sd) _td.value=_sd.value; }catch(e){}
+  try{ stokTicketOpen(); }catch(e){} try{ stokTambahState(); }catch(e){}
 }
 function stokClose(){ document.getElementById('stokModal').classList.remove('open'); }
 function stokSave(){
@@ -5718,6 +5719,11 @@ function _impJanoctAnalyse(text){
     <button onclick="stokTicketClose()" style="background:none; border:0; color:#fff; font-size:22px; padding:6px 8px;">←</button><button onclick="stokTicketToggleSettings()" style="background:rgba(255,255,255,.2); border:0; color:#fff; font-size:18px; padding:6px 10px; border-radius:8px;">⚙️</button>
     <button onclick="stokTicketShowDetail()" class="stok-hide-split" style="background:none; border:0; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; gap:6px; padding:6px;">Ticket <span id="stokTicketBadge" style="background:#fff; color:#2E7D32; min-width:22px; height:22px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; padding:0 5px;">0</span></button>
 
+  </div>
+
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-bottom:1px solid #F3F4F6; background:#F8FAFC;">
+    <label style="font-size:14px; font-weight:700; color:#0E7490;">📅 Tarikh</label>
+    <input id="stokTicketDate" type="date" onchange="try{var d=document.getElementById('stokDate'); if(d) d.value=this.value;}catch(e){}" style="padding:7px 8px; border:1px solid #E5E7EB; border-radius:8px; font-size:14px; font-weight:700; color:#0E7490; background:#fff;">
   </div>
 
   <div class="stok-split-shrink" style="display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid #F3F4F6;">
