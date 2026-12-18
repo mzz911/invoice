@@ -3638,7 +3638,7 @@ function stokTicketClose(){ try{ const _vp=document.getElementById('stokVariantP
 function stokTicketRenderCat(){
   const sel=document.getElementById('stokTicketCat'); if(!sel) return;
   const list=stokCatList(); const total=loySearch('', 999999).length;
-  sel.innerHTML='<option value="ALL">Semua</option>' + list.map(o=>'<option value="'+stokCatEsc(o.cat)+'">'+stokCatEsc(o.cat)+' ('+o.n+')</option>').join('');
+  sel.innerHTML='<option value="ALL">✓ Semua Item ('+total+')</option>' + list.map(o=>'<option value="'+stokCatEsc(o.cat)+'">'+stokCatEsc(o.cat)+' ('+o.n+')</option>').join('');
   sel.value=window._stokCat||'ALL';
 }
 function stokTicketCatChanged(v){ window._stokCat=v||'ALL'; stokTicketRenderList(); try{ stokCatRefresh(); }catch(e){} try{ stokTicketRenderCatTabs(); }catch(e){} }
@@ -3681,14 +3681,14 @@ function _ticketRowHtml(g,i){
       const tim=stokIsTimbang(x);
       const nm=String(x.name||'').replace(/</g,'&lt;');
       return '<div data-ticket-item="'+i+'" class="stokTicketRow" style="display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-bottom:1px solid #F3F4F6; cursor:pointer; min-height:74px; box-sizing:border-box; overflow:hidden;">'
-        + '<div class="stokTicketRowIcon" style="width:50px; height:50px; border-radius:10px; background:'+stokTicketTileColor(x.name)+'; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:#374151; flex-shrink:0;">'+(nm.replace(/^[^A-Za-z0-9]+/,'').charAt(0).toUpperCase()||'?')+'</div>'
+        + '<div class="stokTicketRowIcon" style="width:50px; height:50px; border-radius:10px; background:'+stokTicketTileColor(x.name)+'; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:#374151; flex-shrink:0;">'+(nm.charAt(0)||'?')+'</div>'
         + '<div style="flex:1; min-width:0;"><div class="stokTName" style="font-size:16px; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">'+nm+'</div>'
         + '<div class="stokTicketRowSub" style="font-size:13px; color:#9CA3AF; margin-top:2px;">'+(tim?'Harga sekilo':'Sebiji')+'</div></div>'
         + (Number(x.sell||0)>0 ? '<div class="stokTPrice" style="font-size:18px; font-weight:700; text-align:right; flex-shrink:0;">RM '+Number(x.sell||0).toFixed(2)+'<div class="stokTicketRowCost" style="font-size:13px; color:#9CA3AF; font-weight:400;">Kos RM '+Number(x.cost||0).toFixed(2)+' /'+(tim?'KG':'PCS')+'</div></div>' : '<div class="stokTPrice" style="font-size:18px; font-weight:700; text-align:right; flex-shrink:0;">RM '+Number(x.cost||0).toFixed(2)+'<div class="stokTicketRowCost" style="font-size:13px; color:#6B7280; font-weight:600;">/'+(tim?'KG':'PCS')+'</div></div>') + '</div>';
     }
     const nm=String(g.base||'').replace(/</g,'&lt;');
     return '<div data-ticket-item="'+i+'" class="stokTicketRow" style="display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-bottom:1px solid #F3F4F6; cursor:pointer; min-height:74px; box-sizing:border-box; overflow:hidden;">'
-      + '<div class="stokTicketRowIcon" style="width:50px; height:50px; border-radius:10px; background:'+stokTicketTileColor(g.base)+'; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:#374151; flex-shrink:0;">'+(nm.replace(/^[^A-Za-z0-9]+/,'').charAt(0).toUpperCase()||'?')+'</div>'
+      + '<div class="stokTicketRowIcon" style="width:50px; height:50px; border-radius:10px; background:'+stokTicketTileColor(g.base)+'; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; color:#374151; flex-shrink:0;">'+(nm.charAt(0)||'?')+'</div>'
       + '<div style="flex:1; min-width:0;"><div class="stokTName" style="font-size:16px; font-weight:700; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">'+nm+'</div>'
       + '<div class="stokTicketRowSub" style="font-size:13px; color:#9CA3AF; margin-top:2px;">Sebiji</div></div>'
       + '<div class="stokTVariant" style="font-size:15px; font-weight:600; color:#374151; text-align:right; flex-shrink:0; padding-top:4px;">'+g.variants.length+' variants</div></div>';
@@ -5724,11 +5724,6 @@ function _impJanoctAnalyse(text){
 .loy-pop{animation:loyPop .28s ease;}
 </style>
 <style>
-/* V266 - versi 1 kemas: pill kategori, butang bulat, ruang bawah */
-#stokTicketScreen #stokTicketCat{border-radius:999px !important; background:#E8F5E9 !important; border:1px solid #BBDEBC !important; color:#15803D !important; font-weight:800 !important; flex:none !important; width:118px !important;}
-#stokTicketScreen>div:nth-child(3) button{flex:none !important; width:42px !important; height:42px !important; padding:0 !important; border-radius:50% !important; display:inline-flex !important; align-items:center !important; justify-content:center !important;}
-#stokTicketScreen #stokTicketList{padding:10px 0 90px !important;}
-#stokTicketScreen #stokTicketList .stokTicketRowIcon{border-radius:14px !important; font-size:24px !important;}
 /* V264 - search tak kena tindih, bar atas full width bila atas-bawah */
 #stokTicketScreen{background:#F6F7F9 !important;}
 #stokTicketScreen>div:nth-child(2){background:#fff !important; border:0 !important; border-radius:14px !important; margin:10px 10px 0 !important; box-shadow:0 1px 4px rgba(0,0,0,.06) !important; box-sizing:border-box !important;}
@@ -5792,8 +5787,8 @@ function _impJanoctAnalyse(text){
   <div id="stokTicketTakerList" style="margin-top:8px; max-height:220px; overflow:auto;"></div>
 </div>
   <div id="stokTicketList" style="position:absolute; top:152px; bottom:64px; left:0; right:0; overflow-y:auto; padding-bottom:20px;"></div>
-  <div id="stokAddedToast" style="display:none; position:absolute; bottom:132px; left:50%; transform:translateX(-50%); z-index:50; background:#15803D; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap; max-width:92%; overflow:hidden; text-overflow:ellipsis; box-shadow:0 6px 20px rgba(0,0,0,.25);"></div>
-  <button id="stokTicketFloatBtn" onclick="stokTicketShowDetail()" style="position:absolute; bottom:60px; left:50%; transform:translateX(-50%); white-space:nowrap; z-index:15; background:#15803D; color:#fff; border:0; border-radius:999px; padding:12px 18px; font-size:15px; font-weight:800; box-shadow:0 6px 20px rgba(0,0,0,.25);">🛒 Ticket <span id="stokTicketFloatCount">0</span></button>
+  <div id="stokAddedToast" style="display:none; position:absolute; bottom:110px; left:50%; transform:translateX(-50%); z-index:50; background:#15803D; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap; max-width:92%; overflow:hidden; text-overflow:ellipsis; box-shadow:0 6px 20px rgba(0,0,0,.25);"></div>
+  <button id="stokTicketFloatBtn" onclick="stokTicketShowDetail()" style="position:absolute; bottom:56px; right:12px; z-index:15; background:#15803D; color:#fff; border:0; border-radius:999px; padding:12px 18px; font-size:15px; font-weight:800; box-shadow:0 6px 20px rgba(0,0,0,.25);">🛒 Ticket <span id="stokTicketFloatCount">0</span></button>
   <div id="stokTicketCatTabs" class="stok-show-split" style="position:absolute; left:0; right:var(--stokTicketW); bottom:0; height:44px; overflow-x:auto; white-space:nowrap; background:#fff; border-top:1px solid #E5E7EB; padding:0 6px; z-index:10;"></div><div id="stokTicketSaveWrap" style="position:absolute; left:0; right:0; bottom:0; z-index:10;">
     <button id="stokTicketSaveBtn" onclick="stokTicketSave()" style="width:100%; border:0; background:#43A047; color:#fff; padding:10px 0 12px; display:flex; flex-direction:column; align-items:center; line-height:1.3;"><span style="font-size:15px; font-weight:700; letter-spacing:.5px;">SIMPAN</span><span id="stokTicketSaveAmt" style="font-size:17px; font-weight:800;">RM 0.00</span></button>
   </div>
