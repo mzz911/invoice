@@ -5715,16 +5715,19 @@ function _impJanoctAnalyse(text){
 .loy-pop{animation:loyPop .28s ease;}
 </style>
 <style>
-/* V263 - Style 1 kemas: bar atas muat belah kiri, tak sorok bawah Ticket */
+/* V264 - search tak kena tindih, bar atas full width bila atas-bawah */
 #stokTicketScreen{background:#F6F7F9 !important;}
 #stokTicketScreen>div:nth-child(2){background:#fff !important; border:0 !important; border-radius:14px !important; margin:10px 10px 0 !important; box-shadow:0 1px 4px rgba(0,0,0,.06) !important; box-sizing:border-box !important;}
 #stokTicketScreen>div:nth-child(3){background:#fff !important; border:0 !important; border-radius:14px !important; margin:8px 10px 0 !important; box-shadow:0 1px 4px rgba(0,0,0,.06) !important; box-sizing:border-box !important;}
-#stokTicketScreen.stok-split>div:nth-child(2),#stokTicketScreen.stok-split>div:nth-child(3){width:calc(100% - var(--stokTicketW) - 20px) !important; margin-right:0 !important;}
+#stokTicketScreen.stok-split:not(.stok-stack)>div:nth-child(2),#stokTicketScreen.stok-split:not(.stok-stack)>div:nth-child(3){width:calc(100% - var(--stokTicketW) - 20px) !important; margin-right:0 !important;}
 #stokTicketScreen #stokTicketDate{width:108px !important; min-width:0 !important; padding:6px 4px !important; font-size:12px !important;}
 #stokTicketScreen #stokTicketNote{min-width:0 !important; font-size:12px !important;}
 #stokTicketScreen #stokTicketCat{min-width:0 !important; padding:9px 4px !important; font-size:13px !important;}
 #stokTicketScreen>div:nth-child(3) button{flex:none !important; padding:9px 9px !important;}
-#stokTicketScreen #stokTicketList{background:#F6F7F9 !important; padding:10px 0 20px !important;}
+#stokTicketScreen #stokTicketSearchWrap{position:relative !important; z-index:30 !important; background:#F6F7F9 !important; margin:0 10px !important; padding:8px 0 0 !important; box-sizing:border-box !important;}
+#stokTicketScreen.stok-split:not(.stok-stack) #stokTicketSearchWrap{width:calc(100% - var(--stokTicketW) - 20px) !important;}
+#stokTicketScreen #stokTicketList{background:#F6F7F9 !important; padding:10px 0 20px !important; top:172px !important;}
+#stokTicketScreen:has(#stokTicketSearchWrap[style*="block"]) #stokTicketList{top:218px !important;}
 #stokTicketScreen #stokTicketList .stokTicketRow{background:#fff !important; border:0 !important; border-radius:14px !important; margin:0 8px 8px !important; box-shadow:0 1px 4px rgba(0,0,0,.06) !important; min-height:0 !important; padding:10px 12px !important; gap:8px !important;}
 #stokTicketScreen #stokTicketList .stokTName{color:#111827 !important;}
 #stokTicketScreen #stokTicketList .stokTPrice{color:#15803D !important; font-weight:800 !important; white-space:nowrap !important;}
