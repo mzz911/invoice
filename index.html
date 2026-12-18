@@ -282,7 +282,7 @@ window.supaDoLogin = async function(){
 <header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
-<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-18</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
+<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-19</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
 <div id="homeTodayInv" onclick="try{gotoTab(\'all\')}catch(e){}" style="display:block;cursor:pointer;background:#F5F3FF;border:1px solid #C4B5FD;border-radius:14px;padding:8px 12px;margin:0 0 4px;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#5B21B6">📋 Invoice hari ni • <span id="homeTodayInvDate" style="white-space:nowrap">—</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayInvTotal" style="font-size:14px;color:#5B21B6">—</b> • <span id="homeTodayInvCount" style="font-size:10px;color:#6D28D9"></span></span></div><div style="font-size:10px;color:#6D28D9;margin-top:2px"><span id="homeTodayInvSub">—</span></div></div>
 <div id="homeTodayOut" onclick="try{gotoTab(\'paid\')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">—</span></b><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B;white-space:nowrap">—</b></div><div style="font-size:11px;color:#B91C1C;margin-top:2px"><span id="homeTodayOutSub">—</span></div><span id="homeTodayOutCount" style="display:none"></span></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
@@ -450,11 +450,11 @@ window.supaDoLogin = async function(){
 <input type="date" id="csvSaleDate" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin:4px 0 8px">
 <button class="btn btn-light" id="csvSaleCheckBtn" style="width:100%;padding:10px" onclick="csvSaleCheck()">🔍 Semak CSV Dulu</button>
 <div id="csvSalePreview" style="font-size:12px;margin-top:8px"></div>
-<button class="btn btn-green" id="csvSaleImportBtn" style="width:100%;padding:10px;margin-top:8px;opacity:0.5" disabled="" onclick="csvSaleImport()">📥 Import ke Supabase</button>
+<label style="font-size:12px">Ganti 1 tarikh saja (jimat - kosongkan = import semua tarikh dalam CSV)</label> <input type="date" id="csvSaleOneDate" style="width:100%;padding:10px;border:1px solid #E5E7EB;border-radius:10px;margin:4px 0 8px"> <button class="btn btn-green" id="csvSaleImportBtn" style="width:100%;padding:10px;margin-top:8px;opacity:0.5" disabled="" onclick="csvSaleImport()">📥 Import ke Supabase</button>
 
 <div id="csvSaleStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div>
 </div>
-<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-top:10px"> <div style="font-size:13px;font-weight:800">🔄 Tarik Sale Loyverse</div> <div style="font-size:11px;color:#1E40AF;margin:4px 0 8px">Tarik dari checkpoint (<span id="urSettledLabel"></span>) sampai hari ni. Tarikh dah ada di-skip, hari ni refresh. Tarikh lama yang dah betul TAK ditari balik — jimat egress.</div> <button class="btn btn-green" onclick="try{urLoyPull()}catch(e){alert(e)}" style="width:100%;padding:10px">🔄 Tarik Sale Loyverse</button> <div id="urLoyStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div> <div style="display:flex;gap:6px;margin-top:10px"><input type="date" id="urOldDate" style="padding:8px;border:1px solid #BFDBFE;border-radius:10px;flex:1"><button class="btn btn-light" onclick="urPullOldDate()" style="padding:8px 12px">Tarik Tarikh Ni</button></div>  <div id="urOldStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div> </div>
+<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px;margin-top:10px"> <div style="font-size:13px;font-weight:800">🔄 Tarik Sale Loyverse</div> <div style="font-size:11px;color:#1E40AF;margin:4px 0 8px">Tarik dari checkpoint (<span id="urSettledLabel"></span>) sampai hari ni. Tarikh dah ada di-skip, hari ni refresh. Tarikh lama yang dah betul TAK ditari balik — jimat egress.</div> <button class="btn btn-green" onclick="try{urLoyPull()}catch(e){alert(e)}" style="width:100%;padding:10px">🔄 Tarik Sale Loyverse</button> <button class="btn btn-light" onclick="try{_loyDailyBuildOnce()}catch(e){alert(e)}" style="width:100%;padding:10px;margin-top:6px">💾 Simpan Ringkasan Harian (kira sekali, lepas ni jimat egress)</button> <div id="urLoyStatus" style="font-size:11px;color:#1E40AF;margin-top:6px"></div> <div style="display:flex;gap:6px;margin-top:10px"><input type="date" id="urOldDate" style="padding:8px;border:1px solid #BFDBFE;border-radius:10px;flex:1"><button class="btn btn-light" onclick="urPullOldDate()" style="padding:8px 12px">Tarik Tarikh Ni</button></div>  <div id="urOldStatus" style="font-size:11px;color:#1E40AF;margin-top:4px"></div> </div>
 <div style="font-size:12px;font-weight:800;color:#334155;margin-top:10px">📥 IMPORT CSV JAN–OKT</div>
 <div style="font-size:12px;color:#64748B;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:10px;text-align:center">Import CSV janoct-bersih: yang dah ada dalam app <b>skip terus</b>, yang baru masuk semua jadi <b>Belum Bayar</b>. Data lama <b>tak disentuh langsung</b>.</div>
 <button class="btn btn-green" id="importJanoctBtn" style="padding:14px;text-align:left">📥 Import CSV Jan–Okt (Janoct Bersih)</button>
@@ -3827,7 +3827,7 @@ function stokKeypadOk(){
 }
 /* SPLIT VIEW - V192: split SENTIASA - portrait pun kiri list, kanan Ticket. */
 let _stokDetailManual=false;
-function stokTicketIsSplit(){ return false; /* V265: Ticket page lain, senarai lebar penuh */ }
+function stokTicketIsSplit(){ return false; /* V268: Ticket page lain, senarai lebar penuh */ }
 function stokTicketApplySplit(){ const m=document.getElementById('stokTicketScreen'); if(!m) return; const split=stokTicketIsSplit(); m.classList.toggle('stok-split', split); const d=document.getElementById('stokTicketDetail'); if(!d) return; if(split){ d.style.display='block'; d.style.transform='none'; stokTicketRenderDetail(); } else if(!_stokDetailManual){ d.style.display='none'; d.style.transform=''; } }
 window.addEventListener('resize', ()=>{ try{ const m=document.getElementById('stokTicketScreen'); if(m && m.style.display!=='none') stokTicketApplySplit(); }catch(e){} });
 /* ZOOM FONT - V194: A- / A+ kat header, 80%-150%, ingat pilihan */
@@ -4346,11 +4346,89 @@ async function _urSaleFetchPages(from, to){
   }
   return _all;
 }
+
+/* ===== V268 JIMAT EGRESS: ringkasan harian (1 baris sehari) =====
+   Dulu: buka panel = baca 9,464 baris resit dari Supabase.
+   Baru: lepas kira sekali, simpan jumlah sehari dalam loyDaily.
+   Bulan lepas pakai ringkasan je - tak tarik balik. Bulan semasa je refresh. */
+var _loyDaily = {}; var _loyDailyFull = {};
+try{ var _ld = JSON.parse(localStorage.getItem('ik_loy_daily')||'null'); if(_ld){ _loyDaily=_ld.days||{}; _loyDailyFull=_ld.full||{}; } }catch(e){}
+function _loyDailyPersist(){
+  try{ localStorage.setItem('ik_loy_daily', JSON.stringify({days:_loyDaily, full:_loyDailyFull})); }catch(e){}
+  try{
+    if(typeof supaClient!=='undefined' && supaClient && typeof supaUser!=='undefined' && supaUser){
+      supaClient.from('app_meta').upsert({key:'loyDaily', owner_id:supaUser.id, data:{at:Date.now(), days:_loyDaily, full:_loyDailyFull}, updated_at:new Date().toISOString()}, {onConflict:'key'}).then(function(){}).catch(function(){});
+    }
+  }catch(e){}
+}
+function _loyDailyMergeRows(rows){
+  (rows||[]).forEach(function(r){
+    var d=String(r.date||r.receipt_date||'').slice(0,10); if(!d) return;
+    var amt=Number(r.total||r.amount||0);
+    if(!_loyDaily[d]) _loyDaily[d]={date:d, amount:0, count:0};
+    _loyDaily[d].amount=Math.round((_loyDaily[d].amount+amt)*100)/100; _loyDaily[d].count+=1;
+  });
+}
+function _loyDailySetMonth(monthKey, res){
+  (res||[]).forEach(function(x){
+    var d=String(x.date||'').slice(0,10); if(!d) return;
+    _loyDaily[d]={date:d, amount:Math.round(Number(x.amount||0)*100)/100, count:Number(x.count||0)};
+  });
+  if(monthKey!=='ALL') _loyDailyFull[monthKey]=Date.now();
+  _loyDailyPersist();
+}
+function _loyDailyGetMonth(monthKey){
+  var fullAt=_loyDailyFull[monthKey]; if(!fullAt) return null;
+  var isCur=false; try{ var n=new Date(); isCur = (monthKey===(n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'))); }catch(e){}
+  if(isCur && (Date.now()-fullAt>180000)) return null;
+  var out=[];
+  Object.keys(_loyDaily).forEach(function(d){ if(monthKey==='ALL' || String(d).slice(0,7)===monthKey) out.push(_loyDaily[d]); });
+  if(!out.length) return null;
+  out.sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
+  return out;
+}
+async function _loyDailyPullCloud(){
+  try{
+    if(typeof supaClient==='undefined' || !supaClient || typeof supaUser==='undefined' || !supaUser) return;
+    var q=await supaClient.from('app_meta').select('data').eq('key','loyDaily').eq('owner_id', supaUser.id).limit(1);
+    if(q && q.data && q.data.length && q.data[0].data && q.data[0].data.days){
+      var cl=q.data[0].data;
+      Object.keys(cl.days||{}).forEach(function(d){ if(!_loyDaily[d]) _loyDaily[d]=cl.days[d]; });
+      Object.keys(cl.full||{}).forEach(function(k){ if(!_loyDailyFull[k]) _loyDailyFull[k]=cl.full[k]; });
+      _loyDailyPersist();
+    }
+  }catch(e){}
+}
+async function _loyDailyBuildOnce(){
+  var st=document.getElementById('urLoyStatus'); if(st) st.textContent='⏳ Kira ringkasan harian sekali...';
+  try{
+    if(!supaClient) throw new Error('Kena login dulu.');
+    var today=new Date(); var to=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()+1).padStart(2,'0')+'T00:00:00+08:00';
+    var all=await _urSaleFetchPages('2026-01-01T00:00:00+08:00', to);
+    var byDay={};
+    all.forEach(function(r){ var dd=String(r.receipt_date||'').slice(0,10); if(!dd) return; byDay[dd]=byDay[dd]||{date:dd, amount:0, count:0}; byDay[dd].amount+=Number(r.total||0); byDay[dd].count++; });
+    var months={};
+    Object.values(byDay).forEach(function(x){ _loyDaily[x.date]={date:x.date, amount:Math.round(Number(x.amount||0)*100)/100, count:x.count}; months[String(x.date).slice(0,7)]=1; });
+    var n=new Date(); var cur=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+    Object.keys(months).forEach(function(m){ if(m!==cur) _loyDailyFull[m]=Date.now(); });
+    _loyDailyPersist();
+    try{ if(typeof _urSettledSet==='function' && all.length){ var mx=Object.keys(byDay).sort().pop(); if(mx) _urSettledSet(mx); } }catch(e){}
+    if(st) st.textContent='✅ Siap: '+all.length+' resit diringkaskan jadi '+Object.keys(byDay).length+' hari. Lepas ni bulan lepas tak tarik balik.';
+    try{ urSaleFilterLoad(true); }catch(e){}
+  }catch(e){ if(st) st.textContent='❌ '+(e.message||e); }
+}
+
 async function urSaleFilterLoad(_force){
   urSaleFilterInit();
   const sel=document.getElementById('urSaleMonthFilter');
   urSaleFilter = sel ? (sel.value||'ALL') : 'ALL'; urSaleMonthLabel();
   const _k=urSaleFilter||'ALL';
+  if(!_force){
+    try{
+      var _daily=_loyDailyGetMonth(_k);
+      if(_daily){ urSaleFilterSales=_daily; urLoyRender(); urRenderSales(); return; }
+    }catch(e){}
+  }
   const _cached=_urSaleCacheGet(_k);
   const _isCur=_urSaleIsCur(_k);
   if(_cached && _cached.data){ urSaleFilterSales=_cached.data; urLoyRender(); urRenderSales(); }
@@ -4378,7 +4456,7 @@ async function urSaleFilterLoad(_force){
     const byDay={};
     _all.forEach(r=>{ const dd=String(r.receipt_date||'').slice(0,10); if(!dd) return; byDay[dd]=byDay[dd]||{date:dd, amount:0, count:0}; byDay[dd].amount += Number(r.total||0); byDay[dd].count++; });
     const _res = Object.values(byDay).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-    if(urSaleFilter===_k){ urSaleFilterSales=_res; _urSaleCacheSet(_k, _res); urLoyRender(); urRenderSales(); }
+    if(urSaleFilter===_k){ urSaleFilterSales=_res; _urSaleCacheSet(_k, _res); try{ _loyDailySetMonth(_k, _res); }catch(e){} urLoyRender(); urRenderSales(); }
   }catch(e){ /* senyap - papar cache / apa yang ada */ }
   finally{ _urSaleLoading[_k]=false; }
 }
@@ -4742,11 +4820,13 @@ function _csvSaleParseText(txt, fallbackDate){
       if(c.length<=Math.max(dateCol,amtCol)) continue;
       const d = _csvSaleParseDate(c[dateCol]);
       if(!d) continue;
-      if(statusCol>=0){ const st=String(c[statusCol]||'').toLowerCase(); if(/void|cancel|batal/.test(st)) continue; }
+      let _isRefund=false;
+      if(statusCol>=0){ const st=String(c[statusCol]||'').toLowerCase(); if(/void|cancel|batal/.test(st)) continue; if(/refund/.test(st)) _isRefund=true; }
       let amt = _num(c[amtCol]);
       if(!isFinite(amt)) continue;
-      if(typeCol>=0){ const tp=String(c[typeCol]||'').toLowerCase(); if(/refund/.test(tp) && amt>0) amt=-amt; }
-      rows.push({date:d, total:Math.round(amt*100)/100, receipt_no: rnCol>=0 ? String(c[rnCol]||'') : ''});
+      if(typeCol>=0){ const tp=String(c[typeCol]||'').toLowerCase(); if(/refund/.test(tp)) _isRefund=true; }
+      if(_isRefund) amt=-Math.abs(amt);
+      rows.push({date:d, total:Math.round(amt*100)/100, receipt_no: rnCol>=0 ? String(c[rnCol]||'') : '', refund:_isRefund?1:0});
     }
     return {kind:'resit', rows};
   }
@@ -4842,9 +4922,12 @@ async function csvSaleCheck(){
     const skipDates = dates.filter(d=>present.has(d));
     _csvSaleParsed = {parsed, dates, byDate, newDates, skipDates, oldByDate};
     const totAll = parsed.rows.reduce((s,r)=>s+Number(r.total||0),0);
+    const _rf = parsed.rows.filter(r=>r.refund);
+    const _rfTot = _rf.reduce((s,r)=>s+Number(r.total||0),0);
     const totNew = newDates.reduce((s,d)=>s+byDate[d],0);
     const _lbl = parsed.kind==='ringkasan' ? 'CSV Ringkasan (1 hari)' : (parsed.rows.length===dates.length ? 'CSV Harian (1 baris sehari)' : 'CSV Resit (per-resit)');
     let _gantiTxt='';
+    if(_rf.length){ _gantiTxt += '<br>↩️ Refund dalam CSV ni: '+_rf.length+' resit, jumlah RM '+_rfTot.toFixed(2)+' (dah tolak dari jumlah).'; _rf.slice(0,5).forEach(r=>{ _gantiTxt += '<br>• '+r.date+' • resit '+ (r.receipt_no||'-') +' • RM '+Number(r.total||0).toFixed(2); }); }
     if(skipDates.length){
       const _oldTot = skipDates.reduce((s,d)=>s+(oldByDate[d]||0),0);
       const _newTot = skipDates.reduce((s,d)=>s+byDate[d],0);
@@ -4869,7 +4952,13 @@ async function csvSaleImport(){
     // Kalau tak, pilih fail baru lepas tu tekan Import terus akan import data fail lama.
     await csvSaleCheck();
     if(!_csvSaleParsed) throw new Error('Semak CSV dulu - takde tarikh baru.');
-    const {parsed, dates, newDates, skipDates} = _csvSaleParsed;
+    var _pp = _csvSaleParsed; var parsed=_pp.parsed, dates=_pp.dates.slice(), newDates=_pp.newDates.slice(), skipDates=_pp.skipDates.slice();
+    var _one=(document.getElementById('csvSaleOneDate')||{}).value||'';
+    if(_one){
+      if(dates.indexOf(_one)<0) throw new Error('Tarikh '+_one+' takde dalam CSV ni.');
+      parsed={kind:parsed.kind, rows:parsed.rows.filter(function(r){ return r.date===_one; })};
+      dates=[_one]; newDates=newDates.filter(function(d){ return d===_one; }); skipDates=skipDates.filter(function(d){ return d===_one; });
+    }
     if(!dates.length) throw new Error('Takde tarikh dalam CSV ni.');
     if(!supaClient) throw new Error('Kena login dulu.');
     const _nBaru = newDates.length, _nGanti = skipDates.length;
@@ -4893,7 +4982,8 @@ async function csvSaleImport(){
       }
       done+=rowsD.length;
     }
-    if(st) st.textContent='✅ Siap: '+done+' baris masuk ('+_nBaru+' hari baru'+(_nGanti? ', '+_nGanti+' hari diganti' : '')+'). Buka panel Untung Rugi / Sales Harian - sale terus keluar.';
+    try{ dates.forEach(function(d){ delete _loyDaily[d]; }); _loyDailyMergeRows(parsed.rows); _loyDailyPersist(); var _mx=dates.slice().sort().pop(); if(_mx && typeof _urSettledSet==='function') _urSettledSet(_mx); }catch(e){}
+    if(st) st.textContent='✅ Siap: '+done+' baris masuk ('+_nBaru+' hari baru'+(_nGanti? ', '+_nGanti+' hari diganti' : '')+'). Ringkasan harian dah simpan - lepas ni bulan ni tak tarik 9,464 baris balik.';
     _csvSaleParsed=null;
     csvSaleImportBtnSet(false);
   }catch(e){ if(st) st.textContent='❌ '+(e.message||e); }
