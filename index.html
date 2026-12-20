@@ -279,7 +279,7 @@ window.supaDoLogin = async function(){
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V279</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V280</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
 <div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-20</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
@@ -1269,6 +1269,28 @@ async function buildCompressedPdfFromPages(pages){ return '';
     return doc.output('datauristring');
   }catch(e){ return ''; }
 }
+async function buildSharePdfFromPages(pages){ /* V280: Share je - bina PDF on-the-fly dari semua muka, tak simpan */
+  try{
+    if(!pages || !pages.length || !window.jspdf) return '';
+    const { jsPDF }=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    for(let i=0;i<pages.length;i++){
+      if(i>0) doc.addPage();
+      let _psrc=pages[i];
+      try{ _psrc=await supaResolveForView(_psrc); }catch(e){}
+      const im=await new Promise((res)=>{ const x=new Image(); x.onload=()=>res(x); x.onerror=()=>res(null); x.src=_psrc; });
+      if(!im) continue;
+      const pw=doc.internal.pageSize.getWidth(), ph=doc.internal.pageSize.getHeight();
+      const m=6, aw=pw-m*2, ah=ph-m*2;
+      let w=aw, h=Math.round(aw*im.height/im.width);
+      if(h>ah){ h=ah; w=Math.round(ah*im.width/im.height); }
+      const small=await new Promise((r)=>{ const maxW=800, sc=Math.min(1,maxW/im.width); const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(im.width*sc)); cv.height=Math.max(1,Math.round(im.height*sc)); const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0,cv.width,cv.height); const _u=cv.toDataURL('image/jpeg',0.55); cv.width=0; cv.height=0; r(_u); });
+      doc.addImage(small,'JPEG', m+Math.round((aw-w)/2), m+Math.round((ah-h)/2), w, h);
+      await new Promise(r=>setTimeout(r,20));
+    }
+    return doc.output('datauristring');
+  }catch(e){ return ''; }
+}
 async function rebuildPdfFromPages(){ pendingPdf=''; _pendingPdfIsOriginal=false; try{updateAutoPdfBadge();}catch(e){} try{updatePagesUI();}catch(e){} return; try{
    if(_rebuildRunning) return; _rebuildRunning=true;
    if(_pendingPdfIsOriginal && pendingPdf && pendingPdf.length>100){ _rebuildRunning=false; updateAutoPdfBadge(); updatePagesUI(); return; }
@@ -1452,7 +1474,7 @@ async function renderGalleryAllPages(){
   if(bar) bar.style.display='none';
   if(gbar) gbar.style.display='none';
   box.innerHTML='';
-  // V279: SATU gambar je dalam viewer. Dulu buat 4 <img> sekali - gambar belum load tinggi 0, IntersectionObserver ingat semua dah nampak, load 4 sekali -> freeze. Sekarang Next/Prev tukar src satu img je.
+  // V280: SATU gambar je dalam viewer. Dulu buat 4 <img> sekali - gambar belum load tinggi 0, IntersectionObserver ingat semua dah nampak, load 4 sekali -> freeze. Sekarang Next/Prev tukar src satu img je.
   try{
     let _pdfSrc2='';
     try{ if(_viewCtx && _viewCtx.id && typeof invoices!=='undefined'){ const _xv2=invoices.find(y=>y.id===_viewCtx.id); if(_xv2 && _xv2.pdf) _pdfSrc2=_xv2.pdf; } }catch(e){}
@@ -1733,7 +1755,7 @@ async function openImgView(src,title,meta,pdfSrc,ctx,gallery){ try{ if(pdfSrc &&
 }
 // Helper untuk Detail: tekan gambar = view gambar je, tekan PDF = view PDF je
 function openImgViewOnlyImg(src,title,meta,ctx){ openImgView(src,title,meta,'',ctx); }
-// V279: JALAN RINGAN - buka PDF Asal terus dgn iframe Safari. Gambar langsung tak sentuh, elak freeze decode gambar besar lama.
+// V280: JALAN RINGAN - buka PDF Asal terus dgn iframe Safari. Gambar langsung tak sentuh, elak freeze decode gambar besar lama.
 async function openPdfLight(pdf,title,meta,ctx){
   try{ _pdfRenderToken++; }catch(e){}
   _viewGallery=null; _viewGalleryIdx=0; _viewGalleryPV='';
@@ -1757,7 +1779,7 @@ async function openPdfLight(pdf,title,meta,ctx){
       if(src && String(src).startsWith('IDB:')){ try{ const _ld=await resolvePdfData(src); if(_ld) src=_ld; }catch(e){} }
       const _box=document.getElementById('imgViewPdfPages'); if(!_box) return;
       if(!src || String(src).startsWith('SUPA:') || String(src).startsWith('IDB:')){
-        // V279: PDF dah mati (link tamat / tak jumpa) - JANGAN buntu kat error. Gambar pages masih ada, jatuh balik ke gambar (satu muka je, cara V279).
+        // V280: PDF dah mati (link tamat / tak jumpa) - JANGAN buntu kat error. Gambar pages masih ada, jatuh balik ke gambar (satu muka je, cara V280).
         try{
           const _xiv2=(ctx && ctx.id && typeof invoices!=='undefined') ? invoices.find(y=>y.id===ctx.id) : null;
           const _pgs=_xiv2 ? ((_xiv2.pages && _xiv2.pages.length ? _xiv2.pages.slice().filter(Boolean) : (_xiv2.img ? [_xiv2.img] : []))) : [];
@@ -1797,7 +1819,7 @@ async function openDetail(id){ const x=invoices.find(y=>y.id===id); if(!x)return
       const _card0=b.querySelector('#dInvCard'); if(_card0) _card0.after(_pdfRow); else b.prepend(_pdfRow);
     }
   }
- const _dCard=b.querySelector('#dInvCard'); if(_dCard){ const _dCardOpen=()=>{ /* V279: GAMBAR DULU. Dulu PDF dulu -> iframe Safari tunjuk PDF ikut saiz asal, terpotong kanan. Gambar ada width:100% + object-fit:contain, tu yang ngam2 dulu. PDF cuma untuk invoice yang memang takde gambar. */ const _allPages=(x.pages && x.pages.length ? x.pages.slice().filter(Boolean) : (x.img ? [x.img] : [])); if(_allPages.length>1){ const _items=_allPages.map(pp=>({img:pp, pdf:'', name:x.name, inv:x.inv, date:x.date})); openImgView(_allPages[0],'Gambar Invoice - '+x.name,x.inv+' • '+x.date+' • Muka 1 / '+_allPages.length,x.pdf||'',{kind:'invoice',id:x.id},{items:_items, idx:0}); } else if(_allPages.length===1){ openImgViewOnlyImg(_allPages[0],'Gambar Invoice - '+x.name,x.inv+' • '+x.date,{kind:'invoice',id:x.id}); } else if(x.pdf){ openImgViewOnlyPdf(x.pdf,'PDF - '+x.name,x.inv+' • '+x.date,x.img,{kind:'invoice',id:x.id}); } else { _openEditFromDetail(); } }; let _dT0=0,_dTapAt=0,_dSx=0,_dSy=0; _dCard.onclick=()=>{ if(Date.now()-_dTapAt<600) return; _dCardOpen(); }; _dCard.addEventListener('touchstart',e=>{ const _tt=e.touches[0]; _dSx=_tt.clientX; _dSy=_tt.clientY; _dT0=Date.now(); },{passive:true}); _dCard.addEventListener('touchend',e=>{ const _te=e.changedTouches&&e.changedTouches[0]; if(!_te) return; if(Math.abs(_te.clientX-_dSx)<15 && Math.abs(_te.clientY-_dSy)<15 && Date.now()-_dT0<600){ _dTapAt=Date.now(); _dCardOpen(); } },{passive:true}); const _dvb=b.querySelector('#dViewBtn'); if(_dvb){ if(!((x.pages&&x.pages.length)||x.img||x.pdf)) _dvb.style.display='none'; _dvb.onclick=()=>{ _dvb.textContent='⏳ Buka...'; _dCardOpen(); setTimeout(()=>{ try{ _dvb.textContent='👁 Lihat Gambar Invoice'; }catch(e){} },2000); }; _dvb.addEventListener('touchend',e=>{ e.preventDefault(); _dvb.textContent='⏳ Buka...'; _dCardOpen(); setTimeout(()=>{ try{ _dvb.textContent='👁 Lihat Gambar Invoice'; }catch(e){} },2000); },{passive:false}); } }
+ const _dCard=b.querySelector('#dInvCard'); if(_dCard){ const _dCardOpen=()=>{ /* V280: GAMBAR DULU. Dulu PDF dulu -> iframe Safari tunjuk PDF ikut saiz asal, terpotong kanan. Gambar ada width:100% + object-fit:contain, tu yang ngam2 dulu. PDF cuma untuk invoice yang memang takde gambar. */ const _allPages=(x.pages && x.pages.length ? x.pages.slice().filter(Boolean) : (x.img ? [x.img] : [])); if(_allPages.length>1){ const _items=_allPages.map(pp=>({img:pp, pdf:'', name:x.name, inv:x.inv, date:x.date})); openImgView(_allPages[0],'Gambar Invoice - '+x.name,x.inv+' • '+x.date+' • Muka 1 / '+_allPages.length,x.pdf||'',{kind:'invoice',id:x.id},{items:_items, idx:0}); } else if(_allPages.length===1){ openImgViewOnlyImg(_allPages[0],'Gambar Invoice - '+x.name,x.inv+' • '+x.date,{kind:'invoice',id:x.id}); } else if(x.pdf){ openImgViewOnlyPdf(x.pdf,'PDF - '+x.name,x.inv+' • '+x.date,x.img,{kind:'invoice',id:x.id}); } else { _openEditFromDetail(); } }; let _dT0=0,_dTapAt=0,_dSx=0,_dSy=0; _dCard.onclick=()=>{ if(Date.now()-_dTapAt<600) return; _dCardOpen(); }; _dCard.addEventListener('touchstart',e=>{ const _tt=e.touches[0]; _dSx=_tt.clientX; _dSy=_tt.clientY; _dT0=Date.now(); },{passive:true}); _dCard.addEventListener('touchend',e=>{ const _te=e.changedTouches&&e.changedTouches[0]; if(!_te) return; if(Math.abs(_te.clientX-_dSx)<15 && Math.abs(_te.clientY-_dSy)<15 && Date.now()-_dT0<600){ _dTapAt=Date.now(); _dCardOpen(); } },{passive:true}); const _dvb=b.querySelector('#dViewBtn'); if(_dvb){ if(!((x.pages&&x.pages.length)||x.img||x.pdf)) _dvb.style.display='none'; _dvb.onclick=()=>{ _dvb.textContent='⏳ Buka...'; _dCardOpen(); setTimeout(()=>{ try{ _dvb.textContent='👁 Lihat Gambar Invoice'; }catch(e){} },2000); }; _dvb.addEventListener('touchend',e=>{ e.preventDefault(); _dvb.textContent='⏳ Buka...'; _dCardOpen(); setTimeout(()=>{ try{ _dvb.textContent='👁 Lihat Gambar Invoice'; }catch(e){} },2000); },{passive:false}); } }
  const di=b.querySelector('#dInvImg'); const dpb=b.querySelector('#dPdfBtn'); if(dpb) dpb.onclick=()=>openImgViewOnlyPdf(x.pdf,'PDF - '+x.name,x.inv+' • '+x.date,x.img,{kind:'invoice',id:x.id});
  const rpb=b.querySelector('#recoverPagesBtn'); if(rpb) rpb.onclick=async()=>{ rpb.textContent='⏳ Pulihkan...'; rpb.disabled=true; try{ const rec=await supaRecoverPagesFromPdf(x); if(rec && rec.length>1){ x.pages=rec.slice(); if(!x.img) x.img=rec[0]; try{ save(); }catch(e){} showToast('Dipulihkan - '+rec.length+' pages dari PDF Asal'); openDetail(id); } else { rpb.textContent='🔄 Pulihkan Page 2 dari PDF Asal'; rpb.disabled=false; showToast('PDF Asal cuma ada 1 muka / tak dapat baca - cuba Lihat PDF Asal'); } }catch(e){ rpb.textContent='🔄 Pulihkan Page 2 dari PDF Asal'; rpb.disabled=false; } };
  const _dPayBox=b.querySelector('#dPayPages');
@@ -2642,12 +2664,12 @@ if(String(inv||'').trim().toUpperCase().startsWith('CN') && price>0) price=-Math
   const _dup = invoices.find(y=> y.id!==editId && String(y.inv||'').trim().toUpperCase()===String(inv||'').trim().toUpperCase() && String(y.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());
   if(_dup){ alert('Dah ada invoice sama!\n\n'+_dup.name+' - '+_dup.inv+' - '+fmtDate(_dup.date)+' - '+fmt(signedPrice(_dup))+'\n\nTukar No Invoice lain dulu.'); return; }
   if(!date) date=today(); const isCash=!!document.getElementById('fCash')?.checked; const isBank=!!document.getElementById('fBank')?.checked; const bankPayDate=document.getElementById('fPayDate')?.value||date; const payDateToUse=isBank?bankPayDate:date; const payMethodToUse=isCash?'Cash':isBank?'Bank Transfer':''; let becamePaid=false; let becamePaidMethod=''; let _savedIdCapture=editId||''; if(editId){ const x=invoices.find(y=>y.id===editId);
-    let _pdfField=''; /* V279: simpan gambar je, PDF tak simpan */ try{ if(x.pdf && String(x.pdf).startsWith('IDB:')) idbDeletePdf(String(x.pdf).slice(4)); }catch(e){}
+    let _pdfField=''; /* V280: simpan gambar je, PDF tak simpan */ try{ if(x.pdf && String(x.pdf).startsWith('IDB:')) idbDeletePdf(String(x.pdf).slice(4)); }catch(e){}
     // Kalau PDF baru besar, pindah ke IndexedDB
     if(_pdfField && String(_pdfField).startsWith('data:') && _pdfField.length>500*1024){ const _k='inv_'+x.id; idbSavePdf(_k, _pdfField); _pdfField='IDB:'+_k; }
     const _pagesToSave=(!_editPagesTouched && _editOrigPages.length>pendingPages.length) ? _editOrigPages.slice() : pendingPages.slice(); Object.assign(x,{name,inv,price,date,cat,note,isSelfBilled:_isSB,selfItems:_isSB?sbItems.map(s=>({name:s.name,qty:s.qty,unit:s.unit||'kg',price:s.price})): (x.selfItems||[]),img:(_pagesToSave[0]||pendingImg||x.img), pdf:_pdfField, hasPdf:!!_pdfField, pages:_pagesToSave, _editedAt:Date.now()}); if(x.paid && x.payMethod==='Cash' && isCash){ x.payDate=date; } if(x.paid && x.payMethod==='Bank Transfer' && isBank){ x.payDate=bankPayDate; } if(x.paid && (isCash||isBank) && x.payMethod!==payMethodToUse){ x.payMethod=payMethodToUse; x.payDate=payDateToUse; } if(!x.paid && (isCash||isBank)){ const _pv=nextPV(payDateToUse); Object.assign(x,{paid:true,pv:_pv,payDate:payDateToUse,payMethod:payMethodToUse,split:null,paymentImg:'',paymentPdf:'',onHold:false,holdId:'',holdDate:''}); becamePaid=true; becamePaidMethod=payMethodToUse; }
   } else { const _newId=Date.now().toString(); _savedIdCapture=_newId;
-  let _pdfField=''; /* V279: simpan gambar je, PDF tak simpan */
+  let _pdfField=''; /* V280: simpan gambar je, PDF tak simpan */
   if(_pdfField && _pdfField.length>500*1024){ const _k='inv_'+_newId; idbSavePdf(_k, _pdfField); _pdfField='IDB:'+_k; }
   if(isCash||isBank){ const _pv=nextPV(payDateToUse); invoices.unshift({id:_newId,_editedAt:Date.now(),name,inv,price,date,cat,note,isSelfBilled:_isSB,selfItems:_isSB?sbItems.map(s=>({name:s.name,qty:s.qty,unit:s.unit||'kg',price:s.price})):[],img:(pendingPages[0]||pendingImg),pdf:_pdfField, pages:pendingPages.slice(),hasPdf:!!_pdfField,paid:true,pv:_pv,payDate:payDateToUse,payMethod:payMethodToUse,split:null,paymentImg:'',paymentPdf:''}); becamePaid=true; becamePaidMethod=payMethodToUse; } else { invoices.unshift({id:_newId,_editedAt:Date.now(),name,inv,price,date,cat,note,isSelfBilled:_isSB,selfItems:_isSB?sbItems.map(s=>({name:s.name,qty:s.qty,unit:s.unit||'kg',price:s.price})):[],img:(pendingPages[0]||pendingImg),pdf:_pdfField, pages:pendingPages.slice(),hasPdf:!!_pdfField,paid:false,pv:'',payDate:'',payMethod:'',paymentImg:'',paymentPdf:''}); } } save(); document.getElementById('addModal').classList.remove('open'); const _sb2=document.getElementById('supSuggest'); if(_sb2) _sb2.style.display='none'; const _sh2=document.getElementById('supHint'); if(_sh2) _sh2.style.display='none'; const _savedId2=_savedIdCapture||''; let _savedPv2=''; try{ const _sx2=invoices.find(y=>y.id===_savedId2); _savedPv2=_sx2?(_sx2.pv||''):''; }catch(e){} _pinSavedId=_savedId2; _pinSavedPv=_savedPv2; _pinJustSet=true; _pinMark([_savedId2]); if(_urgentThisSave){ const _sxU=invoices.find(y=>y.id===_savedId2); if(_sxU && !_sxU.paid){ makeHoldFromIds([_savedId2]); return; } } if(becamePaid){ selected.clear(); render(); showToast('Invoice disimpan - Dah Bayar ('+becamePaidMethod+')'); } else { const _isPaidNow2=(()=>{ try{ const _sx=invoices.find(y=>y.id===_savedId2); return !!(_sx&&_sx.paid); }catch(e){ return false; } })(); if(cat==='personal'){ try{ gotoTab('personal'); }catch(e){ render(); } } else if(tab==='personal'){ try{ gotoTab('all'); }catch(e){ render(); } } else { render(); } showToast('Invoice disimpan'); } };
 const _asu=document.getElementById('addSaveUrgent'); if(_asu) _asu.onclick=()=>{ _saveAsUrgent=true; document.getElementById('addSave').click(); };
@@ -2797,7 +2819,7 @@ processFile = function(file,isScan,target){
       try{
         if(all && all.length){
           showToast('Compress PDF - '+all.length+' muka...');
-          const _comp=''; /* V279: PDF tak simpan dah - gambar je */
+          const _comp=''; /* V280: PDF tak simpan dah - gambar je */
           if(_comp && _comp.length>100 && _comp.length < pdfUrl.length){
             const _kbOld=Math.round(pdfUrl.length/1024), _kbNew=Math.round(_comp.length/1024);
             if(target==='pay' || target==='payDetail' || target==='payPV'){ pendingPayPdf=''; }
@@ -2847,7 +2869,7 @@ processFile = function(file,isScan,target){
         if(pvInfo){ const items=invoices.filter(x=>x.paid&&x.pv===pvInfo.pv&&x.payDate===pvInfo.payDate); items.forEach(x=>{ x.paymentImg=thumb; x.paymentPages=all.slice(); if(pendingPayPdf) x.paymentPdf=pendingPayPdf; }); if(items.length){ save(); render(); openPVDetail(pvInfo.pv,pvInfo.payDate); showToast(window._lastPdfCompress||('Resit PDF disimpan - '+items.length+' invoice, '+all.length+' muka')); } }
       } else if(target==='payInv'){
         const _id2 = _payInvTargetId || window._payInvTargetId;
-        if(_id2){ pendingInvPdfs[_id2]=''; /* V279: gambar je */ pendingInvImgs[_id2]=thumb; pendingInvPages[_id2]=all.slice(); deleteInvImgs[_id2]=false; renderPayInvList(); showToast((window._lastPdfCompress||('Gambar invoice dimasukkan - '+all.length+' muka'))); }
+        if(_id2){ pendingInvPdfs[_id2]=''; /* V280: gambar je */ pendingInvImgs[_id2]=thumb; pendingInvPages[_id2]=all.slice(); deleteInvImgs[_id2]=false; renderPayInvList(); showToast((window._lastPdfCompress||('Gambar invoice dimasukkan - '+all.length+' muka'))); }
       } else {
         // Invoice biasa / Tambah / Edit - hormat Add / Replace, JANGAN buang pages lama
         if(_pendingPageAction && _pendingPageAction.mode==='add'){
@@ -2869,7 +2891,7 @@ processFile = function(file,isScan,target){
     if(!_id){ showToast('Pilih invoice dulu'); return; }
     if(file && (/\.pdf$/i.test(file.name||'') || file.type==='application/pdf')){
       showToast('Baca PDF - semua muka...');
-      const _r=new FileReader(); _r.onload=()=>{ const pdfUrl=_r.result; pendingInvPdfs[_id]=''; /* V279: gambar je */ pdfAllPagesToDataUrls(pdfUrl).then(async all=>{ if(!all||!all.length) return; pendingInvImgs[_id]=all[0]; pendingInvPages[_id]=all.slice(); deleteInvImgs[_id]=false; try{ if(all.length<=3 && pdfUrl.length<=2.5*1024*1024){ const _c=await buildCompressedPdfFromPages(all); if(_c && _c.length>100 && _c.length < pdfUrl.length){ pendingInvPdfs[_id]=''; showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } else { showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } } else { pendingInvPdfs[_id]=''; showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } }catch(e){ showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } renderPayInvList(); }); }; _r.readAsDataURL(file); return;
+      const _r=new FileReader(); _r.onload=()=>{ const pdfUrl=_r.result; pendingInvPdfs[_id]=''; /* V280: gambar je */ pdfAllPagesToDataUrls(pdfUrl).then(async all=>{ if(!all||!all.length) return; pendingInvImgs[_id]=all[0]; pendingInvPages[_id]=all.slice(); deleteInvImgs[_id]=false; try{ if(all.length<=3 && pdfUrl.length<=2.5*1024*1024){ const _c=await buildCompressedPdfFromPages(all); if(_c && _c.length>100 && _c.length < pdfUrl.length){ pendingInvPdfs[_id]=''; showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } else { showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } } else { pendingInvPdfs[_id]=''; showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } }catch(e){ showToast('Gambar invoice dimasukkan - '+all.length+' muka'); } renderPayInvList(); }); }; _r.readAsDataURL(file); return;
     }
     // Gambar biasa - resize, terus pending, tak masuk Crop
     const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=async ()=>{ const maxW=1200, sc=Math.min(1,maxW/img.width); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); const ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,cv.width,cv.height); const out=cv.toDataURL('image/jpeg',0.72); pendingInvImgs[_id]=out; pendingInvPages[_id]=[out]; deleteInvImgs[_id]=false; try{ const _c=await buildCompressedPdfFromPages([out]); pendingInvPdfs[_id]=_c||''; }catch(e){ pendingInvPdfs[_id]=''; } renderPayInvList(); showToast(pendingInvPdfs[_id] ? 'Gambar -> PDF compressed siap' : 'Gambar invoice dimasukkan'); }; img.src=r.result; }; r.readAsDataURL(file); return;
@@ -2939,7 +2961,30 @@ function _viewerDelete(){
   }
   save(); render(); if(document.getElementById('payModal')?.classList.contains('open')){ try{ renderPayInvList(); }catch(e){} } document.getElementById('imgViewModal').classList.remove('open'); showToast('Gambar dipadam');
 }
-async function _viewerShare(){   try{     const _rawTitle = document.getElementById('imgViewTitle')?.textContent||'invoice';     let _clean = String(_rawTitle).replace(/^Gambar Invoice\s*-\s*/,'').replace(/^Resit Payment\s*-\s*/,'').replace(/^Gambar\s*-\s*/,'');     _clean = _clean.replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,60) || 'invoice';     async function _fetchShareBlob(_src){       let _u=_src;       if(!_u) return null;       if(String(_u).startsWith('SUPA:')){ try{ _u=await supaResolveForView(_u); }catch(e){} }       if(String(_u).startsWith('IDB:')){ try{ _u=await resolvePdfData(_u); }catch(e){ return null; } }       if(String(_u).startsWith('IDBIMG:')){ const _k=String(_u).slice(7); if(typeof _imgCache!=='undefined' && _imgCache[_k]) _u=_imgCache[_k]; else { try{ _u=await idbLoadPdf(_k); }catch(e){ return null; } } }       if(!_u || String(_u).startsWith('SUPA:') || String(_u).startsWith('IDB')) return null;       const _r=await fetch(_u);       if(!_r.ok) throw new Error('fetch gagal '+_r.status);       const _b=await _r.blob();       return _b;     }     async function _shareBlob(_blob,_fname,_type){       if(!_blob || !_blob.size) throw new Error('fail kosong (0KB)');       const _file=new File([_blob], _fname, {type:_type});       if(navigator.share && navigator.canShare && navigator.canShare({files:[_file]})){ await navigator.share({files:[_file]}); return; } /* V11: JANGAN pass title - iOS Safari jadikan title tu file text kedua bila Save to Files, jadi ada 2 file. File name dah ada kat File object. */       const _url=URL.createObjectURL(_blob); const _a=document.createElement('a'); _a.href=_url; _a.download=_fname; _a.click(); setTimeout(()=>URL.revokeObjectURL(_url),5000);     }     if(_viewPdfSrc){       try{         const _pb=await _fetchShareBlob(_viewPdfSrc);         if(_pb && _pb.size>0){ await _shareBlob(_pb, _clean+'.pdf', 'application/pdf'); return; }         if(_viewImgSrc) showToast('PDF tak dapat load (0KB / hilang) - share gambar je');       }catch(_e){         if(!_viewImgSrc){ showToast('Share tak dapat: PDF tak dapat load - '+(_e.message||_e)); return; }         showToast('PDF tak dapat load - share gambar je');       }     }     if(!_viewImgSrc){ showToast('Tiada gambar / PDF untuk share'); return; }     try{       const _ib=await _fetchShareBlob(_viewImgSrc);       if(!_ib || !_ib.size){ showToast('Gambar tak dapat load (0KB) - cuba tutup & buka balik invoice ni'); return; }       const _ext=(_ib.type && String(_ib.type).includes('png')) ? '.png' : '.jpg';       const _itype=_ib.type||'image/jpeg';       await _shareBlob(_ib, _clean+_ext, _itype);     }catch(e){ if(String(e).includes('Abort')) return; showToast('Share tak dapat: '+(e.message||e)); }   }catch(e){ if(String(e).includes('Abort')) return; showToast('Share tak dapat: '+(e.message||e)); } }
+async function _viewerShare(){   try{     const _rawTitle = document.getElementById('imgViewTitle')?.textContent||'invoice';     let _clean = String(_rawTitle).replace(/^Gambar Invoice\s*-\s*/,'').replace(/^Resit Payment\s*-\s*/,'').replace(/^Gambar\s*-\s*/,'');     _clean = _clean.replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,60) || 'invoice';     async function _fetchShareBlob(_src){       let _u=_src;       if(!_u) return null;       if(String(_u).startsWith('SUPA:')){ try{ _u=await supaResolveForView(_u); }catch(e){} }       if(String(_u).startsWith('IDB:')){ try{ _u=await resolvePdfData(_u); }catch(e){ return null; } }       if(String(_u).startsWith('IDBIMG:')){ const _k=String(_u).slice(7); if(typeof _imgCache!=='undefined' && _imgCache[_k]) _u=_imgCache[_k]; else { try{ _u=await idbLoadPdf(_k); }catch(e){ return null; } } }       if(!_u || String(_u).startsWith('SUPA:') || String(_u).startsWith('IDB')) return null;       const _r=await fetch(_u);       if(!_r.ok) throw new Error('fetch gagal '+_r.status);       const _b=await _r.blob();       return _b;     }     async function _shareBlob(_blob,_fname,_type){       if(!_blob || !_blob.size) throw new Error('fail kosong (0KB)');       const _file=new File([_blob], _fname, {type:_type});       if(navigator.share && navigator.canShare && navigator.canShare({files:[_file]})){ await navigator.share({files:[_file]}); return; } /* V11: JANGAN pass title - iOS Safari jadikan title tu file text kedua bila Save to Files, jadi ada 2 file. File name dah ada kat File object. */       const _url=URL.createObjectURL(_blob); const _a=document.createElement('a'); _a.href=_url; _a.download=_fname; _a.click(); setTimeout(()=>URL.revokeObjectURL(_url),5000);     }     if(_viewPdfSrc){       try{         const _pb=await _fetchShareBlob(_viewPdfSrc);         if(_pb && _pb.size>0){ await _shareBlob(_pb, _clean+'.pdf', 'application/pdf'); return; }         if(_viewImgSrc) showToast('PDF tak dapat load (0KB / hilang) - share gambar je');       }catch(_e){         if(!_viewImgSrc){ showToast('Share tak dapat: PDF tak dapat load - '+(_e.message||_e)); return; }         showToast('PDF tak dapat load - share gambar je');       }     }     // V280: banyak muka -> auto bina PDF dari SEMUA muka, share PDF tu. Tak simpan.
+    try{
+      let _sharePages=null;
+      if(_viewCtx && _viewCtx.kind==='invoice' && _viewCtx.id){
+        const _iv=invoices.find(x=>x.id===_viewCtx.id);
+        if(_iv) _sharePages=(_iv.pages && _iv.pages.length ? _iv.pages.slice() : (_iv.img ? [_iv.img] : []));
+      } else if(_viewCtx && (_viewCtx.kind==='payment'||_viewCtx.kind==='paymentPV') && _viewCtx.id){
+        const _iv=invoices.find(x=>x.id===_viewCtx.id);
+        if(_iv) _sharePages=(_iv.paymentPages && _iv.paymentPages.length ? _iv.paymentPages.slice() : (_iv.paymentImg ? [_iv.paymentImg] : []));
+      } else if(_viewCtx && _viewCtx.kind==='payInvPreview' && _viewCtx.id){
+        _sharePages=(pendingInvPages[_viewCtx.id]||[]).slice();
+      }
+      if(_sharePages && _sharePages.length>1){
+        showToast('Bina PDF - '+_sharePages.length+' muka...');
+        const _pdfStr=await buildSharePdfFromPages(_sharePages);
+        if(_pdfStr && _pdfStr.length>100){
+          const _resp=await fetch(_pdfStr); const _blob=await _resp.blob();
+          await _shareBlob(_blob, _clean+'.pdf', 'application/pdf');
+          return;
+        }
+        showToast('PDF tak dapat bina - share gambar sekeping je');
+      }
+    }catch(_e){}
+    if(!_viewImgSrc){ showToast('Tiada gambar / PDF untuk share'); return; }     try{       const _ib=await _fetchShareBlob(_viewImgSrc);       if(!_ib || !_ib.size){ showToast('Gambar tak dapat load (0KB) - cuba tutup & buka balik invoice ni'); return; }       const _ext=(_ib.type && String(_ib.type).includes('png')) ? '.png' : '.jpg';       const _itype=_ib.type||'image/jpeg';       await _shareBlob(_ib, _clean+_ext, _itype);     }catch(e){ if(String(e).includes('Abort')) return; showToast('Share tak dapat: '+(e.message||e)); }   }catch(e){ if(String(e).includes('Abort')) return; showToast('Share tak dapat: '+(e.message||e)); } }
 // imgViewDeleteTop dah buang - Delete hanya kat bottom bar
 document.getElementById('imgViewDeleteBtn').onclick=()=>_viewerDelete();
 document.getElementById('imgViewShareBtn').onclick=()=>_viewerShare();
@@ -3916,7 +3961,7 @@ function stokKeypadOk(){
 }
 /* SPLIT VIEW - V192: split SENTIASA - portrait pun kiri list, kanan Ticket. */
 let _stokDetailManual=false;
-function stokTicketIsSplit(){ return false; /* V279: Ticket page lain, senarai lebar penuh */ }
+function stokTicketIsSplit(){ return false; /* V280: Ticket page lain, senarai lebar penuh */ }
 function stokTicketApplySplit(){ const m=document.getElementById('stokTicketScreen'); if(!m) return; const split=stokTicketIsSplit(); m.classList.toggle('stok-split', split); const d=document.getElementById('stokTicketDetail'); if(!d) return; if(split){ d.style.display='block'; d.style.transform='none'; stokTicketRenderDetail(); } else if(!_stokDetailManual){ d.style.display='none'; d.style.transform=''; } }
 window.addEventListener('resize', ()=>{ try{ const m=document.getElementById('stokTicketScreen'); if(m && m.style.display!=='none') stokTicketApplySplit(); }catch(e){} });
 /* ZOOM FONT - V194: A- / A+ kat header, 80%-150%, ingat pilihan */
@@ -4436,7 +4481,7 @@ async function _urSaleFetchPages(from, to){
   return _all;
 }
 
-/* ===== V279 JIMAT EGRESS: ringkasan harian (1 baris sehari) =====
+/* ===== V280 JIMAT EGRESS: ringkasan harian (1 baris sehari) =====
    Dulu: buka panel = baca 9,464 baris resit dari Supabase.
    Baru: lepas kira sekali, simpan jumlah sehari dalam loyDaily.
    Bulan lepas pakai ringkasan je - tak tarik balik. Bulan semasa je refresh. */
