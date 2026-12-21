@@ -279,10 +279,10 @@ window.supaDoLogin = async function(){
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V284</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V285</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
-<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-20</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
+<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-21</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
 <div id="homeTodayInv" onclick="try{gotoTab(\'all\')}catch(e){}" style="display:block;cursor:pointer;background:#F5F3FF;border:1px solid #C4B5FD;border-radius:14px;padding:8px 12px;margin:0 0 4px;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#5B21B6">📋 Invoice hari ni • <span id="homeTodayInvDate" style="white-space:nowrap">—</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayInvTotal" style="font-size:14px;color:#5B21B6">—</b> • <span id="homeTodayInvCount" style="font-size:10px;color:#6D28D9"></span></span></div><div style="font-size:10px;color:#6D28D9;margin-top:2px"><span id="homeTodayInvSub">—</span></div></div>
 <div id="homeTodayOut" onclick="try{gotoTab(\'paid\')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">—</span></b><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B;white-space:nowrap">—</b></div><div style="font-size:11px;color:#B91C1C;margin-top:2px"><span id="homeTodayOutSub">—</span></div><span id="homeTodayOutCount" style="display:none"></span></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
@@ -356,7 +356,7 @@ window.supaDoLogin = async function(){
 <!-- PV DETAIL -->
 <div class="modal" id="pvModal"><div class="sheet"><div class="closeRow"><button id="pvBack">← Kembali</button><b id="pvModalTitle">Detail PV</b><button id="pvClose">✕ Tutup</button></div><div id="pvBody"></div></div></div>
 
-<!-- FILTER -->
+<!-- DUIT KELUAR REPORT --> <div class="modal" id="dkModal"><div class="sheet"><div class="closeRow"><button id="dkBack">← Kembali</button><b id="dkModalTitle">Duit Keluar</b><button id="dkClose">✕ Tutup</button></div><div id="dkBody"></div><div style="padding:10px 0 4px"><button class="btn btn-green" id="dkShareBtn" style="width:100%">📤 Share Report</button></div></div></div>  <!-- FILTER -->
 <div class="modal" id="filterModal"><div class="sheet"><div class="closeRow"><button id="filterBack">← Kembali</button><b>Filter</b><button id="filterClose">✕ Tutup</button></div>
 <label>Kategori</label><select id="fltCat"><option value="">Semua kategori</option><optgroup label="🏪 KEDAI — akaun kedai"><option value="stock">stock</option><option value="kegunaan kedai">kegunaan kedai</option><option value="utilities">utilities</option><option value="sewa">sewa</option><option value="transport">transport</option><option value="baiki">baiki</option><option value="lesen">lesen</option><option value="gaji">gaji</option><option value="kwsp / socso">kwsp / socso</option></optgroup><optgroup label="👤 PERSONAL — asing dari kedai"><option value="personal">personal</option></optgroup></select>
 <label>Status</label><select id="fltStatus"><option value="">Semua</option><option value="paid">Dah Bayar</option><option value="unpaid">Belum Bayar</option></select>
@@ -4742,9 +4742,53 @@ function homeTodayRender(){
   if(tm) tm.textContent='Setakat '+_urFmtTime(_urTodayData.syncedAt)+(_urTodayData.state==='loading'?' • ⏳ Tarik...':'');
 }
 function homeTodayInvRender(){ try{ const d=document.getElementById('homeTodayInvDate'); if(!d) return; const t=today(); d.textContent=t; const _sp=o=>{ const v=Number(o?.price||0); return String(o?.inv||'').trim().toUpperCase().startsWith('CN') ? -Math.abs(v) : v; }; const shop=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x && x.cat!=='personal' && !x.isPersonal && !x.isStokKedai); const baru=shop.filter(x=>x.date===t); const pv=shop.filter(x=>x.paid && x.pv && x.payDate===t); const _union=new Map(); [...baru, ...pv].forEach(x=>{ if(x && x.id!=null && !_union.has(x.id)) _union.set(x.id, x); }); const _u=[..._union.values()]; const sumUnion=_u.reduce((s,x)=>s+_sp(x),0); const sub=document.getElementById('homeTodayInvSub'); if(sub) sub.textContent=baru.length+' baru • '+pv.length+' PV'; const tot=document.getElementById('homeTodayInvTotal'); if(tot) tot.textContent=fmt(sumUnion); const cnt=document.getElementById('homeTodayInvCount'); if(cnt) cnt.textContent=_u.length+' invoice'; const pd=document.getElementById('homeTodayOutDate'); if(pd){ pd.textContent=t; const out=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x && x.paid && x.payDate===t && x.cat!=='personal' && !x.isPersonal && !x.isStokKedai); const oCash=out.filter(x=>!x.payMethod || x.payMethod==='Cash'); const oBank=out.filter(x=>x.payMethod==='Bank Transfer'); const oCashSum=oCash.reduce((s,x)=>s+_sp(x),0); const oBankSum=oBank.reduce((s,x)=>s+_sp(x),0); const oSub=document.getElementById('homeTodayOutSub'); if(oSub) oSub.textContent='💵 Cash '+fmt(oCashSum)+' • 🏦 Bank '+fmt(oBankSum); const oTot=document.getElementById('homeTodayOutTotal'); if(oTot) oTot.textContent=fmt(oCashSum+oBankSum); const oCnt=document.getElementById('homeTodayOutCount'); if(oCnt) oCnt.textContent=(oCash.length+oBank.length)+' invoice'; } }catch(e){} }
+
+let _dkFilter='all';
+function dkEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dkTodayItems(){ const _t=today(); return (typeof invoices!=='undefined'?invoices:[]).filter(x=>x && x.paid && x.payDate===_t && x.cat!=='personal' && !x.isPersonal && !x.isStokKedai); }
+function dkMethod(x){ return (!x.payMethod || x.payMethod==='Cash') ? 'Cash' : 'Bank'; }
+function dkSum(a){ return a.reduce((s,x)=>s+signedPrice(x),0); }
+function dkRender(){
+  const items=dkTodayItems();
+  const body=document.getElementById('dkBody'); if(!body) return;
+  const _t=today();
+  const title=document.getElementById('dkModalTitle'); if(title) title.textContent='Duit Keluar • '+fmtDate(_t);
+  const filt=items.filter(x=> _dkFilter==='all' ? true : dkMethod(x)===_dkFilter);
+  const tot=dkSum(items), cTot=dkSum(items.filter(x=>dkMethod(x)==='Cash')), bTot=dkSum(items.filter(x=>dkMethod(x)==='Bank'));
+  const cN=items.filter(x=>dkMethod(x)==='Cash').length, bN=items.length-cN;
+  const groups={}; filt.forEach(x=>{ const k=String(x.name||'—').trim()||'—'; (groups[k]=groups[k]||[]).push(x); });
+  const gList=Object.keys(groups).map(k=>({name:k, items:groups[k], total:dkSum(groups[k])})).sort((a,b)=>Math.abs(b.total)-Math.abs(a.total));
+  let h='';
+  h+='<div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:10px 12px;margin:6px 0 10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:12px;color:#991B1B">Jumlah Duit Keluar Hari Ni</b><span style="font-size:11px;color:#991B1B">'+fmtDate(_t)+'</span></div><div style="font-size:26px;font-weight:800;color:#991B1B;text-align:center;margin:6px 0">'+fmt(tot)+'</div><div style="display:flex;gap:8px"><div style="flex:1;background:#fff;border:1px solid #FECACA;border-radius:10px;padding:8px"><div style="font-size:11px;color:#991B1B">💵 Cash</div><div style="font-size:15px;font-weight:800;color:#991B1B">'+fmt(cTot)+'</div><div style="font-size:10px;color:#B91C1C">'+cN+' transaksi</div></div><div style="flex:1;background:#fff;border:1px solid #FECACA;border-radius:10px;padding:8px"><div style="font-size:11px;color:#991B1B">🏦 Bank</div><div style="font-size:15px;font-weight:800;color:#991B1B">'+fmt(bTot)+'</div><div style="font-size:10px;color:#B91C1C">'+bN+' transaksi</div></div></div></div>';
+  h+='<div style="display:flex;gap:6px;margin:0 0 10px">'+['all','Cash','Bank'].map(f=>'<button data-dk="'+f+'" style="flex:1;border:0;border-radius:999px;padding:8px 0;font-size:12px;font-weight:700;cursor:pointer;background:'+(_dkFilter===f ? '#5B21B6;color:#fff' : '#fff;color:#5B21B6')+'">'+(f==='all'?'● Semua':(f==='Cash'?'💵 Cash':'🏦 Bank'))+'</button>').join('')+'</div>';
+  if(!gList.length){ h+='<div style="text-align:center;color:#666;padding:24px 0">Tiada duit keluar hari ni</div>'; }
+  gList.forEach(g=>{
+    h+='<div style="background:#F5F3FF;border-radius:10px;padding:8px 10px;margin:8px 0 0;display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:12px;color:#4C1D95">'+dkEsc(g.name)+'</b><span style="font-size:11px;font-weight:700;color:#5B21B6">'+fmt(g.total)+' • '+g.items.length+' invoice</span></div>';
+    g.items.forEach(x=>{
+      const m=dkMethod(x);
+      h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #F1F5F9"><div><div style="font-size:12px;font-weight:600">'+dkEsc(x.inv||'—')+(x.pv?' • '+dkEsc(x.pv):'')+'</div><div style="font-size:10px;color:#888">'+fmtDate(x.payDate||x.date)+'</div></div><div style="text-align:right"><div style="font-size:12px;font-weight:700">'+fmt(signedPrice(x))+'</div><span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:'+(m==='Cash'?'#FEF3C7;color:#92400E':'#DCFCE7;color:#166534')+'">'+(m==='Cash'?'● Cash':'● Bank')+'</span></div></div>';
+    });
+  });
+  body.innerHTML=h;
+  body.querySelectorAll('[data-dk]').forEach(b=>{ b.onclick=()=>{ _dkFilter=b.getAttribute('data-dk'); dkRender(); }; });
+}
+function openDuitKeluar(){ _dkFilter='all'; dkRender(); const m=document.getElementById('dkModal'); if(m) m.classList.add('open'); }
+function dkClose(){ const m=document.getElementById('dkModal'); if(m) m.classList.remove('open'); }
+async function dkShare(){
+  const items=dkTodayItems(); const _t=today();
+  const cTot=dkSum(items.filter(x=>dkMethod(x)==='Cash')), bTot=dkSum(items.filter(x=>dkMethod(x)==='Bank'));
+  const groups={}; items.forEach(x=>{ const k=String(x.name||'—').trim()||'—'; (groups[k]=groups[k]||[]).push(x); });
+  let txt='DUIT KELUAR • '+fmtDate(_t)+'\nJumlah: '+fmt(cTot+bTot)+' (Cash '+fmt(cTot)+' • Bank '+fmt(bTot)+')\n';
+  Object.keys(groups).sort((a,b)=>Math.abs(dkSum(groups[b]))-Math.abs(dkSum(groups[a]))).forEach(k=>{
+    txt+='\n'+k+' - '+fmt(dkSum(groups[k]))+'\n';
+    groups[k].forEach(x=>{ txt+='  '+(x.inv||'—')+(x.pv?' • '+x.pv:'')+' - '+fmt(signedPrice(x))+' ('+dkMethod(x)+')\n'; });
+  });
+  try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(e){ if(String(e).includes('Abort')) return; }
+  try{ await navigator.clipboard.writeText(txt); showToast('Report dah copy'); }catch(e){ showToast('Share tak dapat - cuba lagi'); }
+}
 async function homeTodayRefresh(){ try{ const el=document.getElementById('homeTodayTime'); if(el) el.textContent='⏳ Tarik Loyverse...'; await urPullToday(true); }catch(e){} }
 document.addEventListener('DOMContentLoaded', ()=>{
-  try{ homeTodayRender(); }catch(e){}
+  try{ homeTodayRender(); }catch(e){}   try{ const _dk=document.getElementById('homeTodayOut'); if(_dk) _dk.onclick=()=>{ try{openDuitKeluar()}catch(e){} }; const _dkB=document.getElementById('dkBack'); if(_dkB) _dkB.onclick=()=>dkClose(); const _dkC=document.getElementById('dkClose'); if(_dkC) _dkC.onclick=()=>dkClose(); const _dkS=document.getElementById('dkShareBtn'); if(_dkS) _dkS.onclick=()=>{ try{dkShare()}catch(e){} }; }catch(e){}
   try{ setTimeout(()=>{ try{ urTodayRead(); }catch(e){} }, 3000); }catch(e){}
   try{ if(!window._homeTodayTimer){ window._homeTodayTimer=setInterval(()=>{ try{ if(!document.hidden) urTodayRead(); }catch(e){} }, 180000); } }catch(e){}
 });
