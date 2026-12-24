@@ -279,7 +279,7 @@ window.supaDoLogin = async function(){
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V304</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V305</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
 <div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-24</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
@@ -720,7 +720,7 @@ let _supaCancelledHash = '';
 try{ _supaCancelledHash = localStorage.getItem('ik_supa_cancelled_hash')||''; if(!_supaCancelledHash){ try{ _supaCancelledHash = sessionStorage.getItem('ik_supa_cancelled_hash')||''; }catch(e){} } }catch(e){}
 function _supaHashStr(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h*33)+s.charCodeAt(i))>>>0; } return String(h); }
 function _supaImgMark(v){ if(!v||typeof v!=='string') return ''; const _f=(typeof supaFixExpiredUrl==='function'?supaFixExpiredUrl(v):v); if(_f.startsWith('SUPA:')) return _f; if(v.startsWith('data:')) return 'DATA:'+v.length; if(v.startsWith('http')) return 'HTTP'; if(v.startsWith('IDB')) return v.slice(0,20); return v.slice(0,30); }
-function supaHashInv(inv){ try{ const o=[inv.id,inv.name,inv.inv,inv.date,inv.price,inv.cat,inv.note,inv.holdNote||'',inv.paid,inv.pv,inv.payDate,inv.payMethod,JSON.stringify(inv.split||null),_supaImgMark(inv.img),_supaImgMark(inv.paymentImg),_supaImgMark(inv.pdf),_supaImgMark(inv.paymentPdf),inv.onHold?1:0,inv.holdId||'',inv.holdDate||'',inv.hasPdf?1:0,inv._editedAt||0]; if(Array.isArray(inv.pages)) o.push(inv.pages.map(_supaImgMark).join('|')); if(Array.isArray(inv.paymentPages)) o.push(inv.paymentPages.map(_supaImgMark).join('|')); return _supaHashStr(JSON.stringify(o)); }catch(e){ return ''; } }
+function supaHashInv(inv){ try{ const o=[inv.id,inv.name,inv.inv,inv.date,inv.price,inv.cat,inv.note,inv.holdNote||'',inv.paid,inv.pv,inv.payDate,inv.payMethod,JSON.stringify(inv.split||null),_supaImgMark(inv.img),_supaImgMark(inv.paymentImg),_supaImgMark(inv.pdf),_supaImgMark(inv.paymentPdf),inv.onHold?1:0,inv.holdId||'',inv.holdDate||'',inv.hasPdf?1:0,inv._editedAt||0,inv.isStokKedai?1:0,inv.stokTujuan||'',inv.stokNama||'']; if(Array.isArray(inv.pages)) o.push(inv.pages.map(_supaImgMark).join('|')); if(Array.isArray(inv.paymentPages)) o.push(inv.paymentPages.map(_supaImgMark).join('|')); return _supaHashStr(JSON.stringify(o)); }catch(e){ return ''; } }
 function _supaSaveHashMap(){ try{ localStorage.setItem('ik_supa_hash', JSON.stringify(_supaHashMap)); localStorage.setItem('ik_supa_cancelled_hash', _supaCancelledHash||''); }catch(e){ try{ sessionStorage.setItem('ik_supa_hash', JSON.stringify(_supaHashMap)); sessionStorage.setItem('ik_supa_cancelled_hash', _supaCancelledHash||''); }catch(e2){} } }
 async function supaSyncChangedOnly(showToastFlag){
   if(supaSyncing) return 0;
@@ -4284,7 +4284,7 @@ function stokNamaPickRender(){
   const nb=document.getElementById('stokNamaPickNewBtn'); if(nb) nb.onclick=()=>{ stokNamaPickNew(); };
 }
 function stokNamaOptionsHTML(cur){ let names=[]; try{ names=getStokNamaList(); }catch(e){ names=[]; } let h='<option value="">— Tanpa Nama —</option>'; names.forEach(n=>{ h+='<option value="'+encodeURIComponent(n)+'"'+(n===cur?' selected':'')+'>'+stokEsc(n)+'</option>'; }); return h; }
-function stokDetailTukarNama(v){ const nb=decodeURIComponent(v||''); const x=invoices.find(y=>y.id===editId); if(!x) return; if((x.stokNama||'')===nb) return; x.stokNama=nb; try{ if(typeof save==='function') save(); }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} try{ openDetail(editId); }catch(e){} try{ showToast('Nama rekod ni ditukar ke '+(nb||'Tanpa Nama')); }catch(e){} }
+function stokDetailTukarNama(v){ const nb=decodeURIComponent(v||''); const x=invoices.find(y=>y.id===editId); if(!x) return; if((x.stokNama||'')===nb) return; if(!nb && x.stokNama){ if(!confirm('Tukar rekod ni jadi Tanpa Nama?')){ try{ render(); }catch(e){} try{ openDetail(editId); }catch(e){} return; } } x.stokNama=nb; try{ if(typeof save==='function') save(); }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} try{ openDetail(editId); }catch(e){} try{ showToast('Nama rekod ni ditukar ke '+(nb||'Tanpa Nama')); }catch(e){} }
 async function stokNamaPick(n){
   const m=document.getElementById('stokNamaModal'); if(m) m.classList.remove('open');
   try{ await stokOpenForm('peribadi'); }catch(e){}
@@ -5937,6 +5937,7 @@ function stokBayarDo(namaEnc){
 function stokSummaryClose(){ var md=document.getElementById('stokSummaryModal'); if(md) md.style.display='none'; }
 function stokGabungNamaOpen(){
   const names=getStokNamaList().filter(n=>n && n!=='semua' && n!=='kedai');
+  if(names.indexOf('Tanpa Nama')<0){ const _tn=(typeof invoices!=='undefined'?invoices:[]).some(x=>x.isStokKedai&&x.stokTujuan==='peribadi'&&!x.stokNama) || (typeof stokBayar!=='undefined'?stokBayar:[]).some(p=>!p.nama); if(_tn) names.push('Tanpa Nama'); }
   let autoOld='', autoKeep='';
   const byLower={};
   names.forEach(n=>{ const k=String(n).toLowerCase(); (byLower[k]=byLower[k]||[]).push(n); });
@@ -5959,8 +5960,8 @@ function stokGabungCount(){
   if(!oldEl||!keepEl||!cEl) return;
   const old=decodeURIComponent(oldEl.value||''), keep=decodeURIComponent(keepEl.value||'');
   if(!old||!keep||old===keep){ cEl.innerHTML='<span style="color:#991B1B">Pilih 2 nama berbeza.</span>'; return; }
-  const n1=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x.stokNama===old).length;
-  const n2=(typeof stokBayar!=='undefined'?stokBayar:[]).filter(p=>p.nama===old).length;
+  const n1=(typeof invoices!=='undefined'?invoices:[]).filter(x=>stokNamaMatch(x.stokNama,old)).length;
+  const n2=(typeof stokBayar!=='undefined'?stokBayar:[]).filter(p=>stokNamaMatch(p.nama,old)).length;
   cEl.innerHTML='Akan pindah: <b>'+n1+' rekod ambil</b> + <b>'+n2+' bayaran</b> dari <b>'+stokEsc(old)+'</b> → <b>'+stokEsc(keep)+'</b>.';
 }
 function stokGabungNamaDo(){
@@ -5968,12 +5969,12 @@ function stokGabungNamaDo(){
   if(!oldEl||!keepEl) return;
   const old=decodeURIComponent(oldEl.value||''), keep=decodeURIComponent(keepEl.value||'');
   if(!old||!keep||old===keep){ alert('Pilih 2 nama berbeza.'); return; }
-  const n1=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x.stokNama===old).length;
-  const n2=(typeof stokBayar!=='undefined'?stokBayar:[]).filter(p=>p.nama===old).length;
+  const n1=(typeof invoices!=='undefined'?invoices:[]).filter(x=>stokNamaMatch(x.stokNama,old)).length;
+  const n2=(typeof stokBayar!=='undefined'?stokBayar:[]).filter(p=>stokNamaMatch(p.nama,old)).length;
   if(!confirm('Gabung '+old+' → '+keep+'? ('+n1+' rekod + '+n2+' bayaran)')) return;
   let a=0,b=0;
-  (typeof invoices!=='undefined'?invoices:[]).forEach(x=>{ if(x.stokNama===old){ x.stokNama=keep; a++; } });
-  (typeof stokBayar!=='undefined'?stokBayar:[]).forEach(p=>{ if(p.nama===old){ p.nama=keep; b++; } });
+  (typeof invoices!=='undefined'?invoices:[]).forEach(x=>{ if(stokNamaMatch(x.stokNama,old)){ x.stokNama=keep; a++; } });
+  (typeof stokBayar!=='undefined'?stokBayar:[]).forEach(p=>{ if(stokNamaMatch(p.nama,old)){ p.nama=keep; b++; } });
   try{ stokNamaPreset=stokNamaPreset.filter(n=>n!==old); }catch(e){}
   try{ _stokNamaCustom=_stokNamaCustom.filter(n=>n!==old); }catch(e){}
   stokNamaCustomPersist();
@@ -5990,6 +5991,7 @@ function stokUrusNamaOpen(){
   const md=document.getElementById('stokSummaryModal'); const body=document.getElementById('stokSummaryBody');
   if(!md||!body) return;
   const names=getStokNamaList().filter(n=>n && n!=='semua' && n!=='kedai');
+  if(names.indexOf('Tanpa Nama')<0){ const _tn=(typeof invoices!=='undefined'?invoices:[]).some(x=>x.isStokKedai&&x.stokTujuan==='peribadi'&&!x.stokNama) || (typeof stokBayar!=='undefined'?stokBayar:[]).some(p=>!p.nama); if(_tn) names.push('Tanpa Nama'); }
   let autoOld='', autoKeep='';
   const byLower={};
   names.forEach(n=>{ const k=String(n).toLowerCase(); (byLower[k]=byLower[k]||[]).push(n); });
@@ -6014,8 +6016,8 @@ function stokUrusNamaListRender(){
   const names=getStokNamaList().filter(n=>n && n!=='semua' && n!=='kedai');
   let h='';
   names.forEach(n=>{
-    const n1=(typeof invoices!=='undefined'?invoices:[]).filter(x=>x.stokNama===n).length;
-    const n2=(typeof stokBayar!=='undefined'?stokBayar:[]).filter(p=>p.nama===n).length;
+    const n1=(typeof invoices!=='undefined'?invoices:[]).filter(x=>stokNamaMatch(x.stokNama,n)).length;
+    const n2=(typeof stokBayar!=='undefined'?stokBayar:[]).filter(p=>stokNamaMatch(p.nama,n)).length;
     if(_urusEditName===n){
       h+='<div style="display:flex;gap:6px;align-items:center;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;margin-bottom:6px"><input id="urusRenameInput" value="'+stokEsc(n)+'" style="flex:1;padding:8px;border:1px solid #C7D2FE;border-radius:8px;font-size:14px"><button data-urus-save="'+encodeURIComponent(n)+'" style="padding:8px 10px;border:0;border-radius:8px;background:#16A34A;color:#fff;font-weight:800">✓</button><button data-urus-cancel style="padding:8px 10px;border:0;border-radius:8px;background:#E5E7EB">✕</button></div>';
     } else {
@@ -6091,6 +6093,7 @@ function stokUrusNamaRenameSave(old){
   stokUrusNamaListRender();
   try{ render(); }catch(e){}
 }
+function stokNamaMatch(v,n){ return v===n || (n==='Tanpa Nama' && !v); }
 function stokHutangWire(root){
   root.querySelectorAll('[data-stok-del-bayar]').forEach(b=>{ b.onclick=()=>{ if(!confirm('Padam bayaran ni?')) return; stokBayar=stokBayar.filter(p=>String(p.id)!==b.getAttribute('data-stok-del-bayar')); stokBayarSaveLocal(); stokBayarSaveCloud(); try{ render(); }catch(e){} }; });
   root.querySelectorAll('[data-stok-nama-dropdown]').forEach(s=>{ s.onchange=()=>{ window._stokNamaFilter=decodeURIComponent(s.value||'semua'); try{ render(); }catch(e){} }; }); root.querySelectorAll('[data-stok-gabung-nama]').forEach(b=>{ b.onclick=()=>{ stokUrusNamaOpen(); }; });
