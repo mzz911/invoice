@@ -279,11 +279,11 @@ window.supaDoLogin = async function(){
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V305</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V306</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
-<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-24</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
-<div id="homeTodayOut" onclick="try{gotoTab('paid')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">2026-12-24</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B">RM0.00</b> • <span id="homeTodayOutCount" style="font-size:10px;color:#B91C1C">0 invoice</span></span></div><div style="font-size:10px;color:#B91C1C;margin-top:2px">Cash <span id="homeTodayOutCash">RM0.00</span> • Bank <span id="homeTodayOutBank">RM0.00</span></div></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
+<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-25</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
+<div id="homeTodayOut" onclick="try{gotoTab('paid')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">2026-12-25</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B">RM0.00</b> • <span id="homeTodayOutCount" style="font-size:10px;color:#B91C1C">0 invoice</span></span></div><div style="font-size:10px;color:#B91C1C;margin-top:2px">Cash <span id="homeTodayOutCash">RM0.00</span> • Bank <span id="homeTodayOutBank">RM0.00</span></div></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
 
@@ -4821,10 +4821,32 @@ async function dkShare(){
 let _salesViewDate=null; let _salesDayCache={}; let _salesDayLoading={};
 function _salesViewData(){ const _t=_salesViewDate||_urTodayStr(); if(_t===_urTodayStr()) return _urTodayData; return _salesDayCache[_t]; }
 function salesPickDate(v){ _salesViewDate=v||_urTodayStr(); salesRender(); }
-async function salesLoadDay(ds){ if(!ds || _salesDayLoading[ds]) return; _salesDayLoading[ds]=true; try{ if(typeof supaClient==='undefined' || !supaClient){ _salesDayCache[ds]={date:ds,amount:0,count:0,byHour:{},syncedAt:Date.now(),state:'error'}; return; } const _addD=(s,n)=>{ const d=new Date(s+'T00:00:00+08:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }; const _to=_addD(ds,1); let _rows=[], _f=0; while(true){ const _q=await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', ds+'T00:00:00+08:00').lt('receipt_date', _to+'T00:00:00+08:00').order('receipt_date').range(_f,_f+999); if(_q.error) throw _q.error; _rows=_rows.concat(_q.data||[]); if(!_q.data || _q.data.length<1000) break; _f+=1000; } let amt=0; const _bh={}; _rows.forEach(r=>{ amt+=Number(r.total||0); let _h=NaN; try{ _h=new Date(r.receipt_date).getHours(); }catch(e){} if(!isNaN(_h)){ _bh[_h]=_bh[_h]||{amount:0,count:0}; _bh[_h].amount+=Number(r.total||0); _bh[_h].count++; } }); _salesDayCache[ds]={date:ds,amount:amt,count:_rows.length,byHour:_bh,syncedAt:Date.now(),state:'ok'}; }catch(e){ _salesDayCache[ds]={date:ds,amount:0,count:0,byHour:{},syncedAt:Date.now(),state:'error'}; } finally{ delete _salesDayLoading[ds]; try{ salesRender(); }catch(e){} } }
+async function salesLoadDay(ds){ if(!ds || _salesDayLoading[ds]) return; _salesDayLoading[ds]=true; try{ if(typeof supaClient==='undefined' || !supaClient){ _salesDayCache[ds]={date:ds,amount:0,count:0,byHour:{},byHalf:{},syncedAt:Date.now(),state:'error'}; return; } const _addD=(s,n)=>{ const d=new Date(s+'T00:00:00+08:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }; const _to=_addD(ds,1); let _rows=[], _f=0; while(true){ const _q=await supaClient.from('loyverse_sales').select('receipt_date,total').gte('receipt_date', ds+'T00:00:00+08:00').lt('receipt_date', _to+'T00:00:00+08:00').order('receipt_date').range(_f,_f+999); if(_q.error) throw _q.error; _rows=_rows.concat(_q.data||[]); if(!_q.data || _q.data.length<1000) break; _f+=1000; } let amt=0; const _bh={}; const _bhh={}; _rows.forEach(r=>{ amt+=Number(r.total||0); let _h=NaN,_m=0; try{ const _dt=new Date(r.receipt_date); _h=_dt.getHours(); _m=_dt.getMinutes(); }catch(e){} if(!isNaN(_h)){ _bh[_h]=_bh[_h]||{amount:0,count:0}; _bh[_h].amount+=Number(r.total||0); _bh[_h].count++; const _hk=_h*2+(_m>=30?1:0); _bhh[_hk]=_bhh[_hk]||{amount:0,count:0}; _bhh[_hk].amount+=Number(r.total||0); _bhh[_hk].count++; } }); _salesDayCache[ds]={date:ds,amount:amt,count:_rows.length,byHour:_bh,byHalf:_bhh,syncedAt:Date.now(),state:'ok'}; }catch(e){ _salesDayCache[ds]={date:ds,amount:0,count:0,byHour:{},byHalf:{},syncedAt:Date.now(),state:'error'}; } finally{ delete _salesDayLoading[ds]; try{ salesRender(); }catch(e){} } }
 function salesHourData(){ const bh=((_salesViewData()||{}).byHour)||{}; const out=[]; for(let h=8;h<=22;h++){ const b=bh[h]||{amount:0,count:0}; out.push({h:h, amount:Number(b.amount||0), count:Number(b.count||0)}); } return out; }
 function salesHourLabel(h){ if(h===12) return '12pm'; if(h<12) return h+'am'; return (h-12)+'pm'; }
 function salesPeriod(hours){ const d=salesHourData(); let a=0,c=0; d.forEach(x=>{ if(hours.indexOf(x.h)>=0){ a+=x.amount; c+=x.count; } }); return {amount:a, count:c}; }
+function salesShiftData(){
+  const d=_salesViewData()||{};
+  const bhh=d.byHalf||null;
+  let pagi={amount:0,count:0}, petang={amount:0,count:0}, luar={amount:0,count:0};
+  if(bhh && Object.keys(bhh).length){
+    Object.keys(bhh).forEach(k=>{
+      const kk=parseInt(k,10); const b=bhh[k]||{};
+      const a=Number(b.amount||0), c=Number(b.count||0);
+      if(kk>=17 && kk<=28){ pagi.amount+=a; pagi.count+=c; }
+      else if(kk>=29 && kk<=42){ petang.amount+=a; petang.count+=c; }
+      else { luar.amount+=a; luar.count+=c; }
+    });
+  } else {
+    salesHourData().forEach(x=>{
+      if(x.h>=9 && x.h<=14){ pagi.amount+=x.amount; pagi.count+=x.count; }
+      else if(x.h>=15 && x.h<=21){ petang.amount+=x.amount; petang.count+=x.count; }
+    });
+    luar.amount=Math.max(0, Number(d.amount||0)-pagi.amount-petang.amount);
+    luar.count=Math.max(0, Number(d.count||0)-pagi.count-petang.count);
+  }
+  return {pagi:pagi, petang:petang, luar:luar};
+}
 function salesRender(){
   const body=document.getElementById('salesBody'); if(!body) return;
   if(!_salesViewDate) _salesViewDate=_urTodayStr();
@@ -4846,12 +4868,14 @@ function salesRender(){
     h+='<div style="display:flex;align-items:center;gap:6px;margin-top:7px"><span style="width:38px;flex:none;font-size:11px;color:#666">'+salesHourLabel(x.h)+'</span><div style="flex:1;background:#ECFDF5;border-radius:6px;height:18px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:#86EFAC;border-radius:6px"></div></div><span style="flex:none;min-width:72px;text-align:right;font-size:11px;font-weight:700;color:#065F46;white-space:nowrap">'+(x.amount>0?fmt(x.amount):'—')+'</span></div>';
   });
   h+='</div>';
-  const periods=[{label:'8–10 pagi', hours:[8,9]},{label:'12–2 petang', hours:[12,13]},{label:'6–8 malam', hours:[18,19]}];
-  h+='<div style="margin-top:12px"><b style="font-size:12px">Ringkasan Mengikut Tempoh</b></div>';
-  periods.forEach(p=>{
-    const v=salesPeriod(p.hours);
-    h+='<div style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:center"><span style="font-size:14px">🕐</span><div><div style="font-size:12px;font-weight:700">'+p.label+'</div><div style="font-size:11px;color:#555">'+fmt(v.amount)+' • '+v.count+' resit</div></div></div>';
-  });
+  const _sh=salesShiftData();
+  h+='<div style="margin-top:12px"><b style="font-size:12px">Ringkasan Mengikut Shift</b></div>';
+  h+='<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:center"><span style="font-size:14px">☀️</span><div><div style="font-size:12px;font-weight:700">Shift Pagi • 8:30 pagi – 2:30 petang</div><div style="font-size:11px;color:#555">'+fmt(_sh.pagi.amount)+' • '+_sh.pagi.count+' resit</div></div></div>';
+  h+='<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:center"><span style="font-size:14px">🌇</span><div><div style="font-size:12px;font-weight:700">Shift Petang • 2:30 petang – 9:30 malam</div><div style="font-size:11px;color:#555">'+fmt(_sh.petang.amount)+' • '+_sh.petang.count+' resit</div></div></div>';
+  if(_sh.luar.amount>0 || _sh.luar.count>0){
+    h+='<div style="background:#F3F4F6;border:1px solid #E5E7EB;border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:center"><span style="font-size:14px">🌙</span><div><div style="font-size:12px;font-weight:700">Luar Shift • sebelum 8:30 / lepas 9:30</div><div style="font-size:11px;color:#555">'+fmt(_sh.luar.amount)+' • '+_sh.luar.count+' resit</div></div></div>';
+  }
+  h+='<div style="font-size:11px;color:#666;margin:4px 0 0">Pagi + Petang'+((_sh.luar.amount>0||_sh.luar.count>0)?' + Luar Shift':'')+' = '+fmt(_sh.pagi.amount+_sh.petang.amount+_sh.luar.amount)+' • '+(_sh.pagi.count+_sh.petang.count+_sh.luar.count)+' resit</div>';
   body.innerHTML=h;
 }
 function openSales(){ _salesViewDate=_urTodayStr(); salesRender(); const m=document.getElementById('salesModal'); if(m) m.classList.add('open'); }
@@ -4893,8 +4917,8 @@ async function urTodayRead(){
       if(!_q.data || _q.data.length<1000) break;
       _f+=1000;
     }
-    let amt=0; const _bh={}; _rows.forEach(r=>{ amt+=Number(r.total||0); let _h=NaN; try{ _h=new Date(r.receipt_date).getHours(); }catch(e){} if(!isNaN(_h)){ _bh[_h]=_bh[_h]||{amount:0,count:0}; _bh[_h].amount+=Number(r.total||0); _bh[_h].count++; } });
-    _urTodayData={date:t, amount:amt, count:_rows.length, syncedAt:Date.now(), state:'ok', byHour:_bh};
+    let amt=0; const _bh={}; const _bhh={}; _rows.forEach(r=>{ amt+=Number(r.total||0); let _h=NaN,_m=0; try{ const _dt=new Date(r.receipt_date); _h=_dt.getHours(); _m=_dt.getMinutes(); }catch(e){} if(!isNaN(_h)){ _bh[_h]=_bh[_h]||{amount:0,count:0}; _bh[_h].amount+=Number(r.total||0); _bh[_h].count++; const _hk=_h*2+(_m>=30?1:0); _bhh[_hk]=_bhh[_hk]||{amount:0,count:0}; _bhh[_hk].amount+=Number(r.total||0); _bhh[_hk].count++; } });
+    _urTodayData={date:t, amount:amt, count:_rows.length, syncedAt:Date.now(), state:'ok', byHour:_bh, byHalf:_bhh};
     try{
       const _fm=t.slice(0,7);
       if(urSaleFilter==='ALL' || urSaleFilter===_fm){
