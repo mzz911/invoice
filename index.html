@@ -276,10 +276,10 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V319</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V320</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
 <div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-30</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
@@ -3749,7 +3749,7 @@ let _stokNamaCustom=[]; try{ _stokNamaCustom=JSON.parse(localStorage.getItem('st
 function getStokNamaList(){
   try{ stokNamaPresetMigrate(); }catch(e){}
   const extra=[...new Set([...(typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai&&x.stokTujuan==='peribadi').map(x=>x.stokNama||'').filter(Boolean), ...stokBayar.map(p=>p.nama||'').filter(Boolean).filter(n=>n!=='kedai')])].filter(n=>stokNamaPreset.indexOf(n)<0);
-  const all=[...stokNamaPreset, ..._stokNamaCustom, ...extra];
+  const _adaData=((typeof invoices!=='undefined'?invoices:[]).length>0)||((typeof stokBayar!=='undefined'?stokBayar:[]).length>0); const _presetShow=_adaData?stokNamaPreset.filter(pn=>stokNamaAdaRekod(pn)):stokNamaPreset; const all=[..._presetShow, ..._stokNamaCustom, ...extra];
   const seen={}; return all.filter(n=>{ const k=String(n).toLowerCase(); if(seen[k]) return false; seen[k]=true; return true; });
 }
 function showStokNamaSuggest(){
@@ -5826,21 +5826,30 @@ var _stokPresetMigrated=false;
 function stokNamaPresetPersist(){ try{ localStorage.setItem('stokNamaPreset', JSON.stringify(stokNamaPreset)); }catch(e){} }
 function stokNamaPresetLoad(){ try{ const _s=JSON.parse(localStorage.getItem('stokNamaPreset')||'null'); if(Array.isArray(_s)&&_s.length&&_s.every(x=>typeof x==='string')){ stokNamaPreset=_s; _stokPresetMigrated=true; } }catch(e){} }
 stokNamaPresetLoad();
-function stokNamaPresetMigrate(){
-  // V317: sekali je lepas data load - buang nama preset yang rekod dia dah pindah ke nama baru (zainon -> ZAINON-RUMAH)
-  if(_stokPresetMigrated) return; _stokPresetMigrated=true;
+/* V320: preset mati (langsung tiada rekod & tiada bayaran) jangan tunjuk / jangan simpan — nama lama tak naik balik */
+function stokNamaAdaRekod(n){
+  const k=String(n||'').toLowerCase();
+  if(!k) return false;
   try{
-    const recNames=[...new Set([...(typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai&&x.stokTujuan==='peribadi').map(x=>x.stokNama||'').filter(Boolean), ...(typeof stokBayar!=='undefined'?stokBayar:[]).map(x=>x.nama||'').filter(Boolean)])];
-    const lower=recNames.map(n=>String(n).toLowerCase());
-    const before=stokNamaPreset.length;
-    stokNamaPreset=stokNamaPreset.filter(pn=>{
-      const pl=String(pn).toLowerCase();
-      if(lower.indexOf(pl)>=0) return true;
-      const moved=lower.some(rn=>rn.length>pl.length && rn.startsWith(pl) && /[^a-z0-9]/.test(rn.charAt(pl.length)));
-      return !moved;
-    });
-    if(stokNamaPreset.length!==before){ stokNamaPresetPersist(); try{ stokNamaListCloudSave(); }catch(e){} }
+    if((typeof invoices!=='undefined'?invoices:[]).some(x=>String(x.stokNama||'').toLowerCase()===k)) return true;
+    if((typeof stokBayar!=='undefined'?stokBayar:[]).some(p=>String(p.nama||'').toLowerCase()===k)) return true;
   }catch(e){}
+  return false;
+}
+function stokNamaPrunePreset(){
+  try{
+    const adaData=((typeof invoices!=='undefined'?invoices:[]).length>0)||((typeof stokBayar!=='undefined'?stokBayar:[]).length>0);
+    if(!adaData) return false;
+    const before=stokNamaPreset.length;
+    stokNamaPreset=stokNamaPreset.filter(pn=>stokNamaAdaRekod(pn));
+    if(stokNamaPreset.length!==before){ stokNamaPresetPersist(); return true; }
+  }catch(e){}
+  return false;
+}
+function stokNamaPresetMigrate(){
+  // V320: sekali je lepas data load — buang preset yang langsung tiada rekod/bayaran (nama lama tak naik balik)
+  if(_stokPresetMigrated) return; _stokPresetMigrated=true;
+  try{ stokNamaPrunePreset(); }catch(e){}
 }
 function stokNamaCustomPersist(){ try{ localStorage.setItem('stokNamaCustom', JSON.stringify(_stokNamaCustom)); }catch(e){} }
 
@@ -5876,15 +5885,41 @@ async function stokNamaListPullCloud(){
     const {data, error} = await supaClient.from('app_meta').select('data').eq('key','stokNamaList').eq('owner_id', supaUser.id).limit(1);
     if(error || !data || !data.length || !data[0].data) return {ok:true, updated:false};
     const cloud = data[0].data;
-    if(cloud && Number(cloud.at||0) > Number(_stokNamaAt||0)){
-      if(Array.isArray(cloud.preset)) stokNamaPreset = cloud.preset;
-      if(Array.isArray(cloud.custom)) _stokNamaCustom = cloud.custom;
-      _stokNamaAt = Number(cloud.at||0); stokNamaAtPersist();
+    if(!cloud || !(Number(cloud.at||0) > Number(_stokNamaAt||0))) return {ok:true, updated:false};
+    /* V320: GABUNG, jangan ganti sebulat — nama yang phone ni ada tapi cloud takde, kekal */
+    const cloudPreset=Array.isArray(cloud.preset)?cloud.preset:[];
+    const cloudCustom=Array.isArray(cloud.custom)?cloud.custom:[];
+    const mergeUniq=(base, extraArr)=>{
+      const seen={}; const out=[];
+      (base||[]).forEach(n=>{ const k=String(n).toLowerCase(); if(!seen[k]){ seen[k]=true; out.push(n); } });
+      (extraArr||[]).forEach(n=>{ const k=String(n).toLowerCase(); if(!seen[k]){ seen[k]=true; out.push(n); } });
+      return out;
+    };
+    let mergedPreset=mergeUniq(cloudPreset, stokNamaPreset);
+    let mergedCustom=mergeUniq(cloudCustom, _stokNamaCustom);
+    try{
+      const adaData=((typeof invoices!=='undefined'?invoices:[]).length>0)||((typeof stokBayar!=='undefined'?stokBayar:[]).length>0);
+      if(adaData) mergedPreset=mergedPreset.filter(pn=>stokNamaAdaRekod(pn));
+    }catch(e){}
+    const sameSet=(a,b)=>{
+      if(a.length!==b.length) return false;
+      const sb={}; b.forEach(n=>{ sb[String(n).toLowerCase()]=true; });
+      return a.every(n=>sb[String(n).toLowerCase()]);
+    };
+    const cloudKurang = !sameSet(mergedPreset, cloudPreset) || !sameSet(mergedCustom, cloudCustom);
+    stokNamaPreset=mergedPreset; _stokNamaCustom=mergedCustom;
+    if(cloudKurang){
+      /* phone ni ada nama yang cloud takde — hantar balik gabungan supaya phone sebelah dapat sekali */
+      _stokNamaAt=Date.now(); stokNamaAtPersist();
       stokNamaCustomPersist(); stokNamaPresetPersist();
-      try{ _stokPresetMigrated = true; }catch(e){}
-      return {ok:true, updated:true};
+      try{ _stokPresetMigrated=true; }catch(e){}
+      try{ await supaClient.from('app_meta').upsert({key:'stokNamaList', owner_id:supaUser.id, data:{at:_stokNamaAt, preset:stokNamaPreset, custom:_stokNamaCustom}, updated_at:new Date().toISOString()}, {onConflict:'key'}); }catch(e){}
+    } else {
+      _stokNamaAt=Number(cloud.at||0); stokNamaAtPersist();
+      stokNamaCustomPersist(); stokNamaPresetPersist();
+      try{ _stokPresetMigrated=true; }catch(e){}
     }
-    return {ok:true, updated:false};
+    return {ok:true, updated:true};
   }catch(e){ return {ok:false}; }
 };
 function stokNamaChipsRender(){
@@ -5938,7 +5973,7 @@ function stokHutangHTML(){
   const bayarByNama={};
   stokBayar.filter(p=>p.month===m && p.nama!=='kedai').forEach(p=>{ bayarByNama[p.nama]=(bayarByNama[p.nama]||0)+Number(p.amount||0); });
   try{ stokNamaPresetMigrate(); }catch(e){}
-  const _allNames=[...stokNamaPreset, ...Object.keys(byNama), ...Object.keys(bayarByNama)];
+  const _allNames=[...stokNamaPreset.filter(pn=>stokNamaAdaRekod(pn)), ...Object.keys(byNama), ...Object.keys(bayarByNama)];
   const _seenN={}; const names=_allNames.filter(n=>{ const k=String(n).toLowerCase(); if(_seenN[k]) return false; _seenN[k]=true; return true; });
   const totAmbil = ambil.reduce((s,x)=>s+signedPrice(x),0);
   const totBayar = stokBayar.filter(p=>p.month===m && p.nama!=='kedai').reduce((s,p)=>s+Number(p.amount||0),0);
