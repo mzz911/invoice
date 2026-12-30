@@ -276,14 +276,14 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
-<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V315</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V316</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
 
 <div id="syncBar" class="sync-pending" data-bound="1"><span class="dot" id="syncDot"></span><span id="syncText">● Belum sync — 1 belum naik ke cloud</span><span class="syncTime" id="syncTime">Tekan untuk sync</span></div>
-<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-29</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
-<div id="homeTodayOut" onclick="try{gotoTab('paid')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">2026-12-29</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B">RM0.00</b> • <span id="homeTodayOutCount" style="font-size:10px;color:#B91C1C">0 invoice</span></span></div><div style="font-size:10px;color:#B91C1C;margin-top:2px">Cash <span id="homeTodayOutCash">RM0.00</span> • Bank <span id="homeTodayOutBank">RM0.00</span></div></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
+<div id="homeTodaySales" onclick="try{homeTodayRefresh()}catch(e){}" style="display:block;background:#ECFDF5;border:1px solid #6EE7B7;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#065F46">💰 Sales hari ni • <span id="homeTodayDate" style="white-space:nowrap">2026-12-30</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodaySalesVal" style="font-size:14px;color:#065F46">—</b> • <span id="homeTodayCount" style="font-size:10px;color:#047857"></span></span></div><div style="font-size:10px;color:#047857;margin-top:2px"><span id="homeTodayTime">Tekan untuk tarik sale terkini</span></div></div>
+<div id="homeTodayOut" onclick="try{gotoTab('paid')}catch(e){}" style="display:block;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:14px;padding:8px 12px;margin:0 0 4px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:12px;color:#991B1B">💸 Duit Keluar Hari Ni • <span id="homeTodayOutDate" style="white-space:nowrap">2026-12-30</span></b><span style="text-align:right;white-space:nowrap"><b id="homeTodayOutTotal" style="font-size:14px;color:#991B1B">RM0.00</b> • <span id="homeTodayOutCount" style="font-size:10px;color:#B91C1C">0 invoice</span></span></div><div style="font-size:10px;color:#B91C1C;margin-top:2px">Cash <span id="homeTodayOutCash">RM0.00</span> • Bank <span id="homeTodayOutBank">RM0.00</span></div></div><div class="row"><button class="btn btn-light" id="reportBtn" style="flex:1">📄 Report</button><button class="btn btn-light" id="urBtn" style="flex:1">📈 Untung Rugi</button></div> <div class="info" id="infoBar">0 invoice • RM0.00</div>
 <div class="row"><div class="search">🔍 <input id="q" placeholder="Taip je - list auto ikut..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="clearSearch" style="display:none;border:0;background:#E5E7EB;color:#374151;border-radius:50%;width:30px;height:30px;min-width:30px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0;flex-shrink:0">✕</button></div><button class="btn btn-green" id="filterBtn">Filter <span id="filterCount"></span></button></div>
 <div id="searchSuggest" style="display:none;background:#fff;border:1px solid #ddd;border-radius:10px;margin:-2px 0 8px;overflow:hidden;position:relative;z-index:20"></div>
 
@@ -1473,53 +1473,32 @@ async function renderGalleryAllPages(){
   if(bar) bar.style.display='none';
   if(gbar) gbar.style.display='none';
   box.innerHTML='';
-  // V283: SATU gambar je dalam viewer. Dulu buat 4 <img> sekali - gambar belum load tinggi 0, IntersectionObserver ingat semua dah nampak, load 4 sekali -> freeze. Sekarang Next/Prev tukar src satu img je.
+  // V316: STYLE SCROLL - semua muka susun menegak, scroll atas-bawah. Takde Prev/Next dah.
+  // Elak freeze V283: img guna loading="lazy" native + decoding="async", browser decode bila dekat viewport je.
   let items=(_viewGallery||[]).slice();
   if(!items.length) return;
-  let _cur=Math.max(0, Math.min(items.length-1, _viewGalleryIdx||0));
-  const _nav=document.createElement('div');
-  _nav.style.cssText='display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:8px';
-  const _prev=document.createElement('button');
-  _prev.textContent='‹ Prev';
-  _prev.style.cssText='border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer';
-  const _cnt=document.createElement('span');
-  _cnt.style.cssText='font-size:13px;font-weight:700';
-  const _next=document.createElement('button');
-  _next.textContent='Next ›';
-  _next.style.cssText='border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer';
-  _nav.appendChild(_prev); _nav.appendChild(_cnt); _nav.appendChild(_next);
-  box.appendChild(_nav);
-  const _wrap=document.createElement('div'); _wrap.style.cssText='position:relative';
-  const _im=document.createElement('img');
-  _im.style.cssText='width:100%;height:auto;display:block;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15)';
-  _im.alt='Muka 1';
-  const _lab=document.createElement('div');
-  _lab.style.cssText='position:absolute;top:6px;right:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px';
-  _wrap.appendChild(_im); _wrap.appendChild(_lab); box.appendChild(_wrap);
-  let _loading=false;
-  const _show=async(n)=>{
-    n=Math.max(0, Math.min(items.length-1, n));
-    if(_loading) return; _loading=true;
-    _cur=n; _viewGalleryIdx=n;
-    _cnt.textContent='Muka '+(n+1)+' / '+items.length;
-    _lab.textContent='Muka '+(n+1)+' / '+items.length;
-    _im.alt='Muka '+(n+1);
-    _prev.disabled=(n===0); _next.disabled=(n===items.length-1);
-    _prev.style.opacity=(n===0)?'0.35':'1'; _next.style.opacity=(n===items.length-1)?'0.35':'1';
-    try{ _im.removeAttribute('src'); _im.src=''; }catch(e){}
+  items.forEach((it, idx)=>{
+    const _wrap=document.createElement('div');
+    _wrap.style.cssText='position:relative';
+    const _im=document.createElement('img');
+    _im.style.cssText='width:100%;height:auto;display:block;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15)';
+    _im.alt='Muka '+(idx+1);
+    _im.loading='lazy'; _im.decoding='async';
+    const _lab=document.createElement('div');
+    _lab.style.cssText='position:absolute;top:6px;right:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px';
+    _lab.textContent='Muka '+(idx+1)+' / '+items.length;
+    _wrap.appendChild(_im); _wrap.appendChild(_lab); box.appendChild(_wrap);
+  });
+  // Resolve src ikut turutan muka (SUPA -> signed URL)
+  for(let idx=0; idx<items.length; idx++){
     try{
-      let u=items[n].img||'';
+      let u=items[idx].img||'';
       try{ u=await supaResolveForView(u); }catch(e){}
-      if(_cur===n && u) _im.src=u;
+      const _w=box.children[idx];
+      const _imgEl=_w && _w.querySelector('img');
+      if(_imgEl && u) _imgEl.src=u;
     }catch(e){}
-    _loading=false;
-  };
-  _prev.onclick=()=>{ _show(_cur-1); };
-  _next.onclick=()=>{ _show(_cur+1); };
-  let _sx=0, _sy=0;
-  _im.addEventListener('touchstart', e=>{ const _tt=e.touches[0]; _sx=_tt.clientX; _sy=_tt.clientY; }, {passive:true});
-  _im.addEventListener('touchend', e=>{ const _tt=e.changedTouches[0]; const _dx=_tt.clientX-_sx, _dy=_tt.clientY-_sy; if(Math.abs(_dx)<50 || Math.abs(_dy)>Math.abs(_dx)) return; if(_dx<0) _show(_cur+1); else _show(_cur-1); }, {passive:true});
-  _show(_cur);
+  }
 }
 function showViewTab(which){
   const imgEl=document.getElementById('imgViewImg'), pdfEl=document.getElementById('imgViewPdf'), bar=document.getElementById('imgViewPdfBar');
@@ -1538,36 +1517,9 @@ function showViewTab(which){
 }
 let _viewGallery=null, _viewGalleryIdx=0, _viewGalleryPV='';
 function updateGalleryBar(){
+  // V316: style scroll - bar Prev/Next + thumbs tak perlu dah, sorok terus
   const bar=document.getElementById('imgViewGalleryBar'); if(!bar) return;
-  if(!_viewGallery || _viewGallery.length<=1){ bar.style.display='none'; return; }
-  bar.style.display='block';
-  const cnt=document.getElementById('imgViewGalleryCount'); if(cnt) cnt.textContent=(_viewGalleryIdx+1)+' / '+_viewGallery.length+(_viewGalleryPV?' • '+_viewGalleryPV:'');
-  const prev=document.getElementById('imgViewPrev'), next=document.getElementById('imgViewNext');
-  if(prev){ prev.disabled=_viewGalleryIdx<=0; prev.style.opacity=_viewGalleryIdx<=0?'0.4':'1'; prev.onclick=(e)=>{ e.stopPropagation(); showGalleryItem(_viewGalleryIdx-1); }; }
-  if(next){ next.disabled=_viewGalleryIdx>=_viewGallery.length-1; next.style.opacity=_viewGalleryIdx>=_viewGallery.length-1?'0.4':'1'; next.onclick=(e)=>{ e.stopPropagation(); showGalleryItem(_viewGalleryIdx+1); }; }
-  const thumbs=document.getElementById('imgViewGalleryThumbs'); if(thumbs){
-    thumbs.innerHTML='';
-    _viewGallery.forEach((it, idx)=>{
-      const b=document.createElement('div'); b.style.cssText='width:44px;height:44px;flex-shrink:0;border-radius:8px;overflow:hidden;cursor:pointer;border:'+(idx===_viewGalleryIdx?'3px solid #16a34a':'1px solid #ddd')+';background:#f8fafc;display:flex;align-items:center;justify-content:center';
-      const _src=it.img||'';
-      if(_src && String(supaFixExpiredUrl(_src)).startsWith('SUPA:')){
-        const _supa=supaFixExpiredUrl(_src);
-        const _im=document.createElement('img'); _im.style.cssText='width:100%;height:100%;object-fit:cover';
-        _im.src=''; b.appendChild(_im);
-        (async()=>{ try{ const u=await supaResolveOne(_supa); if(u && !String(u).startsWith('SUPA:')) _im.src=u; }catch(e){} })();
-      } else {
-        b.innerHTML=_src?`<img src="${supaFixExpiredUrl(_src)}" style="width:100%;height:100%;object-fit:cover">`:'<span style="font-size:18px">📄</span>';
-      }
-      b.title=it.inv||'';
-      b.onclick=(e)=>{ e.stopPropagation(); showGalleryItem(idx); };
-      const lbl=document.createElement('div'); lbl.style.cssText='font-size:9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44px';
-      const wrap=document.createElement('div'); wrap.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0';
-      lbl.textContent=it.inv||'';
-      wrap.appendChild(b); wrap.appendChild(lbl); thumbs.appendChild(wrap);
-    });
-    // Scroll thumb aktif ke tengah
-    try{ const _act=thumbs.children[_viewGalleryIdx]; if(_act) _act.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'}); }catch(e){}
-  }
+  bar.style.display='none';
 }
 function showGalleryItem(idx){
   if(!_viewGallery || !_viewGallery.length) return;
