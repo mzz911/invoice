@@ -279,7 +279,7 @@ window.supaDoLogin = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script></head>
 <body>
 <div class="wrap">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><h1>ZAINON BIN HUSSIN</h1><div style="font-size:11px;color:rgba(255,255,255,.75);font-weight:700;letter-spacing:1px;margin-top:1px">V323</div></div><button id="settingBtn" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;cursor:pointer;flex-shrink:0" onclick="try{document.getElementById('settingModal').classList.add('open')}catch(e){alert('Setting: '+e)}">⚙️</button></header>
@@ -5852,25 +5852,17 @@ function stokNamaAdaRekod(n){
   return false;
 }
 function stokNamaPrunePreset(){
-  try{
-    const adaData=((typeof invoices!=='undefined'?invoices:[]).length>0)||((typeof stokBayar!=='undefined'?stokBayar:[]).length>0);
-    if(!adaData) return false;
-    const before=stokNamaPreset.length;
-    stokNamaPreset=stokNamaPreset.filter(pn=>stokNamaAdaRekod(pn));
-    if(stokNamaPreset.length!==before){ stokNamaPresetPersist(); return true; }
-  }catch(e){}
-  return false;
-}
+  // FIX: JANGAN padam preset lagi. Prune lama padam nama (cth zuki) bila ia jalan
+  // sebelum invoices habis load / bila phone tu cuma ada stokBayar - nama sah
+  // terus hilang & tersimpan ke cloud. Penapisan ikut bulan dibuat di
+  // stokHutangHTML() sahaja, senarai penuh kekal dalam getStokNamaList().
+  return false; }
 function stokNamaPresetMigrate(){
-  // V320: sekali je lepas data load — buang preset yang langsung tiada rekod/bayaran (nama lama tak naik balik)
   if(_stokPresetMigrated) return; _stokPresetMigrated=true;
   try{ stokNamaPrunePreset(); }catch(e){}
 }
 function stokNamaCustomPersist(){ try{ localStorage.setItem('stokNamaCustom', JSON.stringify(_stokNamaCustom)); }catch(e){} }
-
-/* V319: senarai nama (preset+custom) sync ke phone lain — corak sama macam stokBayar: app_meta key 'stokNamaList', last-writer-wins ikut at */
-var _stokNamaAt = 0;
-try{ _stokNamaAt = Number(localStorage.getItem('stokNamaAt')||0)||0; }catch(e){ _stokNamaAt = 0; }
+var _stokNamaAt = 0; try{ _stokNamaAt = Number(localStorage.getItem('stokNamaAt')||0)||0; }catch(e){ _stokNamaAt = 0; }
 var _stokNamaCloudTimer = null;
 function stokNamaAtPersist(){ try{ localStorage.setItem('stokNamaAt', String(_stokNamaAt||0)); }catch(e){} }
 function stokNamaListCloudSave(){
@@ -5901,7 +5893,6 @@ async function stokNamaListPullCloud(){
     if(error || !data || !data.length || !data[0].data) return {ok:true, updated:false};
     const cloud = data[0].data;
     if(!cloud || !(Number(cloud.at||0) > Number(_stokNamaAt||0))) return {ok:true, updated:false};
-    /* V320: GABUNG, jangan ganti sebulat — nama yang phone ni ada tapi cloud takde, kekal */
     const cloudPreset=Array.isArray(cloud.preset)?cloud.preset:[];
     const cloudCustom=Array.isArray(cloud.custom)?cloud.custom:[];
     const mergeUniq=(base, extraArr)=>{
@@ -5912,10 +5903,7 @@ async function stokNamaListPullCloud(){
     };
     let mergedPreset=mergeUniq(cloudPreset, stokNamaPreset);
     let mergedCustom=mergeUniq(cloudCustom, _stokNamaCustom);
-    try{
-      const adaData=((typeof invoices!=='undefined'?invoices:[]).length>0)||((typeof stokBayar!=='undefined'?stokBayar:[]).length>0);
-      if(adaData) mergedPreset=mergedPreset.filter(pn=>stokNamaAdaRekod(pn));
-    }catch(e){}
+    // FIX: jangan prune preset masa pull cloud (punca nama hilang).
     const sameSet=(a,b)=>{
       if(a.length!==b.length) return false;
       const sb={}; b.forEach(n=>{ sb[String(n).toLowerCase()]=true; });
@@ -5924,7 +5912,6 @@ async function stokNamaListPullCloud(){
     const cloudKurang = !sameSet(mergedPreset, cloudPreset) || !sameSet(mergedCustom, cloudCustom);
     stokNamaPreset=mergedPreset; _stokNamaCustom=mergedCustom;
     if(cloudKurang){
-      /* phone ni ada nama yang cloud takde — hantar balik gabungan supaya phone sebelah dapat sekali */
       _stokNamaAt=Date.now(); stokNamaAtPersist();
       stokNamaCustomPersist(); stokNamaPresetPersist();
       try{ _stokPresetMigrated=true; }catch(e){}
@@ -5936,7 +5923,7 @@ async function stokNamaListPullCloud(){
     }
     return {ok:true, updated:true};
   }catch(e){ return {ok:false}; }
-};
+}
 function stokNamaChipsRender(){
   const el=document.getElementById('stokNamaChips'); if(!el) return;
   const extra=[...new Set([...(typeof invoices!=='undefined'?invoices:[]).filter(x=>x.isStokKedai&&x.stokTujuan==='peribadi').map(x=>x.stokNama||'').filter(Boolean), ...stokBayar.map(p=>p.nama||'').filter(Boolean).filter(n=>n!=='kedai')])].filter(n=>stokNamaPreset.indexOf(n)<0);
@@ -5987,8 +5974,11 @@ function stokHutangHTML(){
   ambil.forEach(x=>{ const n=x.stokNama||'Tanpa Nama'; byNama[n]=(byNama[n]||0)+signedPrice(x); });
   const bayarByNama={};
   stokBayar.filter(p=>p.month===m && p.nama!=='kedai').forEach(p=>{ bayarByNama[p.nama]=(bayarByNama[p.nama]||0)+Number(p.amount||0); });
-  try{ stokNamaPresetMigrate(); }catch(e){}
-  const _allNames=[...stokNamaPreset.filter(pn=>stokNamaAdaRekod(pn)), ...Object.keys(byNama), ...Object.keys(bayarByNama)];
+  // FIX: senarai ikut tarikh - hanya nama yang ada rekod Ambil / Bayaran
+  // dalam bulan yang dipilih (filters.month). Nama tanpa rekod bulan tu
+  // (cth Zuki/Fatin kalau belum ambil dalam Jan) tak muncul; tukar bulan
+  // ke Dis 2026, dia muncul balik. Bila dia ambil dalam bulan tu, auto naik.
+  const _allNames=[...Object.keys(byNama), ...Object.keys(bayarByNama)];
   const _seenN={}; const names=_allNames.filter(n=>{ const k=String(n).toLowerCase(); if(_seenN[k]) return false; _seenN[k]=true; return true; });
   const totAmbil = ambil.reduce((s,x)=>s+signedPrice(x),0);
   const totBayar = stokBayar.filter(p=>p.month===m && p.nama!=='kedai').reduce((s,p)=>s+Number(p.amount||0),0);
